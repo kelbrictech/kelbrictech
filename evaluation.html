@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>KELBRIC — Approved Evaluation</title>
+<link rel="stylesheet" href="discovery.css">
+<style>
+body{min-height:100svh}.private-top{display:flex;justify-content:space-between;align-items:center;padding:24px clamp(20px,5vw,78px);border-bottom:1px solid var(--line);gap:20px}
+.private-top a{color:var(--accent);font-size:13px}
+.wrap{width:min(100% - 40px,820px);margin:clamp(55px,9vw,110px) auto}
+h1{font-weight:400;letter-spacing:-.06em;line-height:1;font-size:clamp(43px,8vw,78px);margin:12px 0 26px}
+.overline{font-size:11px;font-weight:600;color:var(--accent);letter-spacing:.18em;text-transform:uppercase}
+.copy{font-size:clamp(16px,1.6vw,20px);line-height:1.65;color:var(--muted)}
+.details{margin:28px 0;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.details .title{font-size:14px;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin:0 0 10px}
+.details p{font-size:17px;color:var(--text);line-height:1.65}
+.status{margin-top:24px;color:var(--accent);font-size:14px}
+.restrict{border-left:2px solid var(--accent);padding:14px 20px;color:var(--muted);background:rgba(217,195,160,.04);font-size:14px;line-height:1.55}
+</style></head>
+<body>
+<header class="private-top"><a href="./#products" class="wordmark" style="text-decoration:none;color:var(--text)"><strong>KELBRIC</strong><small>PRIVATE EVALUATION</small></a><a href="./#products">← Public showroom</a></header>
+<main class="wrap">
+  <p class="overline">INVITATION ONLY</p>
+  <h1 id="title">Checking your pass</h1>
+  <p class="copy" id="desc">This experience is available only through a manager-approved invitation following a guided walkthrough.</p>
+  <div id="approved" hidden>
+    <div class="details">
+      <p class="title">Product scope</p><h2 id="product" style="font-size:34px"></h2>
+      <p class="copy" id="info"></p>
+      <p class="title">Curated workflow overview</p><p id="path"></p>
+      <p class="title">Development status</p><p id="stage"></p>
+    </div>
+    <p class="restrict">This session provides only KELBRIC-approved evaluation material. Source code, private specifications, and unreleased working applications are excluded. Contact your Business Development Manager for additional access.</p>
+    <p class="status" id="expiry"></p>
+    <div class="actions"><button id="leave" class="btn btn-secondary" type="button">Clear this device session</button></div>
+  </div>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+</main>
+<script>
+(async function(){
+"use strict";
+const API="https://br-snowy-recipe-a1zg9qyq-kelbricapi.compute.c-1.ap-southeast-1.aws.neon.tech";
+const KEY="kelbric.evaluation.session.v1",$=id=>document.getElementById(id);
+let access="";
+const ticket=new URLSearchParams(location.search).get("ticket");
+if(ticket)history.replaceState(null,"","evaluation.html");
+async function request(path,opts){
+ const r=await fetch(API+path,{...opts,headers:{"Content-Type":"application/json",...(access?{Authorization:"Bearer "+access}:{})},cache:"no-store"});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(d.error||"Pass could not be validated");
+ return d;
+}
+function denied(message){
+ $("approved").hidden=true;$("title").textContent="Evaluation access unavailable";
+ $("desc").textContent="This invitation has expired, been revoked, or is not valid for this session.";
+ $("status").textContent=message;
+}
+function display(data){
+ $("approved").hidden=false;$("title").textContent="Welcome to your private briefing.";
+ $("desc").textContent="Your access is limited to the product specifically approved by a KELBRIC manager.";
+ $("product").textContent=data.content.title;
+ $("info").textContent=data.content.text;
+ $("path").textContent=data.content.path;
+ $("stage").textContent=data.content.status;
+ $("expiry").textContent="Access expires: "+new Date(data.expires_at).toLocaleString();
+ $("status").textContent="Evaluation access verified by the server.";
+}
+try{
+ let data;
+ if(ticket){
+   if(!/^[A-Za-z0-9_-]{43}$/.test(ticket))throw new Error("The invitation link is malformed.");
+   data=await request("/v2/evaluation/redeem",{method:"POST",body:JSON.stringify({ticket})});
+   access=data.access_token;sessionStorage.setItem(KEY,access);
+ }else{
+   access=sessionStorage.getItem(KEY)||"";
+   if(!access)throw new Error("Open the secure invitation link sent to your email.");
+   data=await request("/v2/evaluation/me",{method:"GET"});
+ }
+ display(data);
+}catch(e){access="";sessionStorage.removeItem(KEY);denied(e.message);}
+$("leave").addEventListener("click",()=>{access="";sessionStorage.removeItem(KEY);denied("This device session has been cleared.");});
+setInterval(async()=>{
+ if(!access)return;
+ try{display(await request("/v2/evaluation/me",{method:"GET"}));}
+ catch(e){access="";sessionStorage.removeItem(KEY);denied(e.message);}
+},60000);
+})();
+</script></body></html>
