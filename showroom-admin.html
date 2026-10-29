@@ -362,8 +362,7 @@ $("send-test-pass").addEventListener("submit",async e=>{
  }catch(err){
    showTestResult("error","Test pass could not be confirmed: "+err.message);
  }finally{
-   try{await refreshTestPasses();}catch(err){showTestResult("error","Could not load test status: "+err.message);}
-   button.disabled=false;
+   try{await refreshTestPasses();}catch(err){showTestResult("error","Could not load test status: "+err.message);button.disabled=false;}
  }
 });
 $("test-pass-list").addEventListener("click",async e=>{
