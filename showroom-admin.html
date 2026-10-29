@@ -39,6 +39,19 @@ details{margin:16px 0}summary{cursor:pointer;color:var(--accent);font-size:14px}
 .sec{margin-top:30px}.sec h2{font-size:clamp(26px,3vw,42px);margin-bottom:14px}
 .help{font-size:12px;color:var(--muted);line-height:1.65;margin:10px 0 0}
 @media(max-width:720px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.field-group{grid-template-columns:1fr}.head{align-items:start}.grid{grid-template-columns:1fr}}
+
+/* Evaluation action remains visible; server eligibility controls activation */
+.pass-desk{border:1px solid rgba(217,195,160,.4);border-radius:13px;padding:18px;margin-top:18px;background:rgba(217,195,160,.055)}
+.pass-desk h4{margin:0 0 5px;font-size:20px;letter-spacing:-.03em}
+.pass-desk .pass-label{font-size:11px;font-weight:700;letter-spacing:.13em;color:var(--accent);text-transform:uppercase;margin:0 0 10px}
+.pass-target,.pass-note{font-size:12px;line-height:1.55;color:var(--muted);overflow-wrap:anywhere}
+.pass-checks{display:grid;gap:8px;list-style:none;padding:0;margin:15px 0}
+.pass-checks li{font-size:13px;color:var(--muted);display:flex;gap:9px}
+.pass-checks .good{color:#a5d4b5}.pass-checks .pending{color:var(--accent)}
+.pass-send{display:block;width:100%;min-height:51px;padding:12px 18px;margin:16px 0 0;border:1px solid #1565C0;border-radius:9px;background:#1565C0;color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.pass-send:hover:not(:disabled){background:#2175d1}
+.pass-send:disabled{background:#252a2e;border-color:#454a50;color:#c1c3c5;cursor:not-allowed}
+.pass-note a{color:var(--accent);text-underline-offset:3px}
 </style></head>
 <body>
 <header class="head"><div class="wordmark"><strong>KELBRIC</strong><small>BUSINESS DEVELOPMENT</small></div><a href="./#products">← Public showroom</a></header>
@@ -152,9 +165,23 @@ function lead(p){
    else
      html+='<label class="field">Walkthrough outcome notes</label><textarea class="input" rows="3" data-field="meeting_notes" placeholder="Who attended, what was shown, next steps"></textarea><div class="split">'+btn("Mark walkthrough completed","complete",p.id,true)+'</div>';
  }
- if(managerOwn(p)&&p.stage==="walkthrough_complete"){
-  html+='<div class="panel"><h3>Evaluation authorization</h3><p class="help">'+(mailReady?"Send a single-use invitation to the prospect after review.":"Email delivery is not yet configured. Pass issuance is disabled until setup.")+'</p>'+
-    '<label class="field">Pass duration</label><select class="input" data-field="hours">'+options([["24","24 hours"],["72","72 hours"],["168","7 days"]],"72")+'</select><div class="split">'+btn("Email approved pass","approve",p.id,true)+'</div></div>';
+ if(managerOwn(p)){
+  const walkthroughDone=p.stage==="walkthrough_complete"&&Boolean(p.meeting_completed_at);
+  const sendReady=walkthroughDone&&mailReady;
+  const reason=p.stage==="closed_lost"?"This opportunity is closed.":"A guided walkthrough must be completed and its outcome recorded before a pass can be issued.";
+  html+='<section class="pass-desk" aria-label="Evaluation Pass authorization">'+
+    '<p class="pass-label">Client access</p><h4>Evaluation Pass</h4>'+
+    '<p class="pass-target">Recipient: <strong>'+esc(p.email)+'</strong> · '+esc(p.app_id.toUpperCase())+'</p>'+
+    '<ul class="pass-checks">'+
+    '<li><span class="'+(walkthroughDone?"good":"pending")+'" aria-hidden="true">'+(walkthroughDone?"✓":"○")+'</span>'+(walkthroughDone?"Walkthrough completed":"Walkthrough completion required")+'</li>'+
+    '<li><span class="'+(mailReady?"good":"pending")+'" aria-hidden="true">'+(mailReady?"✓":"○")+'</span>'+(mailReady?"Gmail sender connected":"Gmail sender not connected")+'</li></ul>'+
+    '<label class="field" for="pass-hours-'+esc(p.id)+'">Evaluation duration</label>'+
+    '<select class="input" id="pass-hours-'+esc(p.id)+'" data-field="hours" '+(sendReady?"":"disabled")+'>'+options([["24","24 hours"],["72","72 hours"],["168","7 days"]],"72")+'</select>'+
+    '<button type="button" class="pass-send" data-act="approve" data-id="'+esc(p.id)+'" '+(sendReady?"":"disabled")+' aria-label="Approve and send Evaluation Pass to '+esc(p.email)+'">Approve &amp; Send Evaluation Pass</button>'+
+    '<p class="pass-note">'+(sendReady?
+     'One confirmation sends an expiring, single-use activation link from kelbrictech@gmail.com. Confirm inbox delivery separately.':
+     esc(reason)+(mailReady?"":' <a href="https://github.com/kelbrictech/kelbrictech/blob/main/integrations/google-apps-script/README.md" target="_blank" rel="noopener noreferrer">Configure automated Gmail delivery</a>'))+'</p>'+
+    '</section>';
  }
  if(p.stage==="walkthrough_complete"||p.stage==="closed_lost")html+='<details><summary>Issued passes and revocation</summary><div data-area="passes">'+(passes[p.id]||"<p class='help'>Open to check issued passes.</p>")+'</div>'+btn("Refresh passes","passes",p.id)+'</details>';
  return html+'</article>';
@@ -224,13 +251,21 @@ $("leads").addEventListener("click",async e=>{
     const area=card.querySelector('[data-area="passes"]');if(area)area.innerHTML=passes[id];say("Pass records updated.");return;
   }
   if(act==="approve"&&!mailReady)throw new Error("Connect KELBRIC Gmail through Apps Script, then configure GMAIL_BRIDGE_URL and GMAIL_BRIDGE_SECRET on Neon before sending passes.");
-  if(act==="approve"&&!window.confirm("Confirm the walkthrough was completed and approve a single-use pass for this prospect?"))return;
+   if(act==="approve"){
+     const prospect=prospects.find(x=>x.id===id);
+     if(!prospect||prospect.stage!=="walkthrough_complete"||!prospect.meeting_completed_at||!mailReady)
+       throw new Error("A completed walkthrough and connected Gmail sender are required to issue a pass.");
+     const hours=Number(value("hours"));
+     if(![24,72,168].includes(hours))throw new Error("Select a valid evaluation duration.");
+     const period=hours===168?"7 days":hours+" hours";
+     if(!window.confirm("Approve and send "+period+" of "+prospect.app_id.toUpperCase()+" evaluation access to "+prospect.email+"?"))return;
+   }
   if(act==="closed_lost"&&!window.confirm("Close this opportunity?"))return;
   if(act==="revoke")return;
   const patch={claim:{action:"claim"},assign:{action:"assign",staff_id:value("assignee")},contacted:{action:"advance",stage:"contacted"},qualified:{action:"advance",stage:"qualified"},closed_lost:{action:"advance",stage:"closed_lost"},schedule:{action:"schedule",meeting_start:value("meeting_start")?new Date(value("meeting_start")).toISOString():"",meeting_url:value("meeting_url")},complete:{action:"complete",meeting_notes:value("meeting_notes")}}[act];
   if(act==="approve"){
     const r=await api("/v2/staff/prospects/"+id+"/evaluations",{method:"POST",body:JSON.stringify({hours:Number(value("hours"))})});
-    say("Invitation accepted for email delivery. Reference: "+r.pass_id);
+    say("KELBRIC Gmail sender accepted the invitation. Pass reference: "+r.pass_id+". Confirm inbox receipt separately.");
   }else if(patch){
     await api("/v2/staff/prospects/"+id,{method:"PATCH",body:JSON.stringify(patch)});
     say("Prospect updated.");
