@@ -7,8 +7,8 @@
 1. Sign in at https://script.google.com using **kelbrictech@gmail.com**.
 2. Create a new standalone project named **KELBRIC Discovery Pass Sender**.
 3. Replace Code.gs with the exact contents of `integrations/google-apps-script/Code.gs` from this GitHub repository.
-4. In Apps Script open Project Settings (gear) → Script Properties → Add script property: key `KELBRIC_BRIDGE_SECRET`, value a cryptographically random secret of at least 40 characters. Do not publish the value.
-5. From the function selector choose `testGmailSender`, click Run, and approve Google's request to send email. Open `kelbrictech@gmail.com` to verify the self-test message; check Spam if necessary.
+4. In the Apps Script function selector choose `initializeBridge`, click **Run**, and authorize mail sending from `kelbrictech@gmail.com`. This initializes a random private bridge secret and invokes a real self-test email.
+5. Check the inbox and Spam of `kelbrictech@gmail.com` for **KELBRIC Discovery Pass — Gmail sender test**. Then open **Project Settings (gear) → Script Properties**, find `KELBRIC_BRIDGE_SECRET`, and copy its value privately. Do not publish or paste it into GitHub.
 6. Deploy → New deployment → gear → Web app. Description `KELBRIC Sender`. Execute as **Me**, access **Anyone**. Confirm the deploying account is `kelbrictech@gmail.com`. Copy the final `/exec` URL (not `/dev`).
 7. In the Neon project **KELBRIC-SHOWROOM** → Functions → `kelbricapi`, configure **GMAIL_BRIDGE_URL** with the `/exec` URL and **GMAIL_BRIDGE_SECRET** with the exact same value as the Script Property. Preserve existing `ADMIN_ACCESS_KEY` and Neon-managed database variables.
 8. From the operator dashboard, conduct a test lead walkthrough and approve a 24-hour evaluation pass to an email you control. Check the recipient inbox for the invitation, activate once, confirm that reusing the one-time link fails, and revoke the pass to verify access denial.
