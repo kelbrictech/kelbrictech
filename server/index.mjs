@@ -77,6 +77,75 @@ const PREVIEW={
  praktista:{title:'PRAKTISTA',status:'Concept · no verified working demo',text:'A guided product discussion about rehearsal and collaboration requirements. The functional application is not represented as available.',path:'Discovery → requirements → feasibility'},
  creatoready:{title:'Creato’Ready',status:'Static package; deployment not independently verified',text:'Media preparation concepts include browser-based image and video export, with local processing where supported.',path:'Input → processing → export'}
 };
+
+/**
+ * Google ContentService responds to a POST with a 302 redirect to an
+ * ephemeral script.googleusercontent.com/macros/echo result.
+ * Some 2026 Google responses return a temporary 404 at that second hop.
+ *
+ * Never retry the POST: the email may have been sent successfully already.
+ * Retry ONLY GET to the same response URL, so no duplicate mail is sent.
+ */
+async function gmailBridgePost(payload){
+  if(!mailConfigured())throw fail('Gmail bridge is not configured',503);
+  let response;
+  try{
+    response=await fetch(process.env.GMAIL_BRIDGE_URL,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({secret:process.env.GMAIL_BRIDGE_SECRET,...payload}),
+      signal:AbortSignal.timeout(16000),redirect:'manual'
+    });
+  }catch{
+    throw fail('Gmail bridge POST failed before confirmation. Check the exact deployed Web app URL and Apps Script executions before trying again.',503);
+  }
+
+  if([301,302,303,307,308].includes(response.status)){
+    const target=response.headers.get('location')||'';
+    let redirectURL;
+    try{
+      redirectURL=new URL(target,process.env.GMAIL_BRIDGE_URL);
+    }catch{throw fail('Gmail response redirected to an invalid URL; check Apps Script deployment.',503);}
+    if(redirectURL.protocol!=='https:'||
+       redirectURL.hostname!=='script.googleusercontent.com'||
+       !redirectURL.pathname.startsWith('/macros/echo'))
+      throw fail('Gmail POST redirected outside Google ContentService. Check Web app Execute as Me / Anyone settings.',503);
+
+    const echoURL=redirectURL.href;
+    for(let attempt=1;attempt<=4;attempt++){
+      try{
+        response=await fetch(echoURL,{
+          method:'GET',redirect:'manual',signal:AbortSignal.timeout(7500)
+        });
+      }catch{
+        if(attempt===4)throw fail('Gmail sent-response endpoint unreachable. Check Apps Script executions and Gmail Sent before retrying.',503);
+        await new Promise(resolve=>setTimeout(resolve,1000*attempt));
+        continue;
+      }
+      if(response.status===404&&attempt<4){
+        await new Promise(resolve=>setTimeout(resolve,1000*attempt));
+        continue;
+      }
+      break;
+    }
+    if(response.status===404)
+      throw fail('Google ContentService returned 404 after POST. The email may already have been sent; check Apps Script executions and Gmail Sent before another attempt.',503);
+    if([301,302,303,307,308].includes(response.status))
+      throw fail('Google ContentService returned an unexpected secondary redirect. Check Apps Script executions.',503);
+  }else if(response.status===404){
+    throw fail('Google Web app URL returned HTTP 404 on initial POST. Copy the exact Web app /exec URL from Manage deployments; do not use a Library deployment.',503);
+  }
+  if(!response.ok)throw fail('Google Gmail bridge returned HTTP '+response.status+'. Inspect Web app deployment and Apps Script executions.',503);
+
+  const result=await response.json().catch(()=>null);
+  if(!result)throw fail('Google returned a non-JSON response after the POST; check Apps Script executions before retrying.',503);
+  if(result.ok!==true||result.sender!==GMAIL_SENDER){
+    const known=new Set(['Unauthorized','Sender bridge is not configured','The script must execute as kelbrictech@gmail.com','Invalid mail parameters','Daily Gmail sending quota exhausted','Email sending failed; check Apps Script executions']);
+    const reason=known.has(result.error)?result.error:'Unexpected sender response';
+    throw fail('Gmail bridge rejected request: '+reason+'. Verify the matching Script Property secret and sender account.',503);
+  }
+  return true;
+}
+
 async function sendEmail(email,app,url,hours){
   if(!mailConfigured())throw fail('Gmail sender is not configured. Connect the authorized KELBRIC Apps Script bridge.',503);
   const name=PREVIEW[app].title,period=hours===168?'7 days':hours+' hours';
@@ -123,22 +192,7 @@ async function sendEmail(email,app,url,hours){
     '<tr><td style="background:#0D1B2A;padding:22px 38px"><p style="font-size:10px;line-height:1.6;letter-spacing:1px;color:#FFFFFF;margin:0">BUILDING INTELLIGENT SOLUTIONS.<br><span style="color:#75B3FF">EMPOWERING WHAT&#39;S NEXT.</span></p><p style="font-size:12px;color:#D1D5DB;margin:15px 0 0">kelbrictech@gmail.com</p></td></tr>',
     '</table></td></tr></table></body></html>'
   ].join('');
-  let response;
-  try {
-    response=await fetch(process.env.GMAIL_BRIDGE_URL,{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({secret:process.env.GMAIL_BRIDGE_SECRET,to:email,subject,text,html}),
-      signal:AbortSignal.timeout(15000),
-      redirect:'follow'
-    });
-  }catch {
-    throw fail('KELBRIC Gmail bridge could not be reached. Invitation remains inactive; check Apps Script deployment.',503);
-  }
-  if(!response.ok)throw fail('Gmail bridge returned HTTP '+response.status+'. Invitation remains inactive.',503);
-  const result=await response.json().catch(()=>null);
-  if(!result||result.ok!==true||result.sender!==GMAIL_SENDER)
-    throw fail('Gmail bridge did not confirm sending as '+GMAIL_SENDER+'. Invitation remains inactive.',503);
+  await gmailBridgePost({to:email,subject,text,html});
   return true;
 }
 
@@ -178,22 +232,7 @@ async function sendGmailDiagnostic(){
     '<tr><td style="background:#0D1B2A;padding:22px 34px;color:white;font-size:11px;letter-spacing:1px">BUILDING INTELLIGENT SOLUTIONS.<br><span style="color:#75B3FF">EMPOWERING WHAT&#39;S NEXT.</span></td></tr>',
     '</table></body></html>'
   ].join('');
-  let response;
-  try{
-    response=await fetch(process.env.GMAIL_BRIDGE_URL,{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({secret:process.env.GMAIL_BRIDGE_SECRET,to,subject,text,html}),
-      signal:AbortSignal.timeout(15000),redirect:'follow'
-    });
-  }catch{throw fail('Gmail bridge network request failed. Check Apps Script deployment.',503);}
-  if(!response.ok)throw fail('Gmail bridge HTTP '+response.status+'. Check the Web app deployment and its permissions.',503);
-  const result=await response.json().catch(()=>null);
-  if(!result)throw fail('Gmail bridge returned non-JSON. Check its Web app /exec deployment URL.',503);
-  if(result.ok!==true||result.sender!==GMAIL_SENDER){
-    const errors=new Set(['Unauthorized','Sender bridge is not configured','The script must execute as kelbrictech@gmail.com','Invalid mail parameters','Daily Gmail sending quota exhausted','Email sending failed; check Apps Script executions']);
-    const reason=errors.has(result.error)?result.error:'Unexpected Gmail bridge response';
-    throw fail('Gmail bridge rejected the request: '+reason+'. Verify Script Properties and deployment.',503);
-  }
+  await gmailBridgePost({to,subject,text,html});
   return {recipient:to,sender:GMAIL_SENDER,subject};
 }
 
