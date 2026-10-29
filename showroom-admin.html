@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>KELBRIC | Private Showroom Operations</title><link rel="stylesheet" href="discovery.css">
+<style>
+body{max-width:1160px;margin:auto;padding:0 clamp(16px,4vw,56px) 70px}
+.admin-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:26px 0;gap:12px}
+.admin-header a{color:var(--accent);font-size:14px}
+.admin-layout{padding:45px 0}
+.admin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:30px 0 40px}
+.metric{padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.metric strong{display:block;font-size:clamp(28px,3vw,46px);font-weight:400}
+.metric small{font-size:12px;color:var(--muted)}
+.table-scroll{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:15px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;max-width:270px;overflow-wrap:anywhere}
+th{color:var(--accent);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+td small{display:block;color:var(--muted)}
+select{background:var(--surface);color:var(--text);padding:10px;border:1px solid var(--line);border-radius:7px}
+.hidden{display:none}
+#status{min-height:25px;color:var(--accent);font-size:13px}
+@media(max-width:650px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}td,th{min-width:120px}}
+</style></head>
+<body>
+<header class="admin-header"><div class="wordmark"><strong>KELBRIC</strong><small>PRIVATE OPERATIONS</small></div><a href="./#products">← Return to showroom</a></header>
+<main class="admin-layout">
+<p class="section-kicker">SHOWROOM INTELLIGENCE</p>
+<h1 style="font-size:clamp(38px,6vw,78px);font-weight:400;letter-spacing:-.05em;line-height:1.1;margin:12px 0 35px">Operator dashboard</h1>
+<section id="signin">
+<p class="lede">Enter the administrator key configured on the Neon server. The key is kept in memory and is cleared when you leave or lock this page.</p>
+<form id="login"><label class="form-label" for="key">Administrator access key</label><input class="form-input" type="password" id="key" required autocomplete="off" spellcheck="false" style="max-width:520px"><div class="actions"><button class="btn btn-primary" type="submit">Unlock dashboard <span class="arrow" aria-hidden="true">→</span></button></div></form>
+</section>
+<section id="panel" class="hidden">
+<div class="actions"><button class="btn btn-secondary" type="button" id="refresh">Refresh</button><button class="btn btn-secondary" type="button" id="lock">Lock dashboard</button></div>
+<div class="admin-stats" id="stats"></div>
+<h2 style="font-size:30px;margin:25px 0 8px">Recent inquiries</h2>
+<p class="fineprint">Contact emails are unverified. Marketing opt-in is separate from permission to respond to the inquiry.</p>
+<div class="table-scroll"><table><thead><tr><th>Received</th><th>Product</th><th>Business need</th><th>Contact</th><th>Timing</th><th>Status</th></tr></thead><tbody id="inquiries"></tbody></table></div>
+</section>
+<p id="status" role="status" aria-live="polite"></p>
+<p class="privacy-note">Dashboard data is available only through the server API with a valid administrator key. Do not share your key.</p>
+</main>
+<script>
+(function(){
+'use strict';
+const API='https://br-snowy-recipe-a1zg9qyq-kelbricapi.compute.c-1.ap-southeast-1.aws.neon.tech';
+let accessKey='';
+const $=id=>document.getElementById(id);
+function td(row,value){const el=document.createElement('td');el.textContent=String(value??'');row.appendChild(el);return el;}
+async function api(path,opts={}){
+ const response=await fetch(API+path,{...opts,headers:{'Authorization':'Bearer '+accessKey,'Content-Type':'application/json'}});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||'Request unsuccessful');
+ return data;
+}
+async function load(){
+ $('status').textContent='Loading showroom data…';
+ const [summary,leads]=await Promise.all([api('/v1/admin/summary'),api('/v1/admin/inquiries')]);
+ $('stats').replaceChildren();
+ const metrics=[['Active passes',summary.passes],['Inquiries',summary.inquiries],['New inquiries',summary.new_inquiries],['Product events',summary.events]];
+ for(const [label,value] of metrics){const div=document.createElement('div');div.className='metric';const n=document.createElement('strong');n.textContent=Number(value||0).toLocaleString();const name=document.createElement('small');name.textContent=label;div.append(n,name);$('stats').appendChild(div);}
+ $('inquiries').replaceChildren();
+ if(!leads.inquiries.length){const row=document.createElement('tr');const c=td(row,'No inquiries received.');c.colSpan=6;$('inquiries').appendChild(row);}
+ for(const lead of leads.inquiries){
+  const row=document.createElement('tr');
+  td(row,new Date(lead.created_at).toLocaleString());td(row,lead.app_id);
+  td(row,[lead.profile,lead.need,lead.message].filter(Boolean).join(' / '));
+  const emailCell=td(row,lead.email);
+  if(lead.marketing_opt_in==='true'||lead.marketing_opt_in===true){const s=document.createElement('small');s.textContent='Marketing opted in';emailCell.appendChild(s);}
+  td(row,lead.timeline);
+  const statusCell=document.createElement('td'),sel=document.createElement('select');
+  for(const status of ['new','contacted','closed']){const o=document.createElement('option');o.value=status;o.textContent=status;if(lead.status===status)o.selected=true;sel.appendChild(o);}
+  sel.addEventListener('change',async()=>{
+    const previous=lead.status;sel.disabled=true;
+    try{await api('/v1/admin/inquiries/'+encodeURIComponent(lead.id),{method:'PATCH',body:JSON.stringify({status:sel.value})});lead.status=sel.value;$('status').textContent='Inquiry updated.';}
+    catch(e){sel.value=previous;$('status').textContent=e.message;}
+    finally{sel.disabled=false;}
+  });
+  statusCell.appendChild(sel);row.appendChild(statusCell);$('inquiries').appendChild(row);
+ }
+ $('status').textContent='Dashboard loaded.';
+}
+$('login').addEventListener('submit',async e=>{
+ e.preventDefault();accessKey=$('key').value.trim();$('key').value='';
+ try{await load();$('signin').classList.add('hidden');$('panel').classList.remove('hidden');}
+ catch(err){accessKey='';$('status').textContent=err.message;}
+});
+$('refresh').addEventListener('click',()=>load().catch(err=>$('status').textContent=err.message));
+$('lock').addEventListener('click',()=>{accessKey='';$('panel').classList.add('hidden');$('signin').classList.remove('hidden');$('stats').replaceChildren();$('inquiries').replaceChildren();$('status').textContent='Dashboard locked.';});
+})();
+</script>
+</body></html>
