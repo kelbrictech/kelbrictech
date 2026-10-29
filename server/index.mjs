@@ -186,10 +186,14 @@ async function sendGmailDiagnostic(){
       signal:AbortSignal.timeout(15000),redirect:'follow'
     });
   }catch{throw fail('Gmail bridge network request failed. Check Apps Script deployment.',503);}
-  if(!response.ok)throw fail('Gmail bridge HTTP '+response.status+'; no send acknowledgement',503);
+  if(!response.ok)throw fail('Gmail bridge HTTP '+response.status+'. Check the Web app deployment and its permissions.',503);
   const result=await response.json().catch(()=>null);
-  if(!result||result.ok!==true||result.sender!==GMAIL_SENDER)
-    throw fail('Gmail bridge did not accept the test. Verify KELBRIC_BRIDGE_SECRET in Script Properties.',503);
+  if(!result)throw fail('Gmail bridge returned non-JSON. Check its Web app /exec deployment URL.',503);
+  if(result.ok!==true||result.sender!==GMAIL_SENDER){
+    const errors=new Set(['Unauthorized','Sender bridge is not configured','The script must execute as kelbrictech@gmail.com','Invalid mail parameters','Daily Gmail sending quota exhausted','Email sending failed; check Apps Script executions']);
+    const reason=errors.has(result.error)?result.error:'Unexpected Gmail bridge response';
+    throw fail('Gmail bridge rejected the request: '+reason+'. Verify Script Properties and deployment.',503);
+  }
   return {recipient:to,sender:GMAIL_SENDER,subject};
 }
 
@@ -261,7 +265,14 @@ async function handle(req){
     if(!mailConfigured())throw fail('Gmail bridge is not configured',503);
     const prior=await sql("SELECT count(*)::int AS n FROM showroom_bdm_audit WHERE actor_staff_id=$1::uuid AND action='gmail_test_sent' AND created_at>now()-interval '24 hours'",[s.id]);
     if(Number(prior[0]?.n||0)>=3)throw fail('Daily Gmail diagnostic limit reached',429);
-    const sent=await sendGmailDiagnostic();
+    let sent;
+    try{
+      sent=await sendGmailDiagnostic();
+    }catch(error){
+      const message=String(error?.message||'Gmail diagnostic failed').slice(0,220);
+      try{await audit(s,'gmail_test_failed',null,{reason:message});}catch(logError){console.error('Gmail diagnostic audit unavailable');}
+      throw error;
+    }
     await audit(s,'gmail_test_sent',null,{recipient:sent.recipient,sender:sent.sender});
     return ok({sent:true,...sent,note:'Gmail accepted the message; check the recipient inbox for receipt.'});
   }
