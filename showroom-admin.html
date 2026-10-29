@@ -182,7 +182,7 @@ function lead(p){
     btn("Email introduction","intro",p.id,true)+'<p class="help">Email from KELBRIC requesting an introductory conversation. You can also contact the prospect directly and mark contacted.</p>')+'</div>';
  }
  if(managerOwn(p)&&p.stage==="scheduled"){
-  const meetingAttempt=(outreachRecords[p.id]||[]).find(x=>x.kind==="meeting"&&new Date(x.created_at).getTime()>=new Date(p.updated_at||0).getTime()-120000);
+  const meetingAttempt=(outreachRecords[p.id]||[]).find(x=>x.kind==="meeting"&&x.dedupe_key===new Date(p.meeting_start).toISOString());
   html+='<div class="outreach-panel"><h4>2 · Guided walkthrough</h4>'+
    (p.meeting_invitation_sent_at?'<p class="help">Meeting details emailed: '+esc(new Date(p.meeting_invitation_sent_at).toLocaleString())+'</p>':
     meetingAttempt&&meetingAttempt.status!=="sent"?'<p class="help">Meeting email status: '+esc(meetingAttempt.status)+'. Check Gmail Sent before repeating.</p>':

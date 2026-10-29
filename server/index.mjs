@@ -471,7 +471,7 @@ async function handle(req){
   }
   if(messages&&method==='GET'){
     const id=validateId(messages[1]);await prospectForStaff(s,id);
-    return ok({messages:await sql("SELECT id,kind,status,sent_at,created_at FROM showroom_outreach WHERE prospect_id=$1::uuid ORDER BY created_at DESC LIMIT 20",[id])});
+    return ok({messages:await sql("SELECT id,kind,dedupe_key,status,sent_at,created_at FROM showroom_outreach WHERE prospect_id=$1::uuid ORDER BY created_at DESC LIMIT 20",[id])});
   }
   const evaluations=/^\/v2\/staff\/prospects\/([0-9a-f-]{36})\/evaluations$/.exec(path);
   if(evaluations&&method==='GET'){const id=validateId(evaluations[1]);await prospectForStaff(s,id);
