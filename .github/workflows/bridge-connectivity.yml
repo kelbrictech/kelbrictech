@@ -1,24 +1,19 @@
 name: Gmail Web App connectivity diagnostic
 on:
   push:
-    paths:
-      - ".github/workflows/bridge-connectivity.yml"
+    paths: [".github/workflows/bridge-connectivity.yml"]
   workflow_dispatch:
 jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Check public GET and unauthenticated POST routing (no secrets)
-        env:
-          BRIDGE_URL: "https://script.google.com/macros/s/AKfycbzi_rLLpeOdyC6qC1ShfNWBE-25mUyi6vNefLICENuaVSfiPfRg2t8NSNKOJlDmkcRT/exec"
+      - name: Test case-sensitive screenshot character
         shell: bash
         run: |
           set -euo pipefail
-          echo "Checking the configured Web App endpoint with no credentials."
-          echo "GET /exec:"
-          curl -sS --max-time 25 --max-redirs 0 -D /tmp/getheaders -o /tmp/getbody -w 'GET_STATUS=%{http_code}\n' "$BRIDGE_URL" || true
-          grep -iE '^(HTTP/|location:|content-type:)' /tmp/getheaders | sed -E 's/(user_content_key=)[^&[:space:]]+/\1[redacted]/g' | cut -c1-250 || true
-          echo "POST /exec using an intentionally invalid authorization secret (cannot send mail):"
-          curl -sS --max-time 25 --max-redirs 0 -X POST -H 'Content-Type: application/json' -d '{"secret":"INVALID_DIAGNOSTIC_ONLY","to":"nobody@example.invalid","subject":"probe","text":"probe","html":"probe"}' -D /tmp/postheaders -o /tmp/postbody -w 'POST_STATUS=%{http_code}\n' "$BRIDGE_URL" || true
-          grep -iE '^(HTTP/|location:|content-type:)' /tmp/postheaders | sed -E 's/(user_content_key=)[^&[:space:]]+/\1[redacted]/g' | cut -c1-250 || true
-          echo "Responses are limited to routing status; no secrets transmitted, no live emails sent."
+          for DEPLOY in "AKfycbzi_rLLpeOdyC6qC1ShfNWBE-25mUyi6vNefLICENuaVSfiPfRg2t8NSNKOJlDmkcRT" "AKfycbzi_rLLpeOdyC6qC1ShfNWBE-25mUyi6vNefLICENuaVSfiPfRg2t8NSNKOJIDmkcRT"; do
+            echo "Checking candidate suffix: ${DEPLOY: -11}"
+            curl -sS --max-time 20 -L -o /tmp/result -w 'GET_HTTP=%{http_code}\n' "https://script.google.com/macros/s/$DEPLOY/exec" || true
+            head -c 160 /tmp/result | tr '\n' ' ' || true
+            echo
+          done
