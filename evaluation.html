@@ -48,10 +48,12 @@ h1{font-weight:400;letter-spacing:-.06em;line-height:1;font-size:clamp(43px,8vw,
 (async function(){
 "use strict";
 const API="https://br-snowy-recipe-a1zg9qyq-kelbricapi.compute.c-1.ap-southeast-1.aws.neon.tech";
-const KEY="kelbric.evaluation.session.v1",$=id=>document.getElementById(id);
+const KEY="kelbric.evaluation.session.v1",PENDING="kelbric.pending.invitation.v1",$=id=>document.getElementById(id);
 let access="";
-const ticket=new URLSearchParams(location.search).get("ticket");
-if(ticket)history.replaceState(null,"","evaluation.html");
+const incoming=new URLSearchParams(location.search).get("ticket");
+if(incoming)sessionStorage.setItem(PENDING,incoming);
+const ticket=incoming||sessionStorage.getItem(PENDING);
+if(incoming)history.replaceState(null,"","evaluation.html");
 async function request(path,opts){
  const r=await fetch(API+path,{...opts,headers:{"Content-Type":"application/json",...(access?{Authorization:"Bearer "+access}:{})},cache:"no-store"});
  const d=await r.json().catch(()=>({}));
@@ -107,10 +109,11 @@ $("activate").addEventListener("click",async()=>{
    const data=await request("/v2/evaluation/redeem",{method:"POST",body:JSON.stringify({ticket})});
    access=data.access_token;
    sessionStorage.setItem(KEY,access);
+   sessionStorage.removeItem(PENDING);
    $("activation").hidden=true;
    display(data);
  }catch(e){
-   access="";sessionStorage.removeItem(KEY);
+   access="";sessionStorage.removeItem(KEY);sessionStorage.removeItem(PENDING);
    $("activation").hidden=true;
    denied(e.message);
  }finally{
