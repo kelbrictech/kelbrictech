@@ -26,7 +26,7 @@
       audience:[["patient","Personal product exploration","Understanding the patient-owned record concept"],["practice","Healthcare workflow research","Exploring record-organization workflows"],["partner","Technology or product partnership","Considering a privacy-first health product"]],
       needLabel:"What interests you most?",
       needs:[["records","Record organization","Viewing lab history in one place","Local archive → Timeline → Review"],["capture","Source capture","OCR and attachment provenance","Capture → Source → Timestamp"],["export","Selective exports","Sharing selected information","Records → Selection → PDF export"]],
-      repo:"https://github.com/kelbrictech/HEALTHNOTE-by-KELBRICTECH"
+      repo:null
     },
     fitinerary: {
       name:"FITINERARY", tagline:"Plan healthy. Live fully.",
@@ -37,7 +37,7 @@
       audience:[["personal","Individual users","Personal meal planning"],["coach","Wellness or coaching service","Exploring an adapted planning workflow"],["group","Community or organization","Considering structured meal-plan tools"]],
       needLabel:"Which capability is most relevant?",
       needs:[["plans","Seven-day meal plans","Meal scheduling and cuisine filters","Inputs → 21-meal plan"],["recipes","Recipe portioning","Scaled ingredients and quantities","Recipe → Portion → Ingredients"],["grocery","Grocery and PDF exports","Aggregated shopping lists and reports","Plan → Grocery list → PDF"]],
-      repo:"https://github.com/kelbrictech/FITINERARY"
+      repo:null
     },
     praktista: {
       name:"PRAKTISTA", tagline:"Rehearse. Improve. Belong.",
@@ -59,7 +59,7 @@
       audience:[["creator","Independent creator","Personal social-media output"],["brand","Brand or small business","Consistent publishing workflow"],["agency","Creative team or agency","Repeated content production"]],
       needLabel:"Which workflow would help most?",
       needs:[["images","Image export","Prepare images for publishing","Input → Resize → Export"],["video","Video export","Process shorter videos in-browser","Video → Edit → Export"],["offline","Local-first processing","Keep source files on your device","Local input → Local output"]],
-      repo:"https://github.com/kelbrictech/CREATOREADY"
+      repo:null
     }
   };
   var TIMELINES = [

@@ -218,6 +218,7 @@ async function handle(req){
       return ok({updated:true,stage:'scheduled'});
     }
     if(action==='complete'){
+      requireManager(s);
       if(p.stage!=='scheduled')throw fail('Schedule the walkthrough before marking it complete',409);
       const notes=tidy(b.meeting_notes,1500);
       if(notes.length<5)throw fail('Record the walkthrough outcome before completing',400);
