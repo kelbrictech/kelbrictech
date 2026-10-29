@@ -80,8 +80,11 @@
   async function activate(){
     try{
       var t=token();
-      if(t)await api("/v1/passes/me",{headers:{Authorization:"Bearer "+t}});
-      else {var v=await api("/v1/passes",{method:"POST",body:"{}"});t=v.pass_token;localStorage.setItem(TOKEN_KEY,t);}
+      if(t){
+        try{await api("/v1/passes/me",{headers:{Authorization:"Bearer "+t}});}
+        catch(expired){localStorage.removeItem(TOKEN_KEY);t="";}
+      }
+      if(!t){var v=await api("/v1/passes",{method:"POST",body:"{}"});t=v.pass_token;localStorage.setItem(TOKEN_KEY,t);}
       if(!savePass())throw new Error("Unable to save your pass in this browser.");
       navigate(6);
       api("/v1/events",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify({app_id:appId,event_type:"brief"})}).catch(function(){});
@@ -232,7 +235,7 @@
         '<button type="submit" class="btn btn-primary">Submit private inquiry <span class="arrow" aria-hidden="true">→</span></button>'+
         '<p class="fineprint">KELBRIC saves submitted inquiries in its private database. Submitted email addresses are not identity-verified.</p></form>'+
         '<div class="actions">'+action("Email instead","email",false)+action("Download brief","download",false)+action("Copy brief","copy",false)+'</div>'+
-        '<div class="actions">'+action("Edit answers","edit",false)+action("Explore another product","showroom",false)+'</div>';
+        '<div class="actions">'+action("Edit answers","edit",false)+action("Explore another product","showroom",false)+action("Delete my pass and shared data","delete-pass",false)+'</div>';
     } else if (state.step==="explore") {
       out='<p class="section-kicker">PRODUCT EXPLORER</p><h2>Inside '+escapeHTML(product.name)+'</h2><p class="lede">'+escapeHTML(product.summary)+'</p>'+
         '<div class="info-card"><p class="info-label">Verified development status</p><p class="info-value">'+escapeHTML(product.evidence)+'</p></div>'+
@@ -295,6 +298,15 @@
     if(id==="restart"){navigate(0);return;}
     if(id==="back"){if(typeof state.step==="number" && state.step>0)navigate(state.step-1);return;}
     if(id==="resume"){resume();return;}
+    if(id==="delete-pass"){
+      if(!window.confirm("Delete this Discovery Pass and any inquiries associated with it? This cannot be undone."))return;
+      var t=token();
+      if(!t){setNotice("There is no active server pass.");return;}
+      api("/v1/passes/me",{method:"DELETE",headers:{Authorization:"Bearer "+t}})
+        .then(function(){localStorage.removeItem(TOKEN_KEY);localStorage.removeItem(STORAGE_KEY);state.profile=null;state.need=null;state.timeline=null;state.route=null;navigate(0);setNotice("Pass and associated server data deleted.");})
+        .catch(function(e){setNotice(e.message||"Could not delete this pass.");});
+      return;
+    }
     if(id==="edit"){navigate(1);return;}
     if(id==="continue"){
       if(state.step===0){if(!state.route){setNotice("Select an option to continue.");return;}
