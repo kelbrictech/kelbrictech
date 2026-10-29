@@ -53,6 +53,23 @@ function doPost(e) {
   }
 }
 
+/**
+ * First-run setup: create a private bridge secret, then send a REAL
+ * self-test email from the currently signed-in Google account.
+ * Retrieve the generated secret only from Project Settings → Script Properties.
+ */
+function initializeBridge() {
+  var sender = Session.getEffectiveUser().getEmail().trim().toLowerCase();
+  if (sender !== KELBRIC_SENDER) throw new Error('Run this as kelbrictech@gmail.com');
+  var properties = PropertiesService.getScriptProperties();
+  if (!properties.getProperty('KELBRIC_BRIDGE_SECRET')) {
+    var value = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+    properties.setProperty('KELBRIC_BRIDGE_SECRET', value);
+  }
+  testGmailSender();
+  console.log('Bridge initialized. Retrieve KELBRIC_BRIDGE_SECRET under Project Settings → Script Properties. Never paste it into source code.');
+}
+
 /** Run once in Apps Script to authorize sending and confirm the owner account. */
 function testGmailSender() {
   var actualSender = Session.getEffectiveUser().getEmail().trim().toLowerCase();
