@@ -15,7 +15,7 @@ body{max-width:1320px;margin:auto;padding:0 clamp(15px,4vw,56px) 65px}
 .field{display:block;margin:16px 0 6px;font-size:13px;color:var(--accent)}
 .input{width:100%;min-height:45px;border:1px solid var(--line);border-radius:8px;background:#090b0d;color:var(--text);padding:10px 12px;font-size:15px}
 .input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-select.input{cursor:pointer}.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}
+select.input{cursor:pointer}.summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:24px}
 .stat{border:1px solid var(--line);border-radius:13px;padding:18px;background:#111417}
 .stat strong{display:block;font-weight:400;font-size:clamp(30px,4vw,45px)}.stat small{color:var(--muted);font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
@@ -129,7 +129,13 @@ details{margin:16px 0}summary{cursor:pointer;color:var(--accent);font-size:14px}
 const API="https://br-snowy-recipe-a1zg9qyq-kelbricapi.compute.c-1.ap-southeast-1.aws.neon.tech";
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let token="",current=null,prospects=[],team=[],mailReady=false,passes={},passRecords={};
+const dateInput=value=>{
+ if(!value)return "";
+ const d=new Date(value),pad=n=>String(n).padStart(2,"0");
+ if(!Number.isFinite(d.getTime()))return "";
+ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes());
+};
+let token="",current=null,prospects=[],team=[],mailReady=false,passes={},passRecords={},outreachRecords={};
 const say=x=>$("status").textContent=x;
 async function api(path,options={}){
  const r=await fetch(API+path,{...options,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})}});
@@ -169,16 +175,20 @@ function lead(p){
  html+='</div>';
 
  if(managerOwn(p)&&["new","contacted"].includes(p.stage)){
+  const introAttempt=(outreachRecords[p.id]||[]).find(x=>x.kind==="intro");
   html+='<div class="outreach-panel"><h4>1 · First contact</h4>'+
    (p.contact_email_sent_at?'<p class="help">Introduction emailed: '+esc(new Date(p.contact_email_sent_at).toLocaleString())+'</p>':
+    introAttempt?'<p class="help">Introduction send status: '+esc(introAttempt.status)+'. Check Gmail Sent before attempting another message.</p>':
     btn("Email introduction","intro",p.id,true)+'<p class="help">Email from KELBRIC requesting an introductory conversation. You can also contact the prospect directly and mark contacted.</p>')+'</div>';
  }
  if(managerOwn(p)&&p.stage==="scheduled"){
+  const meetingAttempt=(outreachRecords[p.id]||[]).find(x=>x.kind==="meeting"&&new Date(x.created_at).getTime()>=new Date(p.updated_at||0).getTime()-120000);
   html+='<div class="outreach-panel"><h4>2 · Guided walkthrough</h4>'+
    (p.meeting_invitation_sent_at?'<p class="help">Meeting details emailed: '+esc(new Date(p.meeting_invitation_sent_at).toLocaleString())+'</p>':
+    meetingAttempt&&meetingAttempt.status!=="sent"?'<p class="help">Meeting email status: '+esc(meetingAttempt.status)+'. Check Gmail Sent before repeating.</p>':
     btn("Email meeting details","meeting",p.id,true))+
    '<details><summary>Reschedule walkthrough</summary>'+
-   '<label class="field">New date and time</label><input type="datetime-local" class="input" data-field="meeting_start">'+
+   '<label class="field">New date and time</label><input type="datetime-local" class="input" data-field="meeting_start" value="'+esc(dateInput(p.meeting_start))+'">'+
    '<label class="field">Meeting URL</label><input type="url" class="input" data-field="meeting_url" value="'+esc(p.meeting_url||"")+'">'+
    '<div class="split">'+btn("Save new schedule","reschedule",p.id)+'</div>'+
    '<p class="help">After changing the date, email the updated details.</p></details></div>';
@@ -212,14 +222,15 @@ function lead(p){
  }
  if(managerOwn(p)&&["scheduled","walkthrough_complete","closed_lost"].includes(p.stage))html+='<details '+(p.stage==="walkthrough_complete"?"open":"")+'><summary>Evaluation pass records</summary><div data-area="passes">'+(passes[p.id]||"<p class='help'>No passes recorded.</p>")+'</div>'+btn("Refresh passes","passes",p.id)+'</details>';
  if(managerOwn(p)&&p.stage!=="closed_lost")html+='<div class="outreach-panel"><h4>3 · Follow through</h4><p class="help">Next contact: '+esc(p.next_followup_at?new Date(p.next_followup_at).toLocaleString():"Not scheduled")+'</p>'+
- '<label class="field">Next follow-up date and time</label><input type="datetime-local" class="input" data-field="followup_when">'+
+ '<label class="field">Next follow-up date and time</label><input type="datetime-local" class="input" data-field="followup_when" value="'+esc(dateInput(p.next_followup_at))+'">'+
  '<label class="field">Follow-up notes</label><textarea rows="2" class="input" data-field="followup_notes" placeholder="Proposal, next decision, pending questions">'+esc(p.followup_notes||"")+'</textarea>'+
  '<div class="split">'+btn("Save follow-up","followup",p.id)+'</div></div>';
  return html+'</article>';
 }
 function draw(){
  const stages={};for(const p of prospects)stages[p.stage]=(stages[p.stage]||0)+1;
- $("stats").innerHTML=stat("Visible prospects",prospects.length)+stat("New / unassigned",prospects.filter(p=>p.stage==="new").length)+stat("Walkthroughs scheduled",stages.scheduled||0)+stat("Walkthroughs completed",stages.walkthrough_complete||0);
+ const due=prospects.filter(p=>p.next_followup_at&&new Date(p.next_followup_at).getTime()<=Date.now()).length;
+ $("stats").innerHTML=stat("Visible prospects",prospects.length)+stat("New inquiries",prospects.filter(p=>p.stage==="new").length)+stat("Walkthroughs scheduled",stages.scheduled||0)+stat("Completed",stages.walkthrough_complete||0)+stat("Follow-ups due",due);
  $("leads").innerHTML=prospects.length?prospects.map(lead).join(""):'<div class="panel"><h3>No prospects in your queue</h3><p class="muted">New walkthrough requests will appear here.</p></div>';
  if(current.role==="admin")$("staff-list").innerHTML=team.map(s=>'<div class="panel"><strong>'+esc(s.name)+'</strong> · '+esc(s.email)+' · '+esc(s.role)+' · '+(s.active?"Active":"Disabled")+(s.id===current.id?"":'<div class="split">'+btn(s.active?"Disable login":"Enable login","toggle-staff",s.id)+'</div>')+'</div>').join("");
 }
@@ -236,9 +247,12 @@ async function refresh(){
  const replies=await Promise.allSettled(eligible.map(p=>api("/v2/staff/prospects/"+p.id+"/evaluations")));
  passRecords={};passes={};
  replies.forEach((r,i)=>{if(r.status==="fulfilled"){passRecords[eligible[i].id]=r.value.passes;passes[eligible[i].id]=formatPasses(r.value.passes);}});
+ const contactProspects=prospects.filter(p=>current.role==="admin"||(current.role==="bdm"&&p.assigned_staff_id===current.id)).slice(0,40);
+ const emails=await Promise.allSettled(contactProspects.map(p=>api("/v2/staff/prospects/"+p.id+"/messages")));
+ outreachRecords={};emails.forEach((r,i)=>{if(r.status==="fulfilled")outreachRecords[contactProspects[i].id]=r.value.messages;});
  draw();say("Pipeline loaded. "+(mailReady?"Pass email delivery is configured.":"Pass email delivery needs configuration."));
 }
-async function logout(){try{await api("/v2/staff/logout",{method:"POST",body:"{}"});}catch{}token="";current=null;prospects=[];team=[];passes={};passRecords={};authView();say("Signed out.");}
+async function logout(){try{await api("/v2/staff/logout",{method:"POST",body:"{}"});}catch{}token="";current=null;prospects=[];team=[];passes={};passRecords={};outreachRecords={};authView();say("Signed out.");}
 $("login-form").addEventListener("submit",async e=>{
  e.preventDefault();
  try{const r=await api("/v2/staff/login",{method:"POST",body:JSON.stringify({email:$("login-email").value,password:$("login-password").value})});token=r.token;current=r.staff;$("login-password").value="";authView();await refresh();}
