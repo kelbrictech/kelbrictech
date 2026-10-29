@@ -31,3 +31,18 @@ Actual architecture: GitHub Pages visitor + operator UI, Neon Functions API and 
 - Client activation and revocation are checked by the server. Follow-up dates persist.
 
 Use server/003_bdm_workflow.sql to reproduce the additive schema. No real client pass should be issued for a future session solely for testing.
+
+## Administrator evaluation pass testing
+
+**Internal test passes** are isolated from customer prospects in the `showroom_evaluation_tests` table. Administrators can send a one-hour or 24-hour test for any curated product to the fixed owner-controlled inbox `arjayb.fb@gmail.com`. The email and authenticated activation screen visibly label it TEST.
+
+Staff dashboard: sign in as Founder/admin → **Test Evaluation Pass** → choose product → **Send test Evaluation Pass**. Check the recipient inbox. Clicking **Activate Evaluation Pass** consumes its one-time email ticket and starts a server-validated session. Reload in the same browser tab to confirm access; opening the original ticket in another browser/tab after redemption must fail. Use **Revoke test pass** in the dashboard and reload the evaluation page to verify denial.
+
+- Authentication and administrator role checked server-side.
+- At most five test passes per administrator per 24 hours, and at most one unrevoked pending/sent test pass at a time.
+- All ticket and session tokens are stored as SHA-256 hashes in Neon; no token is displayed in the staff dashboard.
+- Test invitations are independent of STELLAR's scheduled walkthrough and do not update real lead stages or issue real prospect passes.
+- If Gmail confirmation is ambiguous the pass stays pending and cannot be redeemed. Inspect Gmail Sent before revoking/reissuing.
+- The Evaluation Pass currently gates curated product briefings. Integration into individual protected app deployments is a separate requirement.
+
+**Production passes** remain BDM-controlled and require an actually completed, documented walkthrough. They use the same one-time redemption and server-verified access endpoint, with separate storage and no test label.
