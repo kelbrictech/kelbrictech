@@ -281,6 +281,8 @@ async function handle(req){
     if(action==='complete'){
       requireManager(s);
       if(p.stage!=='scheduled')throw fail('Schedule the walkthrough before marking it complete',409);
+      if(!p.meeting_start||!Number.isFinite(new Date(p.meeting_start).getTime())||new Date(p.meeting_start).getTime()>Date.now())
+        throw fail('A scheduled walkthrough cannot be marked completed before its start time',409);
       const notes=tidy(b.meeting_notes,1500);
       if(notes.length<5)throw fail('Record the walkthrough outcome before completing',400);
       await sql("UPDATE showroom_prospects SET stage='walkthrough_complete',meeting_completed_at=now(),meeting_notes=$1,updated_at=now() WHERE id=$2::uuid",[notes,id]);

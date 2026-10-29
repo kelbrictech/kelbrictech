@@ -145,7 +145,13 @@ function lead(p){
  }
  html+='</div>';
  if(managerOwn(p)&&p.stage==="qualified")html+='<div class="field-group"><div><label class="field">Meeting date and time</label><input class="input" type="datetime-local" data-field="meeting_start"></div><div><label class="field">Zoom / Meet HTTPS URL</label><input class="input" type="url" placeholder="https://..." data-field="meeting_url"></div></div><div class="split">'+btn("Schedule walkthrough","schedule",p.id,true)+'</div>';
- if(managerOwn(p)&&p.stage==="scheduled")html+='<label class="field">Walkthrough outcome notes</label><textarea class="input" rows="3" data-field="meeting_notes" placeholder="Who attended, what was shown, next steps"></textarea><div class="split">'+btn("Mark walkthrough completed","complete",p.id,true)+'</div>';
+ if(managerOwn(p)&&p.stage==="scheduled"){
+   const scheduledAt=p.meeting_start?new Date(p.meeting_start).getTime():NaN;
+   if(!Number.isFinite(scheduledAt)||scheduledAt>Date.now())
+     html+='<p class="help">Walkthrough completion will be available after the scheduled meeting starts. Please conduct the session before recording the outcome.</p>';
+   else
+     html+='<label class="field">Walkthrough outcome notes</label><textarea class="input" rows="3" data-field="meeting_notes" placeholder="Who attended, what was shown, next steps"></textarea><div class="split">'+btn("Mark walkthrough completed","complete",p.id,true)+'</div>';
+ }
  if(managerOwn(p)&&p.stage==="walkthrough_complete"){
   html+='<div class="panel"><h3>Evaluation authorization</h3><p class="help">'+(mailReady?"Send a single-use invitation to the prospect after review.":"Email delivery is not yet configured. Pass issuance is disabled until setup.")+'</p>'+
     '<label class="field">Pass duration</label><select class="input" data-field="hours">'+options([["24","24 hours"],["72","72 hours"],["168","7 days"]],"72")+'</select><div class="split">'+btn("Email approved pass","approve",p.id,true)+'</div></div>';
