@@ -57,6 +57,10 @@ details{margin:16px 0}summary{cursor:pointer;color:var(--accent);font-size:14px}
 .gmail-test-feedback.is-error{border-left-color:#d49e71;color:#f2c8a8}
 .gmail-test-feedback.is-success{border-left-color:#85c8a6;color:#dbf7e8}
 .gmail-test-feedback.is-pending{border-left-color:#1565C0}
+
+.outreach-panel{margin-top:17px;padding-top:17px;border-top:1px solid var(--line)}.outreach-panel h4{font-size:17px;margin:0 0 10px}
+.outreach-panel .small-btn{margin:6px 0}.outreach-panel details{padding:8px 0}
+.pass-record{border-top:1px solid var(--line);padding:9px 0;color:var(--muted);font-size:12px;line-height:1.6}
 </style></head>
 <body>
 <header class="head"><div class="wordmark"><strong>KELBRIC</strong><small>BUSINESS DEVELOPMENT</small></div><a href="./#products">← Public showroom</a></header>
@@ -125,7 +129,7 @@ details{margin:16px 0}summary{cursor:pointer;color:var(--accent);font-size:14px}
 const API="https://br-snowy-recipe-a1zg9qyq-kelbricapi.compute.c-1.ap-southeast-1.aws.neon.tech";
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let token="",current=null,prospects=[],team=[],mailReady=false,passes={};
+let token="",current=null,prospects=[],team=[],mailReady=false,passes={},passRecords={};
 const say=x=>$("status").textContent=x;
 async function api(path,options={}){
  const r=await fetch(API+path,{...options,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})}});
@@ -147,7 +151,7 @@ function lead(p){
   '<div class="meta">Timing: <b>'+esc(p.timeline)+'</b></div>'+
   '<div class="meta">Received: '+esc(new Date(p.created_at).toLocaleString())+'</div>'+
   (p.notes?'<div class="meta">Request: '+esc(p.notes)+'</div>':"")+
-  '<div class="meta">BDM: '+esc(team.find(x=>x.id===p.assigned_staff_id)?.name|| (p.assigned_staff_id?"Assigned":"Unassigned"))+'</div>';
+  '<div class="meta">BDM: '+esc(p.bdm_name||team.find(x=>x.id===p.assigned_staff_id)?.name|| (p.assigned_staff_id?"Assigned":"Unassigned"))+'</div>';
  if(p.meeting_start)html+='<div class="meta">Meeting: '+esc(new Date(p.meeting_start).toLocaleString())+'</div>';
  if(p.meeting_url)html+='<div class="meta copy-line"><a class="link-inline" href="'+esc(p.meeting_url)+'" target="_blank" rel="noopener noreferrer">Virtual meeting link</a>'+copyButton("meeting",p.id,"Copy link")+'</div>';
  if(p.meeting_notes)html+='<div class="meta">Outcome: '+esc(p.meeting_notes)+'</div>';
@@ -163,6 +167,22 @@ function lead(p){
   if(["new","contacted","qualified","scheduled","walkthrough_complete"].includes(p.stage))html+=btn("Close opportunity","closed_lost",p.id);
  }
  html+='</div>';
+
+ if(managerOwn(p)&&["new","contacted"].includes(p.stage)){
+  html+='<div class="outreach-panel"><h4>1 · First contact</h4>'+
+   (p.contact_email_sent_at?'<p class="help">Introduction emailed: '+esc(new Date(p.contact_email_sent_at).toLocaleString())+'</p>':
+    btn("Email introduction","intro",p.id,true)+'<p class="help">Email from KELBRIC requesting an introductory conversation. You can also contact the prospect directly and mark contacted.</p>')+'</div>';
+ }
+ if(managerOwn(p)&&p.stage==="scheduled"){
+  html+='<div class="outreach-panel"><h4>2 · Guided walkthrough</h4>'+
+   (p.meeting_invitation_sent_at?'<p class="help">Meeting details emailed: '+esc(new Date(p.meeting_invitation_sent_at).toLocaleString())+'</p>':
+    btn("Email meeting details","meeting",p.id,true))+
+   '<details><summary>Reschedule walkthrough</summary>'+
+   '<label class="field">New date and time</label><input type="datetime-local" class="input" data-field="meeting_start">'+
+   '<label class="field">Meeting URL</label><input type="url" class="input" data-field="meeting_url" value="'+esc(p.meeting_url||"")+'">'+
+   '<div class="split">'+btn("Save new schedule","reschedule",p.id)+'</div>'+
+   '<p class="help">After changing the date, email the updated details.</p></details></div>';
+ }
  if(managerOwn(p)&&p.stage==="qualified")html+='<div class="field-group"><div><label class="field">Meeting date and time</label><input class="input" type="datetime-local" data-field="meeting_start"></div><div><label class="field">Zoom / Meet HTTPS URL</label><input class="input" type="url" placeholder="https://..." data-field="meeting_url"></div></div><div class="split">'+btn("Schedule walkthrough","schedule",p.id,true)+'</div>';
  if(managerOwn(p)&&p.stage==="scheduled"){
    const scheduledAt=p.meeting_start?new Date(p.meeting_start).getTime():NaN;
@@ -173,7 +193,8 @@ function lead(p){
  }
  if(managerOwn(p)){
   const walkthroughDone=p.stage==="walkthrough_complete"&&Boolean(p.meeting_completed_at);
-  const sendReady=walkthroughDone&&mailReady;
+  const hasPass=(passRecords[p.id]||[]).some(x=>["pending","sent"].includes(x.status));
+  const sendReady=walkthroughDone&&mailReady&&!hasPass;
   const reason=p.stage==="closed_lost"?"This opportunity is closed.":"A guided walkthrough must be completed and its outcome recorded before a pass can be issued.";
   html+='<section class="pass-desk" aria-label="Evaluation Pass authorization">'+
     '<p class="pass-label">Client access</p><h4>Evaluation Pass</h4>'+
@@ -186,10 +207,14 @@ function lead(p){
     '<button type="button" class="pass-send" data-act="approve" data-id="'+esc(p.id)+'" '+(sendReady?"":"disabled")+' aria-label="Approve and send Evaluation Pass to '+esc(p.email)+'">Approve &amp; Send Evaluation Pass</button>'+
     '<p class="pass-note">'+(sendReady?
      'One confirmation sends an expiring, single-use activation link from kelbrictech@gmail.com. Confirm inbox delivery separately.':
-     esc(reason)+(mailReady?"":' <a href="https://github.com/kelbrictech/kelbrictech/blob/main/integrations/google-apps-script/README.md" target="_blank" rel="noopener noreferrer">Configure automated Gmail delivery</a>'))+'</p>'+
+     (hasPass?"A pending or issued pass exists. Review and revoke it before issuing another.":esc(reason))+(mailReady?"":' <a href="https://github.com/kelbrictech/kelbrictech/blob/main/integrations/google-apps-script/README.md" target="_blank" rel="noopener noreferrer">Configure automated Gmail delivery</a>'))+'</p>'+
     '</section>';
  }
- if(p.stage==="walkthrough_complete"||p.stage==="closed_lost")html+='<details><summary>Issued passes and revocation</summary><div data-area="passes">'+(passes[p.id]||"<p class='help'>Open to check issued passes.</p>")+'</div>'+btn("Refresh passes","passes",p.id)+'</details>';
+ if(managerOwn(p)&&["scheduled","walkthrough_complete","closed_lost"].includes(p.stage))html+='<details '+(p.stage==="walkthrough_complete"?"open":"")+'><summary>Evaluation pass records</summary><div data-area="passes">'+(passes[p.id]||"<p class='help'>No passes recorded.</p>")+'</div>'+btn("Refresh passes","passes",p.id)+'</details>';
+ if(managerOwn(p)&&p.stage!=="closed_lost")html+='<div class="outreach-panel"><h4>3 · Follow through</h4><p class="help">Next contact: '+esc(p.next_followup_at?new Date(p.next_followup_at).toLocaleString():"Not scheduled")+'</p>'+
+ '<label class="field">Next follow-up date and time</label><input type="datetime-local" class="input" data-field="followup_when">'+
+ '<label class="field">Follow-up notes</label><textarea rows="2" class="input" data-field="followup_notes" placeholder="Proposal, next decision, pending questions">'+esc(p.followup_notes||"")+'</textarea>'+
+ '<div class="split">'+btn("Save follow-up","followup",p.id)+'</div></div>';
  return html+'</article>';
 }
 function draw(){
