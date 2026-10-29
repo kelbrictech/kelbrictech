@@ -68,6 +68,33 @@
     ["research","Just researching","Exploring possibilities"]
   ];
   var STORAGE_KEY = "kelbric.discovery.browserpass.v1";
+  var TOKEN_KEY="kelbric.discovery.serverpass.v1";
+  var API_BASE="https://br-snowy-recipe-a1zg9qyq-kelbricapi.compute.c-1.ap-southeast-1.aws.neon.tech";
+  async function api(path,opts){
+    var r=await fetch(API_BASE+path,Object.assign({headers:{"Content-Type":"application/json"}},opts||{}));
+    var data=await r.json().catch(function(){return {};});
+    if(!r.ok)throw new Error(data.error||"The showroom service is unavailable.");
+    return data;
+  }
+  function token(){try{return localStorage.getItem(TOKEN_KEY)||"";}catch(e){return "";}}
+  async function activate(){
+    try{
+      var t=token();
+      if(t)await api("/v1/passes/me",{headers:{Authorization:"Bearer "+t}});
+      else {var v=await api("/v1/passes",{method:"POST",body:"{}"});t=v.pass_token;localStorage.setItem(TOKEN_KEY,t);}
+      if(!savePass())throw new Error("Unable to save your pass in this browser.");
+      navigate(6);
+      api("/v1/events",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify({app_id:appId,event_type:"brief"})}).catch(function(){});
+    }catch(e){setNotice(e.message);}
+  }
+  async function resume(){
+    var saved=savedForApp(),t=token();
+    if(!saved||!t){setNotice("There is no saved pass on this device.");return;}
+    try{
+      await api("/v1/passes/me",{headers:{Authorization:"Bearer "+t}});
+      state.profile=saved.profile;state.need=saved.need;state.timeline=saved.timeline;state.route="business";navigate(6);
+    }catch(e){try{localStorage.removeItem(TOKEN_KEY);}catch(ignore){}setNotice("This pass expired. Activate a new one.");}
+  }
   var params = new URLSearchParams(window.location.search);
   var appId = (params.get("app") || "showroom").toLowerCase();
   if (!Object.prototype.hasOwnProperty.call(CATALOG, appId) && appId !== "showroom") appId = "showroom";
@@ -175,7 +202,7 @@
       out='<p class="section-kicker">WELCOME TO '+escapeHTML(product.name)+'</p><h2>What brings you here?</h2>'+
         '<p class="lede">'+escapeHTML(product.summary)+'</p>'+
         renderChoices([["business","I have a business need","Get a brief tailored to your situation"],["explore","I am curious","Discover the product and its current capabilities"],["collaborate","I want to collaborate","Discuss a project or partnership"]],state.route);
-      if (savedForApp())out+='<p class="fineprint">You have a previously saved browser-only brief for this product.</p><div class="actions">'+action("Resume saved brief","resume",false)+'</div>';
+      if(savedForApp()&&token())out+='<p class="fineprint">You have a saved server-issued pass on this device.</p><div class="actions">'+action("Resume saved brief","resume",false)+'</div>';
       out+=actions(false,"Continue","continue");
     } else if (state.step===1) {
       out='<p class="section-kicker">01 / BUSINESS PROFILE</p><h2>'+escapeHTML(product.audienceLabel)+'</h2><p class="lede">A little context helps us give you a more relevant starting point.</p>'+renderChoices(product.audience,state.profile)+actions(true,"Continue","continue");
@@ -188,15 +215,23 @@
         '<p class="notice">This is a proposed use case based on '+escapeHTML(product.name)+' documentation. It does not promise that every requested feature is already implemented.</p>'+
         actions(true,"Unlock complete brief","continue");
     } else if (state.step===5) {
-      out='<p class="section-kicker">DISCOVERY PASS / BROWSER EDITION</p><h2>Keep your brief in this browser.</h2>'+
-        '<p class="lede">Activate a free browser Discovery Pass to view and download the complete brief. You can return on this device without re-entering your selections.</p>'+
-        '<div class="info-card"><h3>What will be saved?</h3><p class="info-value">Your selected product, business category, priority, and timing. No name, email address, or private business documents are collected.</p></div>'+
-        '<p class="notice">This first release uses local browser storage only. It does not verify identity, authorize private demos, or synchronize across devices. Clearing browser data can remove your saved pass.</p>'+
-        actions(true,"Activate browser pass","activate");
+      out='<p class="section-kicker">DISCOVERY PASS / SERVER EDITION</p><h2>Unlock your complete brief.</h2>'+
+        '<p class="lede">Activate your free server-issued Discovery Pass. It lasts 30 days and lets you return to saved briefs on this device.</p>'+
+        '<div class="info-card"><h3>What gets saved?</h3><p class="info-value">The server stores a random pass identifier as a cryptographic hash. Your selections remain in this browser until you choose to share an inquiry.</p></div>'+
+        '<p class="notice">The anonymous pass does not verify your email identity or protect independently public apps. Your inquiry is sent to KELBRIC only after you submit it.</p>'+
+        actions(true,"Activate free Discovery Pass","activate");
     } else if (state.step===6) {
-      out='<p class="pass-marker">✓ BROWSER DISCOVERY PASS ACTIVE</p><h2>Your '+escapeHTML(product.name)+' solution brief</h2><p class="lede">Keep this brief or share it directly with KELBRIC when you are ready to discuss next steps.</p>'+
-        briefHTML(false)+'<p class="notice">Your brief has not been sent to KELBRIC. To share it, choose “Email KELBRIC” and send the pre-filled message from your own email application.</p>'+
-        '<div class="actions">'+action("Email KELBRIC","email",true)+action("Download brief","download",false)+action("Copy brief","copy",false)+'</div>'+
+      out='<p class="pass-marker">✓ SERVER-ISSUED DISCOVERY PASS</p><h2>Your '+escapeHTML(product.name)+' solution brief</h2><p class="lede">Save your brief or send a private inquiry to KELBRIC.</p>'+
+        briefHTML(false)+
+        '<form id="inquiry-form" class="info-card"><h3>Request a business discussion</h3>'+
+        '<label class="form-label" for="inquiry-email">Your email address *</label><input class="form-input" id="inquiry-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">'+
+        '<label class="form-label" for="inquiry-message">More about your project (optional)</label><textarea class="form-input" name="message" id="inquiry-message" rows="3" maxlength="2000" placeholder="What are you planning?"></textarea>'+
+        '<label class="checkline"><input type="checkbox" name="consent" required> I agree to share these details with KELBRIC so the team can respond to my inquiry. *</label>'+
+        '<label class="checkline"><input type="checkbox" name="marketing"> I also want occasional KELBRIC product updates (optional).</label>'+
+        '<input type="text" name="website" class="trap" aria-hidden="true" tabindex="-1" autocomplete="off">'+
+        '<button type="submit" class="btn btn-primary">Submit private inquiry <span class="arrow" aria-hidden="true">→</span></button>'+
+        '<p class="fineprint">KELBRIC saves submitted inquiries in its private database. Submitted email addresses are not identity-verified.</p></form>'+
+        '<div class="actions">'+action("Email instead","email",false)+action("Download brief","download",false)+action("Copy brief","copy",false)+'</div>'+
         '<div class="actions">'+action("Edit answers","edit",false)+action("Explore another product","showroom",false)+'</div>';
     } else if (state.step==="explore") {
       out='<p class="section-kicker">PRODUCT EXPLORER</p><h2>Inside '+escapeHTML(product.name)+'</h2><p class="lede">'+escapeHTML(product.summary)+'</p>'+
@@ -259,10 +294,7 @@
     if(id==="showroom"){window.location.href="discovery.html?app=showroom";return;}
     if(id==="restart"){navigate(0);return;}
     if(id==="back"){if(typeof state.step==="number" && state.step>0)navigate(state.step-1);return;}
-    if(id==="resume"){
-      var saved=savedForApp();if (!saved)return;
-      state.profile=saved.profile;state.need=saved.need;state.timeline=saved.timeline;state.route="business";navigate(6);return;
-    }
+    if(id==="resume"){resume();return;}
     if(id==="edit"){navigate(1);return;}
     if(id==="continue"){
       if(state.step===0){if(!state.route){setNotice("Select an option to continue.");return;}
@@ -270,14 +302,31 @@
       if(state.step===1&&!state.profile || state.step===2&&!state.need || state.step===3&&!state.timeline){setNotice("Please make a selection.");return;}
       if(state.step>=1 && state.step<=4)navigate(state.step+1);return;
     }
-    if(id==="activate"){
-      if(savePass()){navigate(6);}else{setNotice("Browser storage is unavailable. Enable local storage to activate your browser pass.");}
-      return;
-    }
+    if(id==="activate"){activate();return;}
     if(id==="email"||id==="product-email"){emailDraft();return;}
     if(id==="copy"){copyBrief();return;}
     if(id==="download"){downloadBrief();return;}
   }
+  stage.addEventListener("submit",async function(event){
+    if(event.target.id!=="inquiry-form")return;
+    event.preventDefault();
+    var form=event.target,btn=form.querySelector('button[type="submit"]'),t=token();
+    if(!t){setNotice("Activate your Discovery Pass first.");return;}
+    btn.disabled=true;
+    try{
+      var payload={
+        app_id:appId,profile:state.profile,need:state.need,timeline:state.timeline,
+        email:form.elements.email.value.trim(),message:form.elements.message.value.trim(),
+        consent:form.elements.consent.checked,marketing_opt_in:form.elements.marketing.checked,
+        website:form.elements.website.value
+      };
+      var result=await api("/v1/inquiries",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify(payload)});
+      form.replaceWith(document.createElement("p"));
+      setNotice("Inquiry received (reference "+result.id+"). KELBRIC can review it privately.");
+      api("/v1/events",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify({app_id:appId,event_type:"inquiry"})}).catch(function(){});
+    }catch(e){setNotice(e.message||"Submission failed. You can email KELBRIC instead.");}
+    finally{btn.disabled=false;}
+  });
   stage.addEventListener("click",function(event){
     var el=event.target.closest("[data-choice],[data-action]");
     if(!el||!stage.contains(el))return;
