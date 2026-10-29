@@ -25,6 +25,12 @@ h1{font-weight:400;letter-spacing:-.06em;line-height:1;font-size:clamp(43px,8vw,
   <p class="overline">INVITATION ONLY</p>
   <h1 id="title">Checking your pass</h1>
   <p class="copy" id="desc">This experience is available only through a manager-approved invitation following a guided walkthrough.</p>
+  <div id="activation" hidden class="details">
+    <p class="overline">MANAGER-APPROVED INVITATION</p>
+    <h2 style="font-size:22px;line-height:1.25">Activate your private briefing</h2>
+    <p class="copy">This invitation can be used once. Only approved showroom information will be available, for the limited duration authorized by your KELBRIC manager.</p>
+    <button id="activate" class="btn btn-primary" type="button">Activate Evaluation Pass →</button>
+  </div>
   <div id="approved" hidden>
     <div class="details">
       <p class="title">Product scope</p><h2 id="product" style="font-size:34px"></h2>
@@ -67,19 +73,50 @@ function display(data){
  $("expiry").textContent="Access expires: "+new Date(data.expires_at).toLocaleString();
  $("status").textContent="Evaluation access verified by the server.";
 }
-try{
- let data;
- if(ticket){
-   if(!/^[A-Za-z0-9_-]{43}$/.test(ticket))throw new Error("The invitation link is malformed.");
-   data=await request("/v2/evaluation/redeem",{method:"POST",body:JSON.stringify({ticket})});
-   access=data.access_token;sessionStorage.setItem(KEY,access);
+async function authenticate(){
+ if(!access)throw new Error("No active evaluation session");
+ return request("/v2/evaluation/me",{method:"GET"});
+}
+function showActivation(){
+ $("title").textContent="Your invitation is ready.";
+ $("desc").textContent="A KELBRIC Business Development Manager has approved a limited product briefing. Activation is single-use.";
+ $("activation").hidden=false;
+ $("status").textContent="Click Activate Evaluation Pass when you're ready.";
+}
+if(ticket){
+ if(!/^[A-Za-z0-9_-]{43}$/.test(ticket)){
+   denied("The invitation link is malformed.");
  }else{
-   access=sessionStorage.getItem(KEY)||"";
-   if(!access)throw new Error("Open the secure invitation link sent to your email.");
-   data=await request("/v2/evaluation/me",{method:"GET"});
+   showActivation();
  }
- display(data);
-}catch(e){access="";sessionStorage.removeItem(KEY);denied(e.message);}
+}else{
+ access=sessionStorage.getItem(KEY)||"";
+ if(access){
+   try{display(await authenticate());}
+   catch(e){access="";sessionStorage.removeItem(KEY);denied(e.message);}
+ }else{
+   denied("Open the single-use link KELBRIC emailed to you after your walkthrough.");
+ }
+}
+$("activate").addEventListener("click",async()=>{
+ if(!ticket)return;
+ const control=$("activate");
+ control.disabled=true;
+ $("status").textContent="Validating your invitation securely…";
+ try{
+   const data=await request("/v2/evaluation/redeem",{method:"POST",body:JSON.stringify({ticket})});
+   access=data.access_token;
+   sessionStorage.setItem(KEY,access);
+   $("activation").hidden=true;
+   display(data);
+ }catch(e){
+   access="";sessionStorage.removeItem(KEY);
+   $("activation").hidden=true;
+   denied(e.message);
+ }finally{
+   control.disabled=false;
+ }
+});
 $("leave").addEventListener("click",()=>{access="";sessionStorage.removeItem(KEY);denied("This device session has been cleared.");});
 setInterval(async()=>{
  if(!access)return;
