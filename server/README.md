@@ -50,3 +50,13 @@ and \`showroom-admin.html\`. Never store a database URL or admin token in source
 - Verified email sign-in (transactional email provider + single-use expiring tokens).
 - Stronger bot controls / quotas, retention jobs, privacy request processing.
 - Production protected demo authorization enforced at each demo origin.
+
+## Connected deployment (2026-10-29)
+
+- Neon project: `little-field-57201189` (KELBRIC-SHOWROOM), Singapore.
+- Function slug: `kelbricapi` on the default Neon branch.
+- API: `https://br-snowy-recipe-a1zg9qyq-kelbricapi.compute.c-1.ap-southeast-1.aws.neon.tech/`.
+- Frontend: existing GitHub Pages showroom, `discovery.html`.
+- Operator UI: `showroom-admin.html` (no credential in source).
+- Inquiries are consent-gated; addresses are unverified. There is no verified email login, anti-bot protection beyond per-pass request limits, or automatic retention cleanup.
+- Deployment status reported by Neon: completed. Live browser/API health request not independently verified through the available network reader.
