@@ -79,10 +79,50 @@ const PREVIEW={
 };
 async function sendEmail(email,app,url,hours){
   if(!mailConfigured())throw fail('Gmail sender is not configured. Connect the authorized KELBRIC Apps Script bridge.',503);
-  const name=PREVIEW[app].title;
+  const name=PREVIEW[app].title,period=hours===168?'7 days':hours+' hours';
   const subject='Your KELBRIC '+name+' Evaluation Pass';
-  const text='Your KELBRIC Business Development Manager approved '+name+' evaluation access for '+hours+' hours.\nOpen this single-use link to activate your pass:\n'+url+'\n\nThis link can be used once. If you did not request it, ignore this email.';
-  const html='<div style="font:16px Arial,sans-serif;max-width:540px;margin:auto;color:#172027"><h2>KELBRIC TECHNOLOGIES</h2><h1>Welcome to '+esc(name)+'</h1><p>Your Business Development Manager approved a private evaluation after your walkthrough.</p><p>This single-use link activates your '+hours+'-hour access:</p><p><a href="'+esc(url)+'" style="background:#152124;color:#fff;padding:14px 20px;display:inline-block;text-decoration:none">Activate Evaluation Pass</a></p><p style="word-break:break-all;font-size:12px">'+esc(url)+'</p><p>If this was unexpected, you can ignore this message.</p></div>';
+  const text=[
+    'KELBRIC TECHNOLOGIES',
+    "BUILDING INTELLIGENT SOLUTIONS. EMPOWERING WHAT'S NEXT.",
+    '',
+    'Hello,',
+    '',
+    'Following your guided walkthrough, our Business Development team has approved a limited evaluation of '+name+'.',
+    '',
+    'Product: '+name,
+    'Access duration: '+period,
+    'Activation link: '+url,
+    '',
+    'This is a single-use invitation. Only approved showroom material is accessible, and the pass can be revoked at any time.',
+    'If you did not request this invitation, you can ignore this email.',
+    '',
+    'Regards,',
+    'Business Development',
+    'KELBRIC Technologies',
+    'kelbrictech@gmail.com'
+  ].join('\n');
+  const html=[
+    '<html><body style="margin:0;padding:0;background:#F3F5F8;font-family:Arial,Helvetica,sans-serif">',
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F5F8"><tr><td align="center" style="padding:32px 16px">',
+    '<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;background:#FFFFFF;border:1px solid #D1D5DB">',
+    '<tr><td style="padding:30px 38px 24px;border-bottom:4px solid #1565C0"><div style="font-size:26px;font-weight:800;letter-spacing:4px;color:#0D1B2A">KELBRIC</div><div style="font-size:10px;letter-spacing:6px;font-weight:bold;color:#1565C0;margin-top:4px">TECHNOLOGIES</div></td></tr>',
+    '<tr><td style="padding:36px 38px 30px"><p style="font-size:11px;letter-spacing:2px;font-weight:bold;color:#1565C0;margin:0 0 16px">PRIVATE SHOWROOM / EVALUATION ACCESS</p>',
+    '<h1 style="font-size:27px;line-height:1.25;margin:0 0 22px;color:#0D1B2A">Your '+esc(name)+' Evaluation Pass</h1>',
+    '<p style="font-size:15px;line-height:1.7;color:#343B43">Hello,</p>',
+    '<p style="font-size:15px;line-height:1.7;color:#343B43">Following your guided walkthrough, our Business Development team has approved a limited evaluation of <strong>'+esc(name)+'</strong>.</p>',
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F5F8;border-left:3px solid #1565C0;margin:22px 0 26px"><tr><td style="padding:18px 20px">',
+    '<p style="font-size:13px;color:#5B616B;margin:0 0 10px">APPROVED PRODUCT<br><strong style="font-size:17px;color:#0D1B2A">'+esc(name)+'</strong></p>',
+    '<p style="font-size:13px;color:#5B616B;margin:0">ACCESS DURATION<br><strong style="font-size:17px;color:#0D1B2A">'+period+'</strong></p>',
+    '</td></tr></table>',
+    '<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#1565C0"><a href="'+esc(url)+'" style="display:inline-block;padding:16px 24px;color:#FFFFFF;text-decoration:none;font-weight:bold;font-size:14px">Activate Evaluation Pass</a></td></tr></table>',
+    '<p style="font-size:13px;color:#5B616B;line-height:1.7;margin:25px 0 8px">Single-use invitation. Access expires automatically and may be revoked. It includes only approved showroom content; source code is excluded.</p>',
+    '<p style="font-size:12px;word-break:break-all;color:#5B616B">'+esc(url)+'</p>',
+    '<p style="font-size:14px;line-height:1.7;color:#343B43;margin-top:26px">If you did not request this invitation, please ignore this message.</p>',
+    '<p style="font-size:14px;line-height:1.7;color:#343B43;margin:22px 0 0">Regards,<br><strong>KELBRIC Technologies</strong><br>Business Development</p>',
+    '</td></tr>',
+    '<tr><td style="background:#0D1B2A;padding:22px 38px"><p style="font-size:10px;line-height:1.6;letter-spacing:1px;color:#FFFFFF;margin:0">BUILDING INTELLIGENT SOLUTIONS.<br><span style="color:#75B3FF">EMPOWERING WHAT&#39;S NEXT.</span></p><p style="font-size:12px;color:#D1D5DB;margin:15px 0 0">kelbrictech@gmail.com</p></td></tr>',
+    '</table></td></tr></table></body></html>'
+  ].join('');
   let response;
   try {
     response=await fetch(process.env.GMAIL_BRIDGE_URL,{

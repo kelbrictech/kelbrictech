@@ -197,7 +197,7 @@ $("leads").addEventListener("click",async e=>{
     passes[id]=(data.passes.length?data.passes.map(p=>'<div class="meta">'+esc(p.status)+' · '+esc(new Date(p.expires_at).toLocaleString())+' · '+esc(p.redeemed_at?"Activated":"Not activated")+(p.status==="sent"?'<div class="split">'+btnText("Revoke pass","revoke",p.id)+'</div>':"")+'</div>').join(""):"<p class='help'>No passes issued.</p>");
     const area=card.querySelector('[data-area="passes"]');if(area)area.innerHTML=passes[id];say("Pass records updated.");return;
   }
-  if(act==="approve"&&!mailReady)throw new Error("Configure RESEND_API_KEY and MAIL_FROM on the Neon Function before sending passes.");
+  if(act==="approve"&&!mailReady)throw new Error("Connect KELBRIC Gmail through Apps Script, then configure GMAIL_BRIDGE_URL and GMAIL_BRIDGE_SECRET on Neon before sending passes.");
   if(act==="approve"&&!window.confirm("Confirm the walkthrough was completed and approve a single-use pass for this prospect?"))return;
   if(act==="closed_lost"&&!window.confirm("Close this opportunity?"))return;
   if(act==="revoke")return;
