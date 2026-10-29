@@ -1,135 +1,277 @@
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import {createHash,randomBytes,timingSafeEqual,scryptSync} from 'node:crypto';
 
-const PRODUCTS=new Set(['stayvia','healthnote','fitinerary','praktista','creatoready']);
-const EVENTS=new Set(['view','brief','inquiry']);
+const APPS=new Set(['stayvia','healthnote','fitinerary','praktista','creatoready']);
 const TIMES=new Set(['urgent','soon','research']);
 const ORIGINS=new Set(['https://kelbrictech.github.io']);
-const TOKEN_BYTES=32;
-const MAX_BODY=8192;
-const DATE_DAYS=30;
-const json=(value,status=200,extra={})=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',...extra}});
-const sha=value=>createHash('sha256').update(value).digest('hex');
-const safeEqual=(value,secret)=>typeof value==='string'&&typeof secret==='string'&&value.length===secret.length&&value.length>0&&timingSafeEqual(Buffer.from(value),Buffer.from(secret));
-const validText=(text,max=60)=>typeof text==='string'&&text.trim().length>0&&text.length<=max&&/^[\p{L}\p{N} _.,\-()&/'’]+$/u.test(text);
-const validEmail=value=>typeof value==='string'&&value.length>=5&&value.length<=254&&/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value);
-const dbUrl=()=>{if(!process.env.DATABASE_URL)throw new Error('DATABASE_URL unavailable');return process.env.DATABASE_URL;};
+const STAGES=['new','contacted','qualified','scheduled','walkthrough_complete','closed_lost'];
+const SITE='https://kelbrictech.github.io/kelbrictech/';
+const MAX_BODY=9000;
+const hash=v=>createHash('sha256').update(v).digest('hex');
+const generate=()=>randomBytes(32).toString('base64url');
+const emailOK=v=>typeof v==='string'&&v.length<=254&&/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v);
+const tidy=(v,n=500)=>typeof v==='string'?v.trim().slice(0,n):'';
+const safe=(a,b)=>typeof a==='string'&&typeof b==='string'&&a.length===b.length&&a.length>0&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
+const mailConfigured=()=>Boolean(process.env.RESEND_API_KEY&&process.env.MAIL_FROM);
+const passHash=p=>{
+  const salt=randomBytes(16).toString('hex');
+  const digest=scryptSync(p,salt,64,{N:16384,r:8,p:1,maxmem:64*1024*1024}).toString('hex');
+  return 'scrypt:'+salt+':'+digest;
+};
+const checkPass=(input,stored)=>{
+  try{
+    const [algo,salt,expected]=String(stored).split(':');
+    if(algo!=='scrypt'||!salt||!expected)return false;
+    const digest=scryptSync(input,salt,64,{N:16384,r:8,p:1,maxmem:64*1024*1024});
+    return timingSafeEqual(digest,Buffer.from(expected,'hex'));
+  }catch{return false;}
+};
+const allowedPassword=p=>typeof p==='string'&&p.length>=14&&p.length<=128;
+function cors(origin){return ORIGINS.has(origin)?{'Access-Control-Allow-Origin':origin,'Vary':'Origin','Access-Control-Allow-Methods':'GET,POST,PATCH,DELETE,OPTIONS','Access-Control-Allow-Headers':'Content-Type,Authorization','Access-Control-Max-Age':'300'}:{};}
+function reply(value,status=200,origin=null){return new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff',...cors(origin)}});}
+function fail(message,status=400){return Object.assign(new Error(message),{status});}
+async function readJSON(req){
+  if(Number(req.headers.get('content-length')||0)>MAX_BODY)throw fail('Request too large',413);
+  const body=await req.text();if(body.length>MAX_BODY)throw fail('Request too large',413);
+  try{const obj=JSON.parse(body);if(!obj||Array.isArray(obj)||typeof obj!=='object')throw Error();return obj;}catch{throw fail('Invalid JSON request',400);}
+}
 async function sql(query,params=[]){
-  const cs=dbUrl(),host=new URL(cs).hostname;
-  const resp=await fetch('https://'+host+'/sql',{method:'POST',headers:{
-    'Neon-Connection-String':cs,'Neon-Raw-Text-Output':'true','Neon-Array-Mode':'false',
-    'Content-Type':'application/json'
-  },body:JSON.stringify({query,params:params.map(x=>x===null?null:String(x))}),signal:AbortSignal.timeout(12000)});
-  if(!resp.ok)throw new Error('Database query rejected ('+resp.status+')');
-  const result=await resp.json();
-  if(!result||!Array.isArray(result.rows))throw new Error('Unexpected database response');
-  return result.rows;
+  const cs=process.env.DATABASE_URL;if(!cs)throw Error('Database not configured');
+  const host=new URL(cs).hostname;
+  const response=await fetch('https://'+host+'/sql',{method:'POST',
+    headers:{'Neon-Connection-String':cs,'Neon-Raw-Text-Output':'true','Neon-Array-Mode':'false','Content-Type':'application/json'},
+    body:JSON.stringify({query,params:params.map(x=>x===null?null:String(x))}),signal:AbortSignal.timeout(15000)});
+  if(!response.ok)throw Error('Database unavailable ('+response.status+')');
+  const data=await response.json();if(!Array.isArray(data.rows))throw Error('Database response invalid');
+  return data.rows;
 }
-function cors(origin){
-  if(!origin||!ORIGINS.has(origin))return {};
-  return {'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'GET, POST, PATCH, DELETE, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Max-Age':'300','Vary':'Origin'};
-}
-async function readBody(request){
-  if(Number(request.headers.get('content-length')||0)>MAX_BODY)throw Object.assign(new Error('Request too large'),{status:413});
-  const s=await request.text();
-  if(s.length>MAX_BODY)throw Object.assign(new Error('Request too large'),{status:413});
-  try {let x=JSON.parse(s);if(x===null||typeof x!=='object'||Array.isArray(x))throw Error();return x;}
-  catch {throw Object.assign(new Error('Expected a JSON object'),{status:400});}
-}
-async function verifiedPass(request){
-  const match=/^Bearer ([A-Za-z0-9_-]{40,128})$/.exec(request.headers.get('authorization')||'');
-  if(!match)return null;
-  const rows=await sql('SELECT id, expires_at FROM showroom_passes WHERE token_hash=$1 AND expires_at>now() LIMIT 1',[sha(match[1])]);
+const authToken=req=>/^Bearer ([A-Za-z0-9_-]{20,160})$/.exec(req.headers.get('authorization')||'')?.[1]||'';
+async function staff(req){
+  const token=authToken(req);if(!token)return null;
+  const rows=await sql("SELECT s.id,s.name,s.email,s.role,s.active FROM showroom_staff_sessions se JOIN showroom_staff s ON s.id=se.staff_id WHERE se.token_hash=$1 AND se.expires_at>now() AND s.active=true LIMIT 1",[hash(token)]);
   return rows[0]||null;
 }
-function isAdmin(request){
-  const v=(request.headers.get('authorization')||'').replace(/^Bearer /,'');
-  const key=process.env.ADMIN_ACCESS_KEY;
-  return key&&safeEqual(v,key);
+function requireManager(s){if(!s||!['admin','bdm'].includes(s.role))throw fail('Business Development Manager access required',403);}
+function requireAdmin(s){if(!s||s.role!=='admin')throw fail('Administrator access required',403);}
+async function audit(s,action,target,info={}){
+  await sql('INSERT INTO showroom_bdm_audit(actor_staff_id,action,target_id,data) VALUES ($1::uuid,$2,$3,$4::jsonb)',[s?.id||null,action,target||null,JSON.stringify(info)]);
 }
-function apiHandler(request,path,origin){
-  const method=request.method.toUpperCase();
-  const header=cors(origin);
-  const response=(data,status=200)=>json(data,status,header);
-  return (async()=>{
-    if(method==='OPTIONS'){return new Response(null,{status:204,headers:header});}
-    if(origin&&!ORIGINS.has(origin))return response({error:'Origin not permitted'},403);
-    if(method==='GET'&&path==='/health'){
-      await sql('SELECT 1 AS ready');
-      return response({ok:true,service:'kelbric-showroom-api',database:'connected',mode:'server-issued-anonymous-passes'});
+async function prospectForStaff(s,id){
+  const rows=await sql('SELECT * FROM showroom_prospects WHERE id=$1::uuid',[id]);const p=rows[0];
+  if(!p)throw fail('Prospect not found',404);
+  if(s.role!=='admin'&&s.role==='bdm'&&p.assigned_staff_id!==s.id)throw fail('Claim this prospect first or ask an administrator to assign it',403);
+  if(s.role==='specialist'&&!['scheduled','walkthrough_complete'].includes(p.stage))throw fail('Access denied',403);
+  return p;
+}
+function validateId(v){if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v||''))throw fail('Invalid ID',400);return v;}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PREVIEW={
+ stayvia:{title:'STAYVIA',status:'DESIGN approved · BUILD underway',text:'The approved single-property hotel workflow includes reservations, front desk, housekeeping and billing. This is a curated design briefing; functional evaluation awaits verified implementation.',path:'Availability → Reservation → Confirmation → Check-in → Housekeeping'},
+ healthnote:{title:'HEALTHNOTE',status:'Prototype · synthetic data only',text:'The demonstration describes source-labelled lab record tracking and on-device archiving. Never upload real medical information to the current prototype.',path:'Sample capture → provenance → timeline'},
+ fitinerary:{title:'FITINERARY',status:'Client-side planning application',text:'Adult meal-planning concepts cover recipes, grocery consolidation and PDF export. Calorie information is an estimate and is not medical advice.',path:'Preferences → meal plan → grocery summary'},
+ praktista:{title:'PRAKTISTA',status:'Concept · no verified working demo',text:'A guided product discussion about rehearsal and collaboration requirements. The functional application is not represented as available.',path:'Discovery → requirements → feasibility'},
+ creatoready:{title:'Creato’Ready',status:'Static package; deployment not independently verified',text:'Media preparation concepts include browser-based image and video export, with local processing where supported.',path:'Input → processing → export'}
+};
+async function sendEmail(email,app,url,hours){
+  if(!mailConfigured())throw fail('Email delivery is not configured. Configure RESEND_API_KEY and MAIL_FROM.',503);
+  const name=PREVIEW[app].title,subject='Your KELBRIC '+name+' Evaluation Pass';
+  const text='Your KELBRIC Business Development Manager approved '+name+' evaluation access for '+hours+' hours.\nOpen this single-use link to activate your pass:\n'+url+'\n\nThis link can be used once. If you did not request it, ignore this email.';
+  const html='<div style="font:16px Arial,sans-serif;max-width:540px;margin:auto;color:#172027"><h2>KELBRIC TECHNOLOGIES</h2><h1>Welcome to '+esc(name)+'</h1><p>Your Business Development Manager approved a private evaluation after your walkthrough.</p><p>This single-use link activates your '+hours+'-hour access:</p><p><a href="'+esc(url)+'" style="background:#152124;color:#fff;padding:14px 20px;display:inline-block;text-decoration:none">Activate Evaluation Pass</a></p><p style="word-break:break-all;font-size:12px">'+esc(url)+'</p><p>If this was unexpected, you can ignore this message.</p></div>';
+  const res=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+process.env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:process.env.MAIL_FROM,to:[email],subject,text,html}),signal:AbortSignal.timeout(15000)});
+  if(!res.ok)throw fail('Email provider rejected the invitation; the pass remains inactive.',503);
+  return true;
+}
+
+async function handle(req){
+  const u=new URL(req.url),path=u.pathname.replace(/\/+$/,'')||'/',origin=req.headers.get('origin'),method=req.method.toUpperCase();
+  if(method==='OPTIONS')return new Response(null,{status:204,headers:cors(origin)});
+  if(origin&&!ORIGINS.has(origin))return reply({error:'Origin not permitted'},403,origin);
+  const ok=(v,status=200)=>reply(v,status,origin);
+  if(path==='/health'&&method==='GET'){await sql('SELECT 1');return ok({ok:true,version:2,staff_auth:true,mail_configured:mailConfigured(),self_service_passes:false});}
+  if(path==='/v1/passes'&&method==='POST')return ok({error:'Self-service passes have been disabled. Request a guided walkthrough.'},410);
+  if(path.startsWith('/v1/'))return ok({error:'Legacy API retired. Use the managed showroom.'},410);
+
+  if(method==='POST'&&path==='/v2/bootstrap'){
+    const body=await readJSON(req),key=process.env.ADMIN_ACCESS_KEY||'';
+    if(!key||!safe(body.admin_key,key))throw fail('Invalid bootstrap credentials',401);
+    if(!emailOK(body.email)||!allowedPassword(body.password)||tidy(body.name,120).length<2)throw fail('Valid email, name and password of at least 14 characters required',400);
+    const rows=await sql("INSERT INTO showroom_staff(email,name,password_hash,role) SELECT $1,$2,$3,'admin' WHERE NOT EXISTS (SELECT 1 FROM showroom_staff) RETURNING id,email,name,role",[body.email.toLowerCase(),tidy(body.name,120),passHash(body.password)]);
+    if(!rows.length)throw fail('Administrator onboarding already completed',409);
+    await audit(rows[0],'admin_bootstrapped',rows[0].id);
+    return ok({created:true,email:rows[0].email},201);
+  }
+
+  if(method==='POST'&&path==='/v2/staff/login'){
+    const input=await readJSON(req),em=tidy(input.email,254).toLowerCase(),pw=input.password;
+    if(!emailOK(em)||typeof pw!=='string')throw fail('Invalid credentials',401);
+    const attempts=await sql("SELECT count(*)::int AS n FROM showroom_staff_login_attempts WHERE email=$1 AND created_at>now()-interval '15 minutes'",[em]);
+    if(Number(attempts[0].n)>=8)throw fail('Too many attempts. Try again later.',429);
+    await sql('INSERT INTO showroom_staff_login_attempts(email) VALUES ($1)',[em]);
+    const user=(await sql('SELECT id,email,name,role,password_hash FROM showroom_staff WHERE email=$1 AND active=true',[em]))[0];
+    if(!user||!checkPass(pw,user.password_hash))throw fail('Invalid credentials',401);
+    const t=generate();
+    await sql("INSERT INTO showroom_staff_sessions(staff_id,token_hash) VALUES ($1::uuid,$2)",[user.id,hash(t)]);
+    return ok({staff:{id:user.id,email:user.email,name:user.name,role:user.role},token:t,expires_hours:12});
+  }
+
+  if(method==='POST'&&path==='/v2/prospects'){
+    const b=await readJSON(req);
+    if(b.website)return ok({received:true},202);
+    if(b.consent!==true||!APPS.has(b.app_id)||!emailOK(b.email)||!TIMES.has(b.timeline)||
+      tidy(b.profile,60).length<1||tidy(b.need,60).length<1||typeof b.notes!=='string'||b.notes.length>1500||
+      typeof b.business_name!=='string'||b.business_name.length>120||typeof b.marketing_opt_in!=='boolean')throw fail('Please complete all required fields and consent',400);
+    const email=b.email.trim().toLowerCase();
+    const rows=await sql("INSERT INTO showroom_prospects(app_id,email,profile,need,timeline,business_name,notes,marketing_opt_in) SELECT $1,$2,$3,$4,$5,$6,$7,$8::boolean WHERE (SELECT count(*) FROM showroom_prospects WHERE lower(email)=$2 AND created_at>now()-interval '1 day')<3 RETURNING id",[b.app_id,email,tidy(b.profile,60),tidy(b.need,60),b.timeline,tidy(b.business_name,120),tidy(b.notes,1500),b.marketing_opt_in]);
+    if(!rows.length)throw fail('Too many requests for this email address today',429);
+    return ok({received:true,reference:rows[0].id,stage:'new',access_granted:false},201);
+  }
+
+  if(method==='POST'&&path==='/v2/evaluation/redeem'){
+    const b=await readJSON(req);
+    if(typeof b.ticket!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(b.ticket))throw fail('Invalid invitation',400);
+    const token=generate();
+    const rows=await sql("UPDATE showroom_evaluations SET redeemed_at=now(),access_hash=$1 WHERE ticket_hash=$2 AND status='sent' AND expires_at>now() AND redeemed_at IS NULL RETURNING app_id,expires_at",[hash(token),hash(b.ticket)]);
+    if(!rows.length)throw fail('Invitation expired, revoked, or already activated',410);
+    return ok({access_token:token,app_id:rows[0].app_id,expires_at:rows[0].expires_at,content:PREVIEW[rows[0].app_id]});
+  }
+
+  if(path==='/v2/evaluation/me'&&method==='GET'){
+    const token=authToken(req);if(!token)throw fail('Evaluation pass required',401);
+    const rows=await sql("SELECT app_id,expires_at FROM showroom_evaluations WHERE access_hash=$1 AND status='sent' AND expires_at>now() AND revoked_at IS NULL AND redeemed_at IS NOT NULL LIMIT 1",[hash(token)]);
+    if(!rows.length)throw fail('Evaluation access expired or revoked',401);
+    return ok({app_id:rows[0].app_id,expires_at:rows[0].expires_at,content:PREVIEW[rows[0].app_id]});
+  }
+
+  if(!path.startsWith('/v2/staff/'))return ok({error:'Not found'},404);
+  const s=await staff(req);if(!s)throw fail('Staff login required',401);
+  if(path==='/v2/staff/me'&&method==='GET')return ok({staff:s,mail_configured:mailConfigured()});
+  if(path==='/v2/staff/logout'&&method==='POST'){
+    await sql('DELETE FROM showroom_staff_sessions WHERE token_hash=$1',[hash(authToken(req))]);return ok({logged_out:true});
+  }
+  if(path==='/v2/staff/password'&&method==='POST'){
+    const b=await readJSON(req);if(!allowedPassword(b.new_password)||typeof b.current_password!=='string')throw fail('Use a new password of at least 14 characters',400);
+    const user=(await sql('SELECT password_hash FROM showroom_staff WHERE id=$1::uuid',[s.id]))[0];
+    if(!checkPass(b.current_password,user.password_hash))throw fail('Current password incorrect',403);
+    await sql('UPDATE showroom_staff SET password_hash=$1 WHERE id=$2::uuid',[passHash(b.new_password),s.id]);
+    await sql('DELETE FROM showroom_staff_sessions WHERE staff_id=$1::uuid',[s.id]);
+    await audit(s,'password_changed',s.id);
+    return ok({password_changed:true,sign_in_again:true});
+  }
+  if(path==='/v2/staff/team'&&method==='GET'){requireAdmin(s);
+    return ok({staff:await sql('SELECT id,name,email,role,active,created_at FROM showroom_staff ORDER BY created_at')});
+  }
+  if(path==='/v2/staff/team'&&method==='POST'){requireAdmin(s);const b=await readJSON(req);
+    if(!emailOK(b.email)||!allowedPassword(b.password)||tidy(b.name,120).length<2||!['bdm','specialist','admin'].includes(b.role))throw fail('Valid name, email, role and 14-character password required',400);
+    const rows=await sql("INSERT INTO showroom_staff(name,email,role,password_hash) VALUES ($1,$2,$3,$4) ON CONFLICT(email) DO NOTHING RETURNING id,name,email,role",[tidy(b.name,120),b.email.toLowerCase(),b.role,passHash(b.password)]);
+    if(!rows.length)throw fail('Staff email already exists',409);
+    await audit(s,'staff_created',rows[0].id,{role:rows[0].role});
+    return ok({staff:rows[0]},201);
+  }
+  const staffMatch=/^\/v2\/staff\/team\/([0-9a-f-]{36})$/.exec(path);
+  if(staffMatch&&method==='PATCH'){requireAdmin(s);const id=validateId(staffMatch[1]),b=await readJSON(req);
+    if(id===s.id)throw fail('Cannot disable or change your own role from this screen',403);
+    if(typeof b.active!=='boolean')throw fail('Specify staff active status',400);
+    const rows=await sql('UPDATE showroom_staff SET active=$1::boolean WHERE id=$2::uuid RETURNING id,active',[b.active,id]);
+    if(!rows.length)throw fail('Staff not found',404);
+    if(!b.active)await sql('DELETE FROM showroom_staff_sessions WHERE staff_id=$1::uuid',[id]);
+    await audit(s,'staff_active_changed',id,{active:b.active});return ok({staff:rows[0]});
+  }
+  if(path==='/v2/staff/dashboard'&&method==='GET'){
+    const params=s.role==='bdm'?[s.id]:[];
+    const w=s.role==='admin'?'':s.role==='bdm'?" WHERE assigned_staff_id IS NULL OR assigned_staff_id=$1::uuid":" WHERE stage IN ('scheduled','walkthrough_complete')";
+    const prospects=await sql("SELECT id,app_id,email,business_name,profile,need,timeline,notes,stage,assigned_staff_id,meeting_start,meeting_url,meeting_notes,meeting_completed_at,created_at,updated_at FROM showroom_prospects"+w+" ORDER BY created_at DESC LIMIT 100",params);
+    const count=await sql('SELECT count(*)::int AS n FROM showroom_prospects');
+    return ok({prospects,total:Number(count[0].n),staff:s,mail_configured:mailConfigured()});
+  }
+  const prospect=/^\/v2\/staff\/prospects\/([0-9a-f-]{36})$/.exec(path);
+  if(prospect&&method==='PATCH'){
+    const id=validateId(prospect[1]),b=await readJSON(req),action=b.action;
+    let p;
+    if(action==='claim'){
+      requireManager(s);
+      const rows=await sql('UPDATE showroom_prospects SET assigned_staff_id=$1::uuid,updated_at=now() WHERE id=$2::uuid AND assigned_staff_id IS NULL RETURNING id',[s.id,id]);
+      if(!rows.length)throw fail('Prospect already assigned or not found',409);
+      await audit(s,'prospect_claimed',id);return ok({updated:true});
     }
-    if(method==='POST'&&path==='/v1/passes'){
-      const payload=await readBody(request);
-      if(Object.keys(payload).length>4||payload.website)return response({error:'Invalid request'},400);
-      const token=randomBytes(TOKEN_BYTES).toString('base64url');
-      const rows=await sql('INSERT INTO showroom_passes(token_hash) VALUES ($1) RETURNING id,expires_at',[sha(token)]);
-      return response({pass_token:token,pass_id:rows[0].id,expires_at:rows[0].expires_at,identity_verified:false},201);
+    if(action==='assign'){
+      requireAdmin(s);
+      const who=(await sql("SELECT id FROM showroom_staff WHERE id=$1::uuid AND active=true AND role='bdm'",[validateId(b.staff_id)]))[0];
+      if(!who)throw fail('Assign an active BDM',400);
+      await sql('UPDATE showroom_prospects SET assigned_staff_id=$1::uuid,updated_at=now() WHERE id=$2::uuid',[b.staff_id,id]);
+      await audit(s,'prospect_assigned',id,{to:b.staff_id});return ok({updated:true});
     }
-    if(path==='/v1/passes/me'&&method==='GET'){
-      const pass=await verifiedPass(request);
-      return pass?response({active:true,expires_at:pass.expires_at,identity_verified:false}):response({error:'Pass missing or expired'},401);
+    p=await prospectForStaff(s,id);
+    if(action==='advance'){
+      requireManager(s);
+      const next=b.stage;
+      const allowed={new:['contacted','closed_lost'],contacted:['qualified','closed_lost'],qualified:['closed_lost'],scheduled:['closed_lost'],walkthrough_complete:['closed_lost'],closed_lost:[]};
+      if(!allowed[p.stage]?.includes(next))throw fail('Invalid stage transition',409);
+      await sql('UPDATE showroom_prospects SET stage=$1,updated_at=now() WHERE id=$2::uuid',[next,id]);
+      await audit(s,'stage_changed',id,{from:p.stage,to:next});return ok({updated:true,stage:next});
     }
-    if(path==='/v1/passes/me'&&method==='DELETE'){
-      const pass=await verifiedPass(request);
-      if(!pass)return response({error:'Pass missing or expired'},401);
-      await sql('DELETE FROM showroom_passes WHERE id=$1::uuid',[pass.id]);
-      return response({deleted:true});
+    if(action==='schedule'){
+      requireManager(s);
+      if(p.stage!=='qualified')throw fail('Qualify this prospect before scheduling',409);
+      const dt=new Date(b.meeting_start);
+      if(!Number.isFinite(dt.getTime())||dt.getTime()<Date.now()-3600000||!/^https:\/\/[^\s<>]{6,480}$/.test(b.meeting_url||''))throw fail('Valid scheduled time and HTTPS meeting link required',400);
+      await sql("UPDATE showroom_prospects SET stage='scheduled',meeting_start=$1::timestamptz,meeting_url=$2,updated_at=now() WHERE id=$3::uuid",[dt.toISOString(),b.meeting_url,id]);
+      await audit(s,'walkthrough_scheduled',id,{time:dt.toISOString()});
+      return ok({updated:true,stage:'scheduled'});
     }
-    if(method==='POST'&&path==='/v1/events'){
-      const pass=await verifiedPass(request);
-      if(!pass)return response({error:'Valid Discovery Pass required'},401);
-      const input=await readBody(request);
-      if(!PRODUCTS.has(input.app_id)||!EVENTS.has(input.event_type))return response({error:'Invalid product or event'},400);
-      const result=await sql("INSERT INTO showroom_events(pass_id,app_id,event_type) SELECT $1::uuid,$2,$3 WHERE (SELECT count(*) FROM showroom_events WHERE pass_id=$1::uuid AND created_at>now()-interval '1 day')<100 RETURNING id",[pass.id,input.app_id,input.event_type]);
-      return result.length?response({recorded:true},201):response({error:'Daily event limit reached'},429);
+    if(action==='complete'){
+      if(p.stage!=='scheduled')throw fail('Schedule the walkthrough before marking it complete',409);
+      const notes=tidy(b.meeting_notes,1500);
+      if(notes.length<5)throw fail('Record the walkthrough outcome before completing',400);
+      await sql("UPDATE showroom_prospects SET stage='walkthrough_complete',meeting_completed_at=now(),meeting_notes=$1,updated_at=now() WHERE id=$2::uuid",[notes,id]);
+      await audit(s,'walkthrough_completed',id);
+      return ok({updated:true,stage:'walkthrough_complete'});
     }
-    if(method==='POST'&&path==='/v1/inquiries'){
-      const pass=await verifiedPass(request);
-      if(!pass)return response({error:'Valid Discovery Pass required'},401);
-      const input=await readBody(request);
-      if(input.website)return response({error:'Invalid request'},400);
-      if(input.consent!==true||!PRODUCTS.has(input.app_id)||!validText(input.profile)||!validText(input.need)||!TIMES.has(input.timeline)||!validEmail(input.email)||typeof (input.message??'')!=='string'||(input.message??'').length>2000||typeof input.marketing_opt_in!=='boolean'){
-        return response({error:'Please provide the required fields and consent'},400);
-      }
-      const result=await sql("INSERT INTO showroom_inquiries(pass_id,app_id,profile,need,timeline,email,message,consent_at,marketing_opt_in) SELECT $1::uuid,$2,$3,$4,$5,$6,$7,now(),$8::boolean WHERE (SELECT count(*) FROM showroom_inquiries WHERE pass_id=$1::uuid AND created_at>now()-interval '1 day')<3 RETURNING id,created_at",[pass.id,input.app_id,input.profile.trim(),input.need.trim(),input.timeline,input.email.trim().toLowerCase(),(input.message??'').trim(),input.marketing_opt_in]);
-      if(!result.length)return response({error:'Inquiry limit reached for this pass'},429);
-      return response({submitted:true,id:result[0].id,created_at:result[0].created_at,contact_verified:false},201);
+    throw fail('Unknown prospect action',400);
+  }
+  const evaluations=/^\/v2\/staff\/prospects\/([0-9a-f-]{36})\/evaluations$/.exec(path);
+  if(evaluations&&method==='GET'){const id=validateId(evaluations[1]);await prospectForStaff(s,id);
+    return ok({passes:await sql('SELECT id,app_id,status,expires_at,sent_at,redeemed_at,revoked_at,approved_at FROM showroom_evaluations WHERE prospect_id=$1::uuid ORDER BY approved_at DESC',[id])});
+  }
+  if(evaluations&&method==='POST'){
+    requireManager(s);const id=validateId(evaluations[1]),p=await prospectForStaff(s,id);
+    if(p.stage!=='walkthrough_complete'||!p.meeting_completed_at)throw fail('An actual completed walkthrough is required before issuing a pass',409);
+    if(!mailConfigured())throw fail('Email delivery must be configured before sending passes',503);
+    const b=await readJSON(req),hours=Number(b.hours);
+    if(![24,72,168].includes(hours))throw fail('Choose 24, 72 or 168 hours',400);
+    const existing=await sql("SELECT id FROM showroom_evaluations WHERE prospect_id=$1::uuid AND status='sent' AND expires_at>now() AND revoked_at IS NULL LIMIT 1",[id]);
+    if(existing.length)throw fail('An active pass already exists. Revoke it before granting another.',409);
+    const ticket=generate(),expires=new Date(Date.now()+hours*3600000).toISOString();
+    const rows=await sql("INSERT INTO showroom_evaluations(prospect_id,app_id,email,approved_by,ticket_hash,expires_at) VALUES ($1::uuid,$2,$3,$4::uuid,$5,$6::timestamptz) RETURNING id",[id,p.app_id,p.email,s.id,hash(ticket),expires]);
+    const passId=rows[0].id,link=SITE+'evaluation.html?ticket='+encodeURIComponent(ticket);
+    try{
+      await sendEmail(p.email,p.app_id,link,hours);
+      await sql("UPDATE showroom_evaluations SET status='sent',sent_at=now() WHERE id=$1::uuid AND status='pending'",[passId]);
+      await audit(s,'evaluation_issued',passId,{prospect_id:id,app:p.app_id,hours});
+      return ok({sent:true,pass_id:passId,expires_at:expires});
+    }catch(e){
+      // Pending passes are unusable: redemption requires status='sent'.
+      await audit(s,'evaluation_send_failed',passId,{prospect_id:id});
+      throw e;
     }
-    if(path.startsWith('/v1/admin/')){
-      if(!isAdmin(request))return response({error:'Administrator authorization required'},401);
-      if(method==='GET'&&path==='/v1/admin/summary'){
-        const [passes,inquiries,events,products]=await Promise.all([
-          sql("SELECT count(*)::int AS total FROM showroom_passes WHERE expires_at>now()"),
-          sql("SELECT count(*)::int AS total, count(*) FILTER (WHERE status='new')::int AS new_count FROM showroom_inquiries"),
-          sql("SELECT count(*)::int AS total FROM showroom_events"),
-          sql("SELECT app_id,count(*)::int AS count FROM showroom_inquiries GROUP BY app_id ORDER BY count DESC")
-        ]);
-        return response({passes:Number(passes[0].total),inquiries:Number(inquiries[0].total),new_inquiries:Number(inquiries[0].new_count),events:Number(events[0].total),product_inquiries:products});
-      }
-      if(method==='GET'&&path==='/v1/admin/inquiries'){
-        const rows=await sql("SELECT id,app_id,profile,need,timeline,email,message,marketing_opt_in,created_at,status FROM showroom_inquiries ORDER BY created_at DESC LIMIT 100");
-        return response({inquiries:rows});
-      }
-      const match=/^\/v1\/admin\/inquiries\/([0-9a-f-]{36})$/.exec(path);
-      if(method==='PATCH'&&match){
-        const input=await readBody(request);
-        if(!['new','contacted','closed'].includes(input.status))return response({error:'Invalid status'},400);
-        const rows=await sql("UPDATE showroom_inquiries SET status=$1 WHERE id=$2::uuid RETURNING id,status",[input.status,match[1]]);
-        return rows.length?response({inquiry:rows[0]}):response({error:'Inquiry not found'},404);
-      }
-      return response({error:'Unknown admin endpoint'},404);
-    }
-    return response({error:'Not found'},404);
-  })();
+  }
+  const rev=/^\/v2\/staff\/evaluations\/([0-9a-f-]{36})\/revoke$/.exec(path);
+  if(rev&&method==='POST'){
+    requireManager(s);const id=validateId(rev[1]);
+    const rows=await sql('SELECT p.id AS prospect_id,p.assigned_staff_id FROM showroom_evaluations e JOIN showroom_prospects p ON p.id=e.prospect_id WHERE e.id=$1::uuid',[id]);
+    if(!rows.length)throw fail('Pass not found',404);
+    if(s.role==='bdm'&&rows[0].assigned_staff_id!==s.id)throw fail('Not your prospect',403);
+    await sql("UPDATE showroom_evaluations SET status='revoked',revoked_at=now(),access_hash=NULL WHERE id=$1::uuid",[id]);
+    await audit(s,'evaluation_revoked',id);return ok({revoked:true});
+  }
+  return ok({error:'Not found'},404);
 }
 export default {
   async fetch(request){
-    const u=new URL(request.url),origin=request.headers.get('origin');
-    try {
-      return await apiHandler(request,u.pathname.replace(/\/+$/,'')||'/',origin);
-    }catch(e) {
-      if(e?.status===400||e?.status===413)return json({error:e.message},e.status,cors(origin));
-      console.error('Showroom API error:',e?.message||'unknown');
-      return json({error:'Service temporarily unavailable'},503,cors(origin));
+    const origin=request.headers.get('origin');
+    try{return await handle(request);}
+    catch(e){
+      if(e.status)return reply({error:e.message},e.status,origin);
+      console.error('KELBRIC BDM API:',String(e?.message||'internal error').slice(0,160));
+      return reply({error:'Service temporarily unavailable'},503,origin);
     }
   }
 };
