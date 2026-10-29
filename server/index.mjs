@@ -200,6 +200,32 @@ async function sendEmail(email,app,url,hours){
  * Staff-only connectivity diagnostic. It sends a clearly identified email
  * to the owner's test inbox; it never creates or authorizes a client pass.
  */
+
+async function sendWalkthroughMessage(p,manager,kind){
+  const product=PREVIEW[p.app_id].title;
+  const intro=kind==='intro';
+  const when=intro?'':new Date(p.meeting_start).toLocaleString('en-PH',{timeZone:'Asia/Manila',year:'numeric',month:'long',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+  const title=intro?'Your '+product+' inquiry':'Your '+product+' walkthrough details';
+  const first=intro?'Thank you for contacting KELBRIC Technologies about '+product+'. Our Business Development team would like to understand your goals. Please reply with a convenient time for a short conversation.':'Your staff-led '+product+' walkthrough is scheduled for '+when+'. Please join using the meeting link below.';
+  const after=intro?'After discussing your needs, our team can arrange a guided demonstration. Any evaluation access requires a completed walkthrough and manager approval.':'The walkthrough is led by a KELBRIC representative. Private evaluation access, if appropriate, is considered after the session.';
+  const link=intro?'':p.meeting_url;
+  const lines=['KELBRIC TECHNOLOGIES',"BUILDING INTELLIGENT SOLUTIONS. EMPOWERING WHAT'S NEXT.",'', 'Hello,','',first,'',after,'',...(link?['Meeting time: '+when,'Meeting URL: '+link,'']:[]),'Inquiry reference: '+p.id,'','Please reply to this email with questions.','','Regards,',manager.name,'KELBRIC Business Development',GMAIL_SENDER];
+  const html=[
+    '<html><body style="margin:0;padding:28px 14px;background:#F3F5F8;font:15px/1.7 Arial,sans-serif">',
+    '<table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:white;border:1px solid #D1D5DB">',
+    '<tr><td style="padding:28px 36px;border-bottom:4px solid #1565C0">%%KELBRIC_LOGO%%</td></tr>',
+    '<tr><td style="padding:30px 36px;color:#0D1B2A"><p style="color:#1565C0;letter-spacing:1px;font-size:11px">PRIVATE SHOWROOM / BUSINESS DEVELOPMENT</p><h1 style="font-size:26px;line-height:1.3">'+esc(title)+'</h1>',
+    '<p>Hello,</p><p>'+esc(first)+'</p><p>'+esc(after)+'</p>',
+    ...(link?['<p><strong>'+esc(when)+'</strong></p><p><a style="display:inline-block;background:#1565C0;color:white;text-decoration:none;padding:14px 18px" href="'+esc(link)+'">Join virtual walkthrough</a></p><p style="overflow-wrap:anywhere;font-size:12px">'+esc(link)+'</p>']:[]),
+    '<p style="font-size:12px;color:#5B616B">Inquiry reference: '+esc(p.id)+'</p>',
+    '<p>Reply directly to this email with questions.</p><p>Regards,<br>'+esc(manager.name)+'<br>KELBRIC Business Development</p></td></tr>',
+    '<tr><td style="background:#0D1B2A;color:white;padding:22px 36px;font-size:11px;letter-spacing:1px">BUILDING INTELLIGENT SOLUTIONS.<br><span style="color:#7BBEFF">EMPOWERING WHAT&#39;S NEXT.</span></td></tr>',
+    '</table></body></html>'
+  ].join('');
+  await gmailBridgePost({to:p.email,subject:'KELBRIC '+product+' — '+(intro?'Thank you for your inquiry':'Virtual walkthrough confirmation'),text:lines.join('\n'),html});
+  return true;
+}
+
 async function sendGmailDiagnostic(){
   if(!mailConfigured())throw fail('Gmail bridge is not configured',503);
   const to='arjayb.fb@gmail.com';
@@ -349,7 +375,7 @@ async function handle(req){
   if(path==='/v2/staff/dashboard'&&method==='GET'){
     const params=s.role==='bdm'?[s.id]:[];
     const w=s.role==='admin'?'':s.role==='bdm'?" WHERE assigned_staff_id IS NULL OR assigned_staff_id=$1::uuid":" WHERE stage IN ('scheduled','walkthrough_complete')";
-    const prospects=await sql("SELECT id,app_id,email,business_name,profile,need,timeline,notes,stage,assigned_staff_id,meeting_start,meeting_url,meeting_notes,meeting_completed_at,created_at,updated_at FROM showroom_prospects"+w+" ORDER BY created_at DESC LIMIT 100",params);
+    const prospects=await sql("SELECT p.id,p.app_id,p.email,p.business_name,p.profile,p.need,p.timeline,p.notes,p.stage,p.assigned_staff_id,p.meeting_start,p.meeting_url,p.meeting_notes,p.meeting_completed_at,p.contact_email_sent_at,p.meeting_invitation_sent_at,p.next_followup_at,p.followup_notes,p.created_at,p.updated_at,owner.name AS bdm_name FROM showroom_prospects p LEFT JOIN showroom_staff owner ON owner.id=p.assigned_staff_id"+w.replace('assigned_staff_id','p.assigned_staff_id')+" ORDER BY p.created_at DESC LIMIT 100",params);
     const count=await sql('SELECT count(*)::int AS n FROM showroom_prospects');
     return ok({prospects,total:Number(count[0].n),staff:s,mail_configured:mailConfigured()});
   }
@@ -388,6 +414,24 @@ async function handle(req){
       await audit(s,'walkthrough_scheduled',id,{time:dt.toISOString()});
       return ok({updated:true,stage:'scheduled'});
     }
+    if(action==='reschedule'){
+      requireManager(s);
+      if(p.stage!=='scheduled'||p.meeting_completed_at)throw fail('Only scheduled, unfinished walkthroughs can be rescheduled',409);
+      const dt=new Date(b.meeting_start);
+      if(!Number.isFinite(dt.getTime())||dt.getTime()<=Date.now()||!/^https:\/\/[^\s<>]{6,480}$/.test(b.meeting_url||''))throw fail('Future meeting time and HTTPS link required',400);
+      await sql("UPDATE showroom_prospects SET meeting_start=$1::timestamptz,meeting_url=$2,meeting_invitation_sent_at=NULL,updated_at=now() WHERE id=$3::uuid",[dt.toISOString(),b.meeting_url,id]);
+      await audit(s,'walkthrough_rescheduled',id,{time:dt.toISOString()});
+      return ok({updated:true});
+    }
+    if(action==='followup'){
+      requireManager(s);
+      if(p.stage==='closed_lost')throw fail('Cannot set follow-up for a closed opportunity',409);
+      const when=b.next_followup_at,date=when?new Date(when):null,notes=tidy(b.notes,1200);
+      if(date&&(!Number.isFinite(date.getTime())||date.getTime()<Date.now()-60000||date.getTime()>Date.now()+365*86400000))throw fail('Follow-up must be within the next year',400);
+      await sql("UPDATE showroom_prospects SET next_followup_at=$1::timestamptz,followup_notes=$2,updated_at=now() WHERE id=$3::uuid",[date?date.toISOString():null,notes,id]);
+      await audit(s,'followup_updated',id,{date:date?date.toISOString():null});
+      return ok({updated:true});
+    }
     if(action==='complete'){
       requireManager(s);
       if(p.stage!=='scheduled')throw fail('Schedule the walkthrough before marking it complete',409);
@@ -401,6 +445,34 @@ async function handle(req){
     }
     throw fail('Unknown prospect action',400);
   }
+  const messages=/^\/v2\/staff\/prospects\/([0-9a-f-]{36})\/messages$/.exec(path);
+  if(messages&&method==='POST'){
+    requireManager(s);
+    const id=validateId(messages[1]),p=await prospectForStaff(s,id),b=await readJSON(req),kind=b.kind;
+    if(!['intro','meeting'].includes(kind))throw fail('Message type must be introduction or meeting',400);
+    if(kind==='intro'&&!['new','contacted'].includes(p.stage))throw fail('Introduction is for new or contacted prospects',409);
+    if(kind==='meeting'&&(p.stage!=='scheduled'||!p.meeting_url||!p.meeting_start))throw fail('Schedule the meeting first',409);
+    if(!mailConfigured())throw fail('Automated Gmail sending is unavailable',503);
+    const key=kind==='intro'?'first-contact':new Date(p.meeting_start).toISOString();
+    const job=await sql("INSERT INTO showroom_outreach(prospect_id,actor_staff_id,kind,dedupe_key) VALUES($1::uuid,$2::uuid,$3,$4) ON CONFLICT(prospect_id,kind,dedupe_key) DO NOTHING RETURNING id",[id,s.id,kind,key]);
+    if(!job.length)throw fail('This message was already requested; review the send status before retrying',409);
+    try{
+      await sendWalkthroughMessage(p,s,kind);
+      await sql("UPDATE showroom_outreach SET status='sent',sent_at=now() WHERE id=$1::uuid",[job[0].id]);
+      if(kind==='intro')await sql("UPDATE showroom_prospects SET contact_email_sent_at=now(),stage=CASE WHEN stage='new' THEN 'contacted' ELSE stage END,updated_at=now() WHERE id=$1::uuid",[id]);
+      else await sql("UPDATE showroom_prospects SET meeting_invitation_sent_at=now(),updated_at=now() WHERE id=$1::uuid AND meeting_start=$2::timestamptz",[id,key]);
+      try{await audit(s,'outreach_sent',id,{kind});}catch(error){console.error('outreach audit unavailable');}
+      return ok({sent:true,kind,recipient:p.email});
+    }catch(error){
+      try{await sql("UPDATE showroom_outreach SET status='uncertain' WHERE id=$1::uuid",[job[0].id]);}catch(logError){console.error('outreach state unavailable');}
+      try{await audit(s,'outreach_uncertain',id,{kind});}catch(logError){console.error('outreach audit unavailable');}
+      throw fail('Email not confirmed. Check the Gmail Sent folder before taking further action. '+String(error.message||'').slice(0,110),503);
+    }
+  }
+  if(messages&&method==='GET'){
+    const id=validateId(messages[1]);await prospectForStaff(s,id);
+    return ok({messages:await sql("SELECT id,kind,status,sent_at,created_at FROM showroom_outreach WHERE prospect_id=$1::uuid ORDER BY created_at DESC LIMIT 20",[id])});
+  }
   const evaluations=/^\/v2\/staff\/prospects\/([0-9a-f-]{36})\/evaluations$/.exec(path);
   if(evaluations&&method==='GET'){const id=validateId(evaluations[1]);await prospectForStaff(s,id);
     return ok({passes:await sql('SELECT id,app_id,status,expires_at,sent_at,redeemed_at,revoked_at,approved_at FROM showroom_evaluations WHERE prospect_id=$1::uuid ORDER BY approved_at DESC',[id])});
@@ -411,15 +483,15 @@ async function handle(req){
     if(!mailConfigured())throw fail('Email delivery must be configured before sending passes',503);
     const b=await readJSON(req),hours=Number(b.hours);
     if(![24,72,168].includes(hours))throw fail('Choose 24, 72 or 168 hours',400);
-    const existing=await sql("SELECT id FROM showroom_evaluations WHERE prospect_id=$1::uuid AND status='sent' AND expires_at>now() AND revoked_at IS NULL LIMIT 1",[id]);
-    if(existing.length)throw fail('An active pass already exists. Revoke it before granting another.',409);
+    const existing=await sql("SELECT id FROM showroom_evaluations WHERE prospect_id=$1::uuid AND status IN ('pending','sent') LIMIT 1",[id]);
+    if(existing.length)throw fail('A pending or issued pass already exists; review it and revoke before issuing another.',409);
     const ticket=generate(),expires=new Date(Date.now()+hours*3600000).toISOString();
     const rows=await sql("INSERT INTO showroom_evaluations(prospect_id,app_id,email,approved_by,ticket_hash,expires_at) VALUES ($1::uuid,$2,$3,$4::uuid,$5,$6::timestamptz) RETURNING id",[id,p.app_id,p.email,s.id,hash(ticket),expires]);
     const passId=rows[0].id,link=SITE+'evaluation.html?ticket='+encodeURIComponent(ticket);
     try{
       await sendEmail(p.email,p.app_id,link,hours);
       await sql("UPDATE showroom_evaluations SET status='sent',sent_at=now() WHERE id=$1::uuid AND status='pending'",[passId]);
-      await audit(s,'evaluation_issued',passId,{prospect_id:id,app:p.app_id,hours});
+      try{await audit(s,'evaluation_issued',passId,{prospect_id:id,app:p.app_id,hours});}catch(logError){console.error('pass audit unavailable');}
       return ok({sent:true,pass_id:passId,expires_at:expires});
     }catch(e){
       // Pending passes are unusable: redemption requires status='sent'.
