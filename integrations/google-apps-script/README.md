@@ -28,3 +28,7 @@
 - The sender account can always revoke Apps Script authorization. For larger production sending volumes use a transactional provider with a verified domain.
 - If the bridge is unreachable, rejects the sender, or is not configured, no usable evaluation pass is issued.
 - Do not change the source repository to private until the public showroom hosting has migrated safely.
+
+## Exact brandmark in sent emails
+
+The Apps Script source includes a JPEG crop taken from the uploaded KELBRIC brand sheet. Its `inlineImages` parameter renders the exact wordmark in outgoing Gmail invitations, avoiding remote-image hosting and replacing the `%%KELBRIC_LOGO%%` placeholder in server HTML. This is public branding data, not a secret. After updating Code.gs, redeploy the Web app version to activate code changes.

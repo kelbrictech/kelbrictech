@@ -105,7 +105,7 @@ async function sendEmail(email,app,url,hours){
     '<html><body style="margin:0;padding:0;background:#F3F5F8;font-family:Arial,Helvetica,sans-serif">',
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F5F8"><tr><td align="center" style="padding:32px 16px">',
     '<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;background:#FFFFFF;border:1px solid #D1D5DB">',
-    '<tr><td style="padding:30px 38px 24px;border-bottom:4px solid #1565C0"><div style="font-size:26px;font-weight:800;letter-spacing:4px;color:#0D1B2A">KELBRIC</div><div style="font-size:10px;letter-spacing:6px;font-weight:bold;color:#1565C0;margin-top:4px">TECHNOLOGIES</div></td></tr>',
+    '<tr><td style="padding:30px 38px 24px;border-bottom:4px solid #1565C0">%%KELBRIC_LOGO%%</td></tr>',
     '<tr><td style="padding:36px 38px 30px"><p style="font-size:11px;letter-spacing:2px;font-weight:bold;color:#1565C0;margin:0 0 16px">PRIVATE SHOWROOM / EVALUATION ACCESS</p>',
     '<h1 style="font-size:27px;line-height:1.25;margin:0 0 22px;color:#0D1B2A">Your '+esc(name)+' Evaluation Pass</h1>',
     '<p style="font-size:15px;line-height:1.7;color:#343B43">Hello,</p>',
