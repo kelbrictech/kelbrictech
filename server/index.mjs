@@ -409,7 +409,7 @@ async function handle(req){
       requireManager(s);
       if(p.stage!=='qualified')throw fail('Qualify this prospect before scheduling',409);
       const dt=new Date(b.meeting_start);
-      if(!Number.isFinite(dt.getTime())||dt.getTime()<Date.now()-3600000||!/^https:\/\/[^\s<>]{6,480}$/.test(b.meeting_url||''))throw fail('Valid scheduled time and HTTPS meeting link required',400);
+      if(!Number.isFinite(dt.getTime())||dt.getTime()<=Date.now()||!/^https:\/\/[^\s<>]{6,480}$/.test(b.meeting_url||''))throw fail('Future meeting time and valid HTTPS link required',400);
       await sql("UPDATE showroom_prospects SET stage='scheduled',meeting_start=$1::timestamptz,meeting_url=$2,updated_at=now() WHERE id=$3::uuid",[dt.toISOString(),b.meeting_url,id]);
       await audit(s,'walkthrough_scheduled',id,{time:dt.toISOString()});
       return ok({updated:true,stage:'scheduled'});
@@ -452,6 +452,7 @@ async function handle(req){
     if(!['intro','meeting'].includes(kind))throw fail('Message type must be introduction or meeting',400);
     if(kind==='intro'&&!['new','contacted'].includes(p.stage))throw fail('Introduction is for new or contacted prospects',409);
     if(kind==='meeting'&&(p.stage!=='scheduled'||!p.meeting_url||!p.meeting_start))throw fail('Schedule the meeting first',409);
+    if(kind==='meeting'&&new Date(p.meeting_start).getTime()<=Date.now())throw fail('Meeting has already started. Update the schedule before sending an invitation',409);
     if(!mailConfigured())throw fail('Automated Gmail sending is unavailable',503);
     const key=kind==='intro'?'first-contact':new Date(p.meeting_start).toISOString();
     const job=await sql("INSERT INTO showroom_outreach(prospect_id,actor_staff_id,kind,dedupe_key) VALUES($1::uuid,$2::uuid,$3,$4) ON CONFLICT(prospect_id,kind,dedupe_key) DO NOTHING RETURNING id",[id,s.id,kind,key]);
