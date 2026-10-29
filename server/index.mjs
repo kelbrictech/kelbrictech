@@ -142,6 +142,57 @@ async function sendEmail(email,app,url,hours){
   return true;
 }
 
+/**
+ * Staff-only connectivity diagnostic. It sends a clearly identified email
+ * to the owner's test inbox; it never creates or authorizes a client pass.
+ */
+async function sendGmailDiagnostic(){
+  if(!mailConfigured())throw fail('Gmail bridge is not configured',503);
+  const to='arjayb.fb@gmail.com';
+  const subject='KELBRIC — Live automated Gmail bridge test';
+  const text=[
+    'KELBRIC TECHNOLOGIES',
+    "BUILDING INTELLIGENT SOLUTIONS. EMPOWERING WHAT'S NEXT.",
+    '',
+    'Gmail bridge connectivity test',
+    '',
+    'This email was sent by the live KELBRIC Neon backend using its authenticated Google Apps Script bridge.',
+    'Recipient: '+to,
+    'Sender: '+GMAIL_SENDER,
+    '',
+    'TEST ONLY — No evaluation pass has been issued or approved.',
+    'The scheduled client walkthrough and manager-controlled pass approval process are unchanged.',
+    '',
+    'KELBRIC Technologies'
+  ].join('\n');
+  const html=[
+    '<html><body style="background:#F3F5F8;font-family:Arial,Helvetica,sans-serif;margin:0;padding:30px 15px">',
+    '<table role="presentation" align="center" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;background:#FFFFFF">',
+    '<tr><td style="padding:28px 34px;border-bottom:4px solid #1565C0"><strong style="font-size:26px;letter-spacing:3px;color:#0D1B2A">KELBRIC</strong><div style="font-size:11px;letter-spacing:4px;color:#1565C0">TECHNOLOGIES</div></td></tr>',
+    '<tr><td style="padding:30px 34px"><p style="font-size:12px;color:#1565C0;letter-spacing:1px">PRIVATE SHOWROOM / DELIVERY DIAGNOSTIC</p>',
+    '<h1 style="font-size:25px;color:#0D1B2A">Gmail connection verified</h1>',
+    '<p style="line-height:1.7;color:#343B43">This email was sent from the live KELBRIC Neon backend using the authenticated Google Apps Script Gmail bridge.</p>',
+    '<p style="line-height:1.7;color:#343B43">Recipient: <strong>arjayb.fb@gmail.com</strong></p>',
+    '<p style="font-size:13px;padding:16px;background:#F3F5F8;color:#343B43"><strong>TEST ONLY</strong> — No Evaluation Pass or private application access has been issued.</p>',
+    '<p style="line-height:1.7;color:#343B43">The staff-led walkthrough and manager approval process remain required.</p></td></tr>',
+    '<tr><td style="background:#0D1B2A;padding:22px 34px;color:white;font-size:11px;letter-spacing:1px">BUILDING INTELLIGENT SOLUTIONS.<br><span style="color:#75B3FF">EMPOWERING WHAT&#39;S NEXT.</span></td></tr>',
+    '</table></body></html>'
+  ].join('');
+  let response;
+  try{
+    response=await fetch(process.env.GMAIL_BRIDGE_URL,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({secret:process.env.GMAIL_BRIDGE_SECRET,to,subject,text,html}),
+      signal:AbortSignal.timeout(15000),redirect:'follow'
+    });
+  }catch{throw fail('Gmail bridge network request failed. Check Apps Script deployment.',503);}
+  if(!response.ok)throw fail('Gmail bridge HTTP '+response.status+'; no send acknowledgement',503);
+  const result=await response.json().catch(()=>null);
+  if(!result||result.ok!==true||result.sender!==GMAIL_SENDER)
+    throw fail('Gmail bridge did not accept the test. Verify KELBRIC_BRIDGE_SECRET in Script Properties.',503);
+  return {recipient:to,sender:GMAIL_SENDER,subject};
+}
+
 async function handle(req){
   const u=new URL(req.url),path=u.pathname.replace(/\/+$/,'')||'/',origin=req.headers.get('origin'),method=req.method.toUpperCase();
   if(method==='OPTIONS')return new Response(null,{status:204,headers:cors(origin)});
@@ -205,6 +256,15 @@ async function handle(req){
   if(!path.startsWith('/v2/staff/'))return ok({error:'Not found'},404);
   const s=await staff(req);if(!s)throw fail('Staff login required',401);
   if(path==='/v2/staff/me'&&method==='GET')return ok({staff:s,mail_configured:mailConfigured()});
+  if(path==='/v2/staff/test-gmail'&&method==='POST'){
+    requireAdmin(s);
+    if(!mailConfigured())throw fail('Gmail bridge is not configured',503);
+    const prior=await sql("SELECT count(*)::int AS n FROM showroom_bdm_audit WHERE actor_staff_id=$1::uuid AND action='gmail_test_sent' AND created_at>now()-interval '24 hours'",[s.id]);
+    if(Number(prior[0]?.n||0)>=3)throw fail('Daily Gmail diagnostic limit reached',429);
+    const sent=await sendGmailDiagnostic();
+    await audit(s,'gmail_test_sent',null,{recipient:sent.recipient,sender:sent.sender});
+    return ok({sent:true,...sent,note:'Gmail accepted the message; check the recipient inbox for receipt.'});
+  }
   if(path==='/v2/staff/logout'&&method==='POST'){
     await sql('DELETE FROM showroom_staff_sessions WHERE token_hash=$1',[hash(authToken(req))]);return ok({logged_out:true});
   }

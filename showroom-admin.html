@@ -79,7 +79,7 @@ details{margin:16px 0}summary{cursor:pointer;color:var(--accent);font-size:14px}
     </div>
   </section>
   <section id="desk" class="hidden">
-    <div class="split"><button class="small-btn" id="refresh" type="button">Refresh prospects</button><button class="small-btn" id="logout" type="button">Sign out</button></div>
+    <div class="split"><button class="small-btn" id="refresh" type="button">Refresh prospects</button><button class="small-btn hidden" id="test-gmail" type="button">Send Gmail test to arjayb.fb@gmail.com</button><button class="small-btn" id="logout" type="button">Sign out</button></div>
     <div class="summary sec" id="stats"></div>
     <div class="sec"><h2>Prospect pipeline</h2><p class="lede">Qualify requests, schedule a staff-led virtual walkthrough, record its outcome, then decide whether an evaluation invitation is appropriate.</p><div id="leads" class="grid"></div></div>
     <section class="sec hidden" id="team-area">
@@ -127,7 +127,7 @@ async function api(path,options={}){
  if(!r.ok)throw new Error(body.error||"Request failed");
  return body;
 }
-function authView(){const logged=Boolean(token&&current);$("login-section").classList.toggle("hidden",logged);$("desk").classList.toggle("hidden",!logged);$("identity").textContent=logged?current.name+" · "+current.role:"";$("team-area").classList.toggle("hidden",!logged||current.role!=="admin");}
+function authView(){const logged=Boolean(token&&current);$("login-section").classList.toggle("hidden",logged);$("desk").classList.toggle("hidden",!logged);$("identity").textContent=logged?current.name+" · "+current.role:"";$("team-area").classList.toggle("hidden",!logged||current.role!=="admin");$("test-gmail").classList.toggle("hidden",!logged||current.role!=="admin");}
 function stat(label,n){return '<div class="stat"><strong>'+Number(n).toLocaleString()+'</strong><small>'+esc(label)+'</small></div>';}
 function btn(label,act,id,primary=false){return '<button type="button" class="small-btn '+(primary?"primary":"")+'" data-act="'+esc(act)+'" data-id="'+esc(id)+'">'+esc(label)+'</button>';}
 function options(items,chosen){return items.map(x=>'<option value="'+esc(x[0])+'"'+(x[0]===chosen?" selected":"")+'>'+esc(x[1])+'</option>').join("");}
@@ -224,6 +224,16 @@ $("change-password").addEventListener("submit",async e=>{
  }catch(err){say(err.message);}
 });
 $("refresh").addEventListener("click",()=>refresh().catch(e=>say(e.message)));
+$("test-gmail").addEventListener("click",async()=>{
+ if(!current||current.role!=="admin")return;
+ if(!window.confirm("Send a REAL Gmail-bridge test message from kelbrictech@gmail.com to arjayb.fb@gmail.com? This does not issue a pass."))return;
+ const control=$("test-gmail");control.disabled=true;say("Sending from live Neon → Google Apps Script → Gmail…");
+ try{
+   const result=await api("/v2/staff/test-gmail",{method:"POST",body:"{}"});
+   say(result.sent?"Gmail accepted a live test email to "+result.recipient+". Check the inbox for delivery.": "Gmail test did not complete.");
+ }catch(err){say(err.message||"Gmail test unsuccessful.");}
+ finally{control.disabled=false;}
+});
 $("logout").addEventListener("click",logout);
 $("leads").addEventListener("click",async e=>{
  const target=e.target.closest("[data-copy]");
