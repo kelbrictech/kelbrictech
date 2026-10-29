@@ -223,12 +223,22 @@ function draw(){
  $("leads").innerHTML=prospects.length?prospects.map(lead).join(""):'<div class="panel"><h3>No prospects in your queue</h3><p class="muted">New walkthrough requests will appear here.</p></div>';
  if(current.role==="admin")$("staff-list").innerHTML=team.map(s=>'<div class="panel"><strong>'+esc(s.name)+'</strong> · '+esc(s.email)+' · '+esc(s.role)+' · '+(s.active?"Active":"Disabled")+(s.id===current.id?"":'<div class="split">'+btn(s.active?"Disable login":"Enable login","toggle-staff",s.id)+'</div>')+'</div>').join("");
 }
+function formatPasses(list){
+ return list.length?list.map(x=>'<div class="pass-record"><strong>'+esc(x.status.toUpperCase())+'</strong> · '+esc(x.redeemed_at?"Activated":"Not activated")+
+ '<div>Approved: '+esc(new Date(x.approved_at).toLocaleString())+'</div><div>Expires: '+esc(new Date(x.expires_at).toLocaleString())+'</div>'+
+ (["pending","sent"].includes(x.status)?'<div class="split">'+btnText("Revoke pass","revoke",x.id)+'</div>':'')+'</div>').join(""):'<p class="help">No evaluation passes recorded.</p>';
+}
 async function refresh(){
  say("Loading the showroom pipeline…");
  const [data,t]=await Promise.all([api("/v2/staff/dashboard"),current.role==="admin"?api("/v2/staff/team"):Promise.resolve({staff:[]})]);
- prospects=data.prospects;team=t.staff;mailReady=data.mail_configured;draw();say("Pipeline loaded. "+(mailReady?"Pass email delivery is configured.":"Pass email delivery needs configuration."));
+ prospects=data.prospects;team=t.staff;mailReady=data.mail_configured;
+ const eligible=prospects.filter(p=>(current.role==="admin"||(current.role==="bdm"&&p.assigned_staff_id===current.id))&&["scheduled","walkthrough_complete","closed_lost"].includes(p.stage)).slice(0,40);
+ const replies=await Promise.allSettled(eligible.map(p=>api("/v2/staff/prospects/"+p.id+"/evaluations")));
+ passRecords={};passes={};
+ replies.forEach((r,i)=>{if(r.status==="fulfilled"){passRecords[eligible[i].id]=r.value.passes;passes[eligible[i].id]=formatPasses(r.value.passes);}});
+ draw();say("Pipeline loaded. "+(mailReady?"Pass email delivery is configured.":"Pass email delivery needs configuration."));
 }
-async function logout(){try{await api("/v2/staff/logout",{method:"POST",body:"{}"});}catch{}token="";current=null;prospects=[];team=[];passes={};authView();say("Signed out.");}
+async function logout(){try{await api("/v2/staff/logout",{method:"POST",body:"{}"});}catch{}token="";current=null;prospects=[];team=[];passes={};passRecords={};authView();say("Signed out.");}
 $("login-form").addEventListener("submit",async e=>{
  e.preventDefault();
  try{const r=await api("/v2/staff/login",{method:"POST",body:JSON.stringify({email:$("login-email").value,password:$("login-password").value})});token=r.token;current=r.staff;$("login-password").value="";authView();await refresh();}
@@ -300,7 +310,7 @@ $("leads").addEventListener("click",async e=>{
  try{
   if(act==="passes"){
     const data=await api("/v2/staff/prospects/"+id+"/evaluations");
-    passes[id]=(data.passes.length?data.passes.map(p=>'<div class="meta">'+esc(p.status)+' · '+esc(new Date(p.expires_at).toLocaleString())+' · '+esc(p.redeemed_at?"Activated":"Not activated")+(p.status==="sent"?'<div class="split">'+btnText("Revoke pass","revoke",p.id)+'</div>':"")+'</div>').join(""):"<p class='help'>No passes issued.</p>");
+    passRecords[id]=data.passes;passes[id]=formatPasses(data.passes);
     const area=card.querySelector('[data-area="passes"]');if(area)area.innerHTML=passes[id];say("Pass records updated.");return;
   }
   if(act==="approve"&&!mailReady)throw new Error("Connect KELBRIC Gmail through Apps Script, then configure GMAIL_BRIDGE_URL and GMAIL_BRIDGE_SECRET on Neon before sending passes.");
@@ -314,8 +324,15 @@ $("leads").addEventListener("click",async e=>{
      if(!window.confirm("Approve and send "+period+" of "+prospect.app_id.toUpperCase()+" evaluation access to "+prospect.email+"?"))return;
    }
   if(act==="closed_lost"&&!window.confirm("Close this opportunity?"))return;
+  if(["intro","meeting"].includes(act)){
+    const p=prospects.find(x=>x.id===id);
+    if(!p||!window.confirm("Send KELBRIC "+(act==="intro"?"introduction":"meeting details")+" to "+p.email+"?"))return;
+    const result=await api("/v2/staff/prospects/"+id+"/messages",{method:"POST",body:JSON.stringify({kind:act})});
+    await refresh();say("Gmail accepted the message for "+result.recipient+". Verify inbox receipt separately.");
+    return;
+  }
   if(act==="revoke")return;
-  const patch={claim:{action:"claim"},assign:{action:"assign",staff_id:value("assignee")},contacted:{action:"advance",stage:"contacted"},qualified:{action:"advance",stage:"qualified"},closed_lost:{action:"advance",stage:"closed_lost"},schedule:{action:"schedule",meeting_start:value("meeting_start")?new Date(value("meeting_start")).toISOString():"",meeting_url:value("meeting_url")},complete:{action:"complete",meeting_notes:value("meeting_notes")}}[act];
+  const patch={claim:{action:"claim"},assign:{action:"assign",staff_id:value("assignee")},contacted:{action:"advance",stage:"contacted"},qualified:{action:"advance",stage:"qualified"},closed_lost:{action:"advance",stage:"closed_lost"},schedule:{action:"schedule",meeting_start:value("meeting_start")?new Date(value("meeting_start")).toISOString():"",meeting_url:value("meeting_url")},reschedule:{action:"reschedule",meeting_start:value("meeting_start")?new Date(value("meeting_start")).toISOString():"",meeting_url:value("meeting_url")},followup:{action:"followup",next_followup_at:value("followup_when")?new Date(value("followup_when")).toISOString():null,notes:value("followup_notes")},complete:{action:"complete",meeting_notes:value("meeting_notes")}}[act];
   if(act==="approve"){
     const r=await api("/v2/staff/prospects/"+id+"/evaluations",{method:"POST",body:JSON.stringify({hours:Number(value("hours"))})});
     say("KELBRIC Gmail sender accepted the invitation. Pass reference: "+r.pass_id+". Confirm inbox receipt separately.");
