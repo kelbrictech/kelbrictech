@@ -1,92 +1,234 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<title>KELBRIC | Private Showroom Operations</title><link rel="stylesheet" href="discovery.css">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>KELBRIC — Business Development</title>
+<link rel="stylesheet" href="discovery.css">
 <style>
-body{max-width:1160px;margin:auto;padding:0 clamp(16px,4vw,56px) 70px}
-.admin-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:26px 0;gap:12px}
-.admin-header a{color:var(--accent);font-size:14px}
-.admin-layout{padding:45px 0}
-.admin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:30px 0 40px}
-.metric{padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-.metric strong{display:block;font-size:clamp(28px,3vw,46px);font-weight:400}
-.metric small{font-size:12px;color:var(--muted)}
-.table-scroll{overflow:auto;border:1px solid var(--line);border-radius:12px}
-table{border-collapse:collapse;width:100%;font-size:13px}
-th,td{padding:15px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;max-width:270px;overflow-wrap:anywhere}
-th{color:var(--accent);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
-td small{display:block;color:var(--muted)}
-select{background:var(--surface);color:var(--text);padding:10px;border:1px solid var(--line);border-radius:7px}
-.hidden{display:none}
-#status{min-height:25px;color:var(--accent);font-size:13px}
-@media(max-width:650px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}td,th{min-width:120px}}
+body{max-width:1320px;margin:auto;padding:0 clamp(15px,4vw,56px) 65px}
+.head{padding:24px 0;display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid var(--line)}
+.head a{font-size:13px;color:var(--accent)}.area{padding:35px 0}.intro{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;margin:0 0 26px}
+.intro h1{font-weight:400;letter-spacing:-.06em;font-size:clamp(39px,5vw,75px);margin:0;line-height:1.05}
+.panel{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:clamp(19px,3vw,28px);margin:14px 0}
+.panel h3{font-size:23px;margin:0 0 10px}
+.field{display:block;margin:16px 0 6px;font-size:13px;color:var(--accent)}
+.input{width:100%;min-height:45px;border:1px solid var(--line);border-radius:8px;background:#090b0d;color:var(--text);padding:10px 12px;font-size:15px}
+.input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select.input{cursor:pointer}.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.stat{border:1px solid var(--line);border-radius:13px;padding:18px;background:#111417}
+.stat strong{display:block;font-weight:400;font-size:clamp(30px,4vw,45px)}.stat small{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
+.lead{padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.lead header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.lead h3{font-size:25px;margin:5px 0 12px;overflow-wrap:anywhere}
+.pill{border:1px solid var(--line);border-radius:999px;font-size:11px;letter-spacing:.03em;padding:5px 9px;white-space:nowrap}
+.meta{margin:8px 0;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.meta b{color:var(--text);font-weight:500}.field-group{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.split{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.small-btn{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:9px 13px;font-size:13px;cursor:pointer}
+.small-btn:hover{border-color:var(--accent)}
+.primary{background:var(--accent);border-color:var(--accent);color:#161719;font-weight:600}
+.muted{color:var(--muted)}.hidden{display:none!important}
+details{margin:16px 0}summary{cursor:pointer;color:var(--accent);font-size:14px}
+.toast{position:sticky;bottom:8px;z-index:10;padding:12px 15px;border:1px solid var(--line);background:#15191c;border-radius:8px;max-width:760px;min-height:25px}
+.badge-role{font-size:12px;color:var(--accent)}
+.sec{margin-top:30px}.sec h2{font-size:clamp(26px,3vw,42px);margin-bottom:14px}
+.help{font-size:12px;color:var(--muted);line-height:1.65;margin:10px 0 0}
+@media(max-width:720px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.field-group{grid-template-columns:1fr}.head{align-items:start}.grid{grid-template-columns:1fr}}
 </style></head>
 <body>
-<header class="admin-header"><div class="wordmark"><strong>KELBRIC</strong><small>PRIVATE OPERATIONS</small></div><a href="./#products">← Return to showroom</a></header>
-<main class="admin-layout">
-<p class="section-kicker">SHOWROOM INTELLIGENCE</p>
-<h1 style="font-size:clamp(38px,6vw,78px);font-weight:400;letter-spacing:-.05em;line-height:1.1;margin:12px 0 35px">Operator dashboard</h1>
-<section id="signin">
-<p class="lede">Enter the administrator key configured on the Neon server. The key is kept in memory and is cleared when you leave or lock this page.</p>
-<form id="login"><label class="form-label" for="key">Administrator access key</label><input class="form-input" type="password" id="key" required autocomplete="off" spellcheck="false" style="max-width:520px"><div class="actions"><button class="btn btn-primary" type="submit">Unlock dashboard <span class="arrow" aria-hidden="true">→</span></button></div></form>
-</section>
-<section id="panel" class="hidden">
-<div class="actions"><button class="btn btn-secondary" type="button" id="refresh">Refresh</button><button class="btn btn-secondary" type="button" id="lock">Lock dashboard</button></div>
-<div class="admin-stats" id="stats"></div>
-<h2 style="font-size:30px;margin:25px 0 8px">Recent inquiries</h2>
-<p class="fineprint">Contact emails are unverified. Marketing opt-in is separate from permission to respond to the inquiry.</p>
-<div class="table-scroll"><table><thead><tr><th>Received</th><th>Product</th><th>Business need</th><th>Contact</th><th>Timing</th><th>Status</th></tr></thead><tbody id="inquiries"></tbody></table></div>
-</section>
-<p id="status" role="status" aria-live="polite"></p>
-<p class="privacy-note">Dashboard data is available only through the server API with a valid administrator key. Do not share your key.</p>
+<header class="head"><div class="wordmark"><strong>KELBRIC</strong><small>BUSINESS DEVELOPMENT</small></div><a href="./#products">← Public showroom</a></header>
+<main class="area">
+  <div class="intro"><div><p class="section-kicker">PRIVATE OPERATIONS</p><h1>Showroom desk</h1></div><div id="identity" class="badge-role"></div></div>
+  <section id="login-section">
+    <div class="panel" style="max-width:630px">
+      <h3>Staff sign in</h3>
+      <p class="lede">Individual credentials are required to manage prospects and issue evaluation passes.</p>
+      <form id="login-form">
+        <label class="field" for="login-email">Staff email</label><input class="input" type="email" id="login-email" required autocomplete="username">
+        <label class="field" for="login-password">Password</label><input class="input" type="password" id="login-password" required autocomplete="current-password">
+        <div class="actions"><button class="btn btn-primary" type="submit">Sign in →</button></div>
+      </form>
+      <details><summary>First-time administrator setup</summary>
+        <p class="help">Use the existing administrator key once to create the first named administrator account. Subsequent setup attempts are rejected by the server.</p>
+        <form id="bootstrap-form">
+          <label class="field" for="setup-key">Existing administrator key</label><input class="input" id="setup-key" type="password" required autocomplete="off">
+          <label class="field" for="setup-name">Your name</label><input class="input" id="setup-name" minlength="2" maxlength="120" required>
+          <label class="field" for="setup-email">Your email</label><input class="input" id="setup-email" type="email" required autocomplete="username">
+          <label class="field" for="setup-password">Choose a strong password (14+ characters)</label><input class="input" id="setup-password" type="password" minlength="14" maxlength="128" required autocomplete="new-password">
+          <div class="actions"><button class="btn btn-primary" type="submit">Create administrator account →</button></div>
+        </form>
+      </details>
+    </div>
+  </section>
+  <section id="desk" class="hidden">
+    <div class="split"><button class="small-btn" id="refresh" type="button">Refresh prospects</button><button class="small-btn" id="logout" type="button">Sign out</button></div>
+    <div class="summary sec" id="stats"></div>
+    <div class="sec"><h2>Prospect pipeline</h2><p class="lede">Qualify requests, schedule a staff-led virtual walkthrough, record its outcome, then decide whether an evaluation invitation is appropriate.</p><div id="leads" class="grid"></div></div>
+    <section class="sec hidden" id="team-area">
+      <h2>Staff accounts</h2>
+      <div class="panel" style="max-width:720px">
+        <h3>Add a team member</h3>
+        <p class="help">Only administrators can create staff accounts. Share the initial password securely; staff can change it after signing in.</p>
+        <form id="add-staff">
+          <label class="field" for="staff-name">Name</label><input class="input" id="staff-name" required minlength="2" maxlength="120">
+          <div class="field-group">
+            <div><label class="field" for="staff-email">Email</label><input class="input" id="staff-email" type="email" required></div>
+            <div><label class="field" for="staff-role">Role</label><select class="input" id="staff-role"><option value="bdm">Business Development Manager</option><option value="specialist">Product specialist</option><option value="admin">Administrator</option></select></div>
+          </div>
+          <label class="field" for="staff-password">Initial password, 14+ characters</label><input class="input" id="staff-password" type="password" required minlength="14" maxlength="128" autocomplete="new-password">
+          <div class="actions"><button class="btn btn-primary" type="submit">Create staff login →</button></div>
+        </form>
+      </div>
+      <div id="staff-list"></div>
+    </section>
+    <section class="sec">
+      <h2>Account security</h2>
+      <details><summary>Change my password</summary>
+        <form id="change-password" class="panel" style="max-width:630px">
+          <label class="field" for="old-password">Current password</label><input class="input" id="old-password" type="password" required>
+          <label class="field" for="new-password">New password (14+ characters)</label><input class="input" id="new-password" type="password" minlength="14" required>
+          <div class="actions"><button class="btn btn-primary" type="submit">Change password →</button></div>
+        </form>
+      </details>
+    </section>
+  </section>
+  <p class="toast" role="status" aria-live="polite" id="status">Authorized personnel only. Do not share staff credentials or evaluation links.</p>
+  <p class="privacy-note">Prospect data is accessed through the authenticated API. Access decisions and staff actions are auditable. Product demos remain separate and require individual authorization.</p>
 </main>
 <script>
 (function(){
-'use strict';
-const API='https://br-snowy-recipe-a1zg9qyq-kelbricapi.compute.c-1.ap-southeast-1.aws.neon.tech';
-let accessKey='';
+"use strict";
+const API="https://br-snowy-recipe-a1zg9qyq-kelbricapi.compute.c-1.ap-southeast-1.aws.neon.tech";
 const $=id=>document.getElementById(id);
-function td(row,value){const el=document.createElement('td');el.textContent=String(value??'');row.appendChild(el);return el;}
-async function api(path,opts={}){
- const response=await fetch(API+path,{...opts,headers:{'Authorization':'Bearer '+accessKey,'Content-Type':'application/json'}});
- const data=await response.json().catch(()=>({}));
- if(!response.ok)throw new Error(data.error||'Request unsuccessful');
- return data;
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let token="",current=null,prospects=[],team=[],mailReady=false,passes={};
+const say=x=>$("status").textContent=x;
+async function api(path,options={}){
+ const r=await fetch(API+path,{...options,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})}});
+ const body=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(body.error||"Request failed");
+ return body;
 }
-async function load(){
- $('status').textContent='Loading showroom data…';
- const [summary,leads]=await Promise.all([api('/v1/admin/summary'),api('/v1/admin/inquiries')]);
- $('stats').replaceChildren();
- const metrics=[['Active passes',summary.passes],['Inquiries',summary.inquiries],['New inquiries',summary.new_inquiries],['Product events',summary.events]];
- for(const [label,value] of metrics){const div=document.createElement('div');div.className='metric';const n=document.createElement('strong');n.textContent=Number(value||0).toLocaleString();const name=document.createElement('small');name.textContent=label;div.append(n,name);$('stats').appendChild(div);}
- $('inquiries').replaceChildren();
- if(!leads.inquiries.length){const row=document.createElement('tr');const c=td(row,'No inquiries received.');c.colSpan=6;$('inquiries').appendChild(row);}
- for(const lead of leads.inquiries){
-  const row=document.createElement('tr');
-  td(row,new Date(lead.created_at).toLocaleString());td(row,lead.app_id);
-  td(row,[lead.profile,lead.need,lead.message].filter(Boolean).join(' / '));
-  const emailCell=td(row,lead.email);
-  if(lead.marketing_opt_in==='true'||lead.marketing_opt_in===true){const s=document.createElement('small');s.textContent='Marketing opted in';emailCell.appendChild(s);}
-  td(row,lead.timeline);
-  const statusCell=document.createElement('td'),sel=document.createElement('select');
-  for(const status of ['new','contacted','closed']){const o=document.createElement('option');o.value=status;o.textContent=status;if(lead.status===status)o.selected=true;sel.appendChild(o);}
-  sel.addEventListener('change',async()=>{
-    const previous=lead.status;sel.disabled=true;
-    try{await api('/v1/admin/inquiries/'+encodeURIComponent(lead.id),{method:'PATCH',body:JSON.stringify({status:sel.value})});lead.status=sel.value;$('status').textContent='Inquiry updated.';}
-    catch(e){sel.value=previous;$('status').textContent=e.message;}
-    finally{sel.disabled=false;}
-  });
-  statusCell.appendChild(sel);row.appendChild(statusCell);$('inquiries').appendChild(row);
+function authView(){const logged=Boolean(token&&current);$("login-section").classList.toggle("hidden",logged);$("desk").classList.toggle("hidden",!logged);$("identity").textContent=logged?current.name+" · "+current.role:"";$("team-area").classList.toggle("hidden",!logged||current.role!=="admin");}
+function stat(label,n){return '<div class="stat"><strong>'+Number(n).toLocaleString()+'</strong><small>'+esc(label)+'</small></div>';}
+function btn(label,act,id,primary=false){return '<button type="button" class="small-btn '+(primary?"primary":"")+'" data-act="'+esc(act)+'" data-id="'+esc(id)+'">'+esc(label)+'</button>';}
+function options(items,chosen){return items.map(x=>'<option value="'+esc(x[0])+'"'+(x[0]===chosen?" selected":"")+'>'+esc(x[1])+'</option>').join("");}
+function managerOwn(p){return current.role==="admin"||(current.role==="bdm"&&p.assigned_staff_id===current.id);}
+function lead(p){
+ let html='<article class="lead" id="lead-'+esc(p.id)+'"><header><div><span class="section-kicker">'+esc(p.app_id.toUpperCase())+'</span><h3>'+esc(p.business_name||p.profile)+'</h3></div><span class="pill">'+esc(p.stage.replaceAll("_"," "))+'</span></header>'+
+  '<div class="meta"><b>'+esc(p.email)+'</b></div><div class="meta">Interested in: <b>'+esc(p.need)+'</b></div>'+
+  '<div class="meta">Timing: <b>'+esc(p.timeline)+'</b></div>'+
+  '<div class="meta">Received: '+esc(new Date(p.created_at).toLocaleString())+'</div>'+
+  (p.notes?'<div class="meta">Request: '+esc(p.notes)+'</div>':"")+
+  '<div class="meta">BDM: '+esc(team.find(x=>x.id===p.assigned_staff_id)?.name|| (p.assigned_staff_id?"Assigned":"Unassigned"))+'</div>';
+ if(p.meeting_start)html+='<div class="meta">Meeting: '+esc(new Date(p.meeting_start).toLocaleString())+'</div>';
+ if(p.meeting_url)html+='<div class="meta"><a class="link-inline" href="'+esc(p.meeting_url)+'" target="_blank" rel="noopener noreferrer">Virtual meeting link</a></div>';
+ if(p.meeting_notes)html+='<div class="meta">Outcome: '+esc(p.meeting_notes)+'</div>';
+ html+='<div class="split">';
+ if(current.role==="bdm"&&!p.assigned_staff_id)html+=btn("Claim this lead","claim",p.id,true);
+ if(current.role==="admin"){
+   const bdms=team.filter(x=>x.role==="bdm"&&x.active);
+   if(bdms.length)html+='<select class="input" style="max-width:200px" data-field="assignee" aria-label="Assigned BDM"><option value="">Assign BDM</option>'+options(bdms.map(x=>[x.id,x.name]),p.assigned_staff_id)+'</select>'+btn("Assign","assign",p.id);
  }
- $('status').textContent='Dashboard loaded.';
+ if(managerOwn(p)){
+  if(p.stage==="new")html+=btn("Mark contacted","contacted",p.id,true);
+  if(p.stage==="contacted")html+=btn("Qualify lead","qualified",p.id,true);
+  if(["new","contacted","qualified","scheduled","walkthrough_complete"].includes(p.stage))html+=btn("Close opportunity","closed_lost",p.id);
+ }
+ html+='</div>';
+ if(managerOwn(p)&&p.stage==="qualified")html+='<div class="field-group"><div><label class="field">Meeting date and time</label><input class="input" type="datetime-local" data-field="meeting_start"></div><div><label class="field">Zoom / Meet HTTPS URL</label><input class="input" type="url" placeholder="https://..." data-field="meeting_url"></div></div><div class="split">'+btn("Schedule walkthrough","schedule",p.id,true)+'</div>';
+ if(managerOwn(p)&&p.stage==="scheduled")html+='<label class="field">Walkthrough outcome notes</label><textarea class="input" rows="3" data-field="meeting_notes" placeholder="Who attended, what was shown, next steps"></textarea><div class="split">'+btn("Mark walkthrough completed","complete",p.id,true)+'</div>';
+ if(managerOwn(p)&&p.stage==="walkthrough_complete"){
+  html+='<div class="panel"><h3>Evaluation authorization</h3><p class="help">'+(mailReady?"Send a single-use invitation to the prospect after review.":"Email delivery is not yet configured. Pass issuance is disabled until setup.")+'</p>'+
+    '<label class="field">Pass duration</label><select class="input" data-field="hours">'+options([["24","24 hours"],["72","72 hours"],["168","7 days"]],"72")+'</select><div class="split">'+btn("Email approved pass","approve",p.id,true)+'</div></div>';
+ }
+ if(p.stage==="walkthrough_complete"||p.stage==="closed_lost")html+='<details><summary>Issued passes and revocation</summary><div data-area="passes">'+(passes[p.id]||"<p class='help'>Open to check issued passes.</p>")+'</div>'+btn("Refresh passes","passes",p.id)+'</details>';
+ return html+'</article>';
 }
-$('login').addEventListener('submit',async e=>{
- e.preventDefault();accessKey=$('key').value.trim();$('key').value='';
- try{await load();$('signin').classList.add('hidden');$('panel').classList.remove('hidden');}
- catch(err){accessKey='';$('status').textContent=err.message;}
+function draw(){
+ const stages={};for(const p of prospects)stages[p.stage]=(stages[p.stage]||0)+1;
+ $("stats").innerHTML=stat("Visible prospects",prospects.length)+stat("New / unassigned",prospects.filter(p=>p.stage==="new").length)+stat("Walkthroughs scheduled",stages.scheduled||0)+stat("Walkthroughs completed",stages.walkthrough_complete||0);
+ $("leads").innerHTML=prospects.length?prospects.map(lead).join(""):'<div class="panel"><h3>No prospects in your queue</h3><p class="muted">New walkthrough requests will appear here.</p></div>';
+ if(current.role==="admin")$("staff-list").innerHTML=team.map(s=>'<div class="panel"><strong>'+esc(s.name)+'</strong> · '+esc(s.email)+' · '+esc(s.role)+' · '+(s.active?"Active":"Disabled")+(s.id===current.id?"":'<div class="split">'+btn(s.active?"Disable login":"Enable login","toggle-staff",s.id)+'</div>')+'</div>').join("");
+}
+async function refresh(){
+ say("Loading the showroom pipeline…");
+ const [data,t]=await Promise.all([api("/v2/staff/dashboard"),current.role==="admin"?api("/v2/staff/team"):Promise.resolve({staff:[]})]);
+ prospects=data.prospects;team=t.staff;mailReady=data.mail_configured;draw();say("Pipeline loaded. "+(mailReady?"Pass email delivery is configured.":"Pass email delivery needs configuration."));
+}
+async function logout(){try{await api("/v2/staff/logout",{method:"POST",body:"{}"});}catch{}token="";current=null;prospects=[];team=[];passes={};authView();say("Signed out.");}
+$("login-form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ try{const r=await api("/v2/staff/login",{method:"POST",body:JSON.stringify({email:$("login-email").value,password:$("login-password").value})});token=r.token;current=r.staff;$("login-password").value="";authView();await refresh();}
+ catch(e){say(e.message);token="";current=null;authView();}
 });
-$('refresh').addEventListener('click',()=>load().catch(err=>$('status').textContent=err.message));
-$('lock').addEventListener('click',()=>{accessKey='';$('panel').classList.add('hidden');$('signin').classList.remove('hidden');$('stats').replaceChildren();$('inquiries').replaceChildren();$('status').textContent='Dashboard locked.';});
+$("bootstrap-form").addEventListener("submit",async e=>{
+ e.preventDefault();try{
+  const payload={admin_key:$("setup-key").value,name:$("setup-name").value,email:$("setup-email").value,password:$("setup-password").value};
+  await api("/v2/bootstrap",{method:"POST",body:JSON.stringify(payload)});
+  $("login-email").value=payload.email;$("bootstrap-form").reset();say("Administrator account created. Sign in with the password you chose.");
+ }catch(err){say(err.message);}
+});
+$("add-staff").addEventListener("submit",async e=>{
+ e.preventDefault();try{
+  const p={name:$("staff-name").value,email:$("staff-email").value,role:$("staff-role").value,password:$("staff-password").value};
+  await api("/v2/staff/team",{method:"POST",body:JSON.stringify(p)});
+  $("add-staff").reset();await refresh();say("Staff account created. Share the initial password securely.");
+ }catch(err){say(err.message);}
+});
+$("change-password").addEventListener("submit",async e=>{
+ e.preventDefault();try{
+  await api("/v2/staff/password",{method:"POST",body:JSON.stringify({current_password:$("old-password").value,new_password:$("new-password").value})});
+  $("change-password").reset();token="";current=null;authView();say("Password changed. All sessions revoked. Sign in again.");
+ }catch(err){say(err.message);}
+});
+$("refresh").addEventListener("click",()=>refresh().catch(e=>say(e.message)));
+$("logout").addEventListener("click",logout);
+$("leads").addEventListener("click",async e=>{
+ const btn=e.target.closest("[data-act]");if(!btn)return;
+ const id=btn.getAttribute("data-id"),act=btn.getAttribute("data-act"),card=$("lead-"+id);
+ if(!card)return;btn.disabled=true;
+ const value=name=>card.querySelector('[data-field="'+name+'"]')?.value||"";
+ try{
+  if(act==="passes"){
+    const data=await api("/v2/staff/prospects/"+id+"/evaluations");
+    passes[id]=(data.passes.length?data.passes.map(p=>'<div class="meta">'+esc(p.status)+' · '+esc(new Date(p.expires_at).toLocaleString())+' · '+esc(p.redeemed_at?"Activated":"Not activated")+(p.status==="sent"?'<div class="split">'+btnText("Revoke pass","revoke",p.id)+'</div>':"")+'</div>').join(""):"<p class='help'>No passes issued.</p>");
+    const area=card.querySelector('[data-area="passes"]');if(area)area.innerHTML=passes[id];say("Pass records updated.");return;
+  }
+  if(act==="approve"&&!mailReady)throw new Error("Configure RESEND_API_KEY and MAIL_FROM on the Neon Function before sending passes.");
+  if(act==="approve"&&!window.confirm("Confirm the walkthrough was completed and approve a single-use pass for this prospect?"))return;
+  if(act==="closed_lost"&&!window.confirm("Close this opportunity?"))return;
+  if(act==="revoke")return;
+  const patch={claim:{action:"claim"},assign:{action:"assign",staff_id:value("assignee")},contacted:{action:"advance",stage:"contacted"},qualified:{action:"advance",stage:"qualified"},closed_lost:{action:"advance",stage:"closed_lost"},schedule:{action:"schedule",meeting_start:value("meeting_start")?new Date(value("meeting_start")).toISOString():"",meeting_url:value("meeting_url")},complete:{action:"complete",meeting_notes:value("meeting_notes")}}[act];
+  if(act==="approve"){
+    const r=await api("/v2/staff/prospects/"+id+"/evaluations",{method:"POST",body:JSON.stringify({hours:Number(value("hours"))})});
+    say("Invitation accepted for email delivery. Reference: "+r.pass_id);
+  }else if(patch){
+    await api("/v2/staff/prospects/"+id,{method:"PATCH",body:JSON.stringify(patch)});
+    say("Prospect updated.");
+  }
+  await refresh();
+ }catch(err){say(err.message);}
+ finally{btn.disabled=false;}
+});
+const btnText=(text,act,id)=>'<button type="button" class="small-btn" data-pass-action="'+esc(act)+'" data-pass-id="'+esc(id)+'">'+esc(text)+'</button>';
+$("leads").addEventListener("click",async e=>{
+ const target=e.target.closest("[data-pass-action]");if(!target)return;
+ if(target.getAttribute("data-pass-action")!=="revoke"||!window.confirm("Revoke this evaluation pass immediately?"))return;
+ target.disabled=true;
+ try{await api("/v2/staff/evaluations/"+target.getAttribute("data-pass-id")+"/revoke",{method:"POST",body:"{}"});passes={};await refresh();say("Pass revoked.");}
+ catch(err){say(err.message);}
+ finally{target.disabled=false;}
+});
+$("staff-list").addEventListener("click",async e=>{
+ const btn=e.target.closest("[data-act]");if(!btn||btn.getAttribute("data-act")!=="toggle-staff")return;
+ const id=btn.getAttribute("data-id"),entry=team.find(x=>x.id===id);
+ if(!entry||!window.confirm((entry.active?"Disable":"Enable")+" login for "+entry.name+"?"))return;
+ try{await api("/v2/staff/team/"+id,{method:"PATCH",body:JSON.stringify({active:!entry.active})});await refresh();say("Account updated.");}
+ catch(err){say(err.message);}
+});
+authView();
 })();
-</script>
-</body></html>
+</script></body></html>
