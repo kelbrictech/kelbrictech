@@ -22,6 +22,9 @@ select.input{cursor:pointer}.summary{display:grid;grid-template-columns:repeat(4
 .lead{padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 .lead header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .lead h3{font-size:25px;margin:5px 0 12px;overflow-wrap:anywhere}
+.copy-line{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.copy-line code{font-size:12px;overflow-wrap:anywhere}
+.copy-mini{min-height:30px;padding:5px 10px;font-size:12px;flex:none}
 .pill{border:1px solid var(--line);border-radius:999px;font-size:11px;letter-spacing:.03em;padding:5px 9px;white-space:nowrap}
 .meta{margin:8px 0;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
 .meta b{color:var(--text);font-weight:500}.field-group{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -115,16 +118,19 @@ function authView(){const logged=Boolean(token&&current);$("login-section").clas
 function stat(label,n){return '<div class="stat"><strong>'+Number(n).toLocaleString()+'</strong><small>'+esc(label)+'</small></div>';}
 function btn(label,act,id,primary=false){return '<button type="button" class="small-btn '+(primary?"primary":"")+'" data-act="'+esc(act)+'" data-id="'+esc(id)+'">'+esc(label)+'</button>';}
 function options(items,chosen){return items.map(x=>'<option value="'+esc(x[0])+'"'+(x[0]===chosen?" selected":"")+'>'+esc(x[1])+'</option>').join("");}
+function copyButton(type,id,label){return '<button type="button" class="small-btn copy-mini" data-copy="'+esc(type)+'" data-id="'+esc(id)+'" aria-label="'+esc(label)+'">'+esc(label)+'</button>';}
 function managerOwn(p){return current.role==="admin"||(current.role==="bdm"&&p.assigned_staff_id===current.id);}
 function lead(p){
  let html='<article class="lead" id="lead-'+esc(p.id)+'"><header><div><span class="section-kicker">'+esc(p.app_id.toUpperCase())+'</span><h3>'+esc(p.business_name||p.profile)+'</h3></div><span class="pill">'+esc(p.stage.replaceAll("_"," "))+'</span></header>'+
-  '<div class="meta"><b>'+esc(p.email)+'</b></div><div class="meta">Interested in: <b>'+esc(p.need)+'</b></div>'+
+  '<div class="meta copy-line"><b>'+esc(p.email)+'</b>'+copyButton("email",p.id,"Copy email")+'</div>'+
+  '<div class="meta copy-line"><span>Reference: <code>'+esc(p.id)+'</code></span>'+copyButton("reference",p.id,"Copy ref")+'</div>'+
+  '<div class="meta">Interested in: <b>'+esc(p.need)+'</b></div>'+
   '<div class="meta">Timing: <b>'+esc(p.timeline)+'</b></div>'+
   '<div class="meta">Received: '+esc(new Date(p.created_at).toLocaleString())+'</div>'+
   (p.notes?'<div class="meta">Request: '+esc(p.notes)+'</div>':"")+
   '<div class="meta">BDM: '+esc(team.find(x=>x.id===p.assigned_staff_id)?.name|| (p.assigned_staff_id?"Assigned":"Unassigned"))+'</div>';
  if(p.meeting_start)html+='<div class="meta">Meeting: '+esc(new Date(p.meeting_start).toLocaleString())+'</div>';
- if(p.meeting_url)html+='<div class="meta"><a class="link-inline" href="'+esc(p.meeting_url)+'" target="_blank" rel="noopener noreferrer">Virtual meeting link</a></div>';
+ if(p.meeting_url)html+='<div class="meta copy-line"><a class="link-inline" href="'+esc(p.meeting_url)+'" target="_blank" rel="noopener noreferrer">Virtual meeting link</a>'+copyButton("meeting",p.id,"Copy link")+'</div>';
  if(p.meeting_notes)html+='<div class="meta">Outcome: '+esc(p.meeting_notes)+'</div>';
  html+='<div class="split">';
  if(current.role==="bdm"&&!p.assigned_staff_id)html+=btn("Claim this lead","claim",p.id,true);
@@ -187,6 +193,20 @@ $("change-password").addEventListener("submit",async e=>{
 $("refresh").addEventListener("click",()=>refresh().catch(e=>say(e.message)));
 $("logout").addEventListener("click",logout);
 $("leads").addEventListener("click",async e=>{
+ const target=e.target.closest("[data-copy]");
+ if(target){
+   const p=prospects.find(x=>x.id===target.getAttribute("data-id"));
+   if(!p){say("Prospect unavailable. Refresh the dashboard.");return;}
+   const kind=target.getAttribute("data-copy");
+   const value=kind==="email"?p.email:kind==="reference"?p.id:kind==="meeting"?p.meeting_url:null;
+   if(!value){say("Nothing available to copy.");return;}
+   try{
+     if(!navigator.clipboard||!navigator.clipboard.writeText)throw new Error("Clipboard unavailable");
+     await navigator.clipboard.writeText(value);
+     say((kind==="email"?"Email":kind==="reference"?"Reference":"Meeting link")+" copied to clipboard.");
+   }catch(error){say("Clipboard access unavailable. Select the text manually.");}
+   return;
+ }
  const btn=e.target.closest("[data-act]");if(!btn)return;
  const id=btn.getAttribute("data-id"),act=btn.getAttribute("data-act"),card=$("lead-"+id);
  if(!card)return;btn.disabled=true;

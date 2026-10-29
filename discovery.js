@@ -107,11 +107,11 @@
       '<input type="text" name="website" class="trap" autocomplete="off" tabindex="-1" aria-hidden="true">'+
       '<div class="actions"><button class="btn btn-primary" type="submit">Submit request <span class="arrow" aria-hidden="true">→</span></button>'+action("← Back","back",false)+'</div>'+
       '<p class="fineprint">Your request is reviewed by a person. Access is granted only after manager approval and a completed walkthrough.</p></form>';
-    else if(state.step===6)h='<p class="section-kicker">REQUEST RECEIVED</p><h2>We will review your inquiry.</h2><p class="lede">Our Business Development team may contact you to plan a virtual walkthrough. Private access has not been issued.</p><div class="info-card"><p class="info-label">Reference number</p><p class="info-value" style="overflow-wrap:anywhere">'+esc(state.reference)+'</p></div><a class="btn btn-primary" href="./#products">Back to showroom →</a>';
+    else if(state.step===6)h='<p class="section-kicker">REQUEST RECEIVED</p><h2>We will review your inquiry.</h2><p class="lede">Our Business Development team may contact you to plan a virtual walkthrough. Private access has not been issued.</p><div class="info-card"><p class="info-label">Reference number</p><p class="info-value" style="overflow-wrap:anywhere">'+esc(state.reference)+'</p><div class="actions">'+action("Copy reference","copy-reference",false)+'</div></div><a class="btn btn-primary" href="./#products">Back to showroom →</a>';
     else if(state.step===7)h='<p class="section-kicker">PUBLIC PRODUCT OVERVIEW</p><h2>'+esc(app.name)+'</h2><p class="lede">'+esc(app.summary)+'</p><div class="info-card"><p class="info-label">Verified product information</p><p class="info-value">'+esc(app.evidence)+'</p></div><p class="notice">Private source code, detailed design specifications and restricted demonstrations are not available through this public page.</p><div class="actions">'+action("Request a walkthrough","start-request")+action("Back","back",false)+'</div>';
     el.innerHTML=h+'<p id="discovery-notice" class="toast" role="status" aria-live="polite">'+esc(notice)+'</p>';notice="";
   }
-  el.addEventListener("click",e=>{
+  el.addEventListener("click",async e=>{
     const t=e.target.closest("[data-choice],[data-action]");if(!t||!el.contains(t))return;
     if(t.hasAttribute("data-choice")){
       const val=t.getAttribute("data-choice");
@@ -122,6 +122,15 @@
       draw();return;
     }
     const act=t.getAttribute("data-action");
+    if(act==="copy-reference"){
+      if(!state.reference)return;
+      try{
+        if(!navigator.clipboard||!navigator.clipboard.writeText)throw new Error("Clipboard unavailable");
+        await navigator.clipboard.writeText(state.reference);
+        message("Reference copied to clipboard.");
+      }catch(error){message("Copy unavailable. Select the reference above to copy it manually.");}
+      return;
+    }
     if(act==="back"){move(state.step===7?0:Math.max(0,state.step-1));return;}
     if(act==="start-request"){state.intent="business";move(1);return;}
     if(act!=="continue")return;
