@@ -270,7 +270,7 @@ function renderTestPasses(items){
    '</div>').join(""):'<p class="help">No internal test passes created yet.</p>';
  const active=items.some(p=>p.status==="sent"||p.status==="pending");
  $("test-pass-submit").disabled=active;
- if(active)$("test-pass-feedback").textContent="An open test pass exists. Revoke it to send a different test.";
+ // Leave the prior send result visible; the active test disables duplicate sends.
 }
 async function refreshTestPasses(){
  if(!current||current.role!=="admin")return;

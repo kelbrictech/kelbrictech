@@ -148,7 +148,7 @@ async function gmailBridgePost(payload){
 
 async function sendEmail(email,app,url,hours,opts={}){
   if(!mailConfigured())throw fail('Gmail sender is not configured. Connect the authorized KELBRIC Apps Script bridge.',503);
-  const name=PREVIEW[app].title,period=hours===168?'7 days':hours+' hours';
+  const name=PREVIEW[app].title,period=hours===168?'7 days':hours===1?'1 hour':hours+' hours';
   const subject=(opts.test?'[TEST] ':'')+'Your KELBRIC '+name+' Evaluation Pass';
   const text=[
     'KELBRIC TECHNOLOGIES',
