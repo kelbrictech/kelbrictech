@@ -10,7 +10,7 @@ First administrator: open showroom-admin.html, expand First-time administrator s
 
 BDMs can update leads they own, schedule calls, approve/revoke passes. Admin manages staff and all leads. Specialists have read-only access to scheduled and completed walkthroughs.
 
-Email: configure RESEND_API_KEY and MAIL_FROM on Neon Function kelbricapi. The sender must belong to a verified domain. Until configured, no usable pass is issued. No credentials belong in GitHub.
+Email: use Google Apps Script MailApp under kelbrictech@gmail.com. Deploy integrations/google-apps-script/Code.gs as execute-as-me Web app, authorize with that Gmail account, set secret in Script Properties, then configure Neon Function GMAIL_BRIDGE_URL and GMAIL_BRIDGE_SECRET. Until both are configured no usable passes are issued. Never commit secrets.
 
 Passes: after a completed walkthrough, BDM approves a 24/72/168-hour invitation. Email contains a one-time ticket; server stores only its hash. Redemption creates a server-checked scoped session. Evaluation page receives curated product information only, not privately hosted app code.
 

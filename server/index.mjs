@@ -11,7 +11,13 @@ const generate=()=>randomBytes(32).toString('base64url');
 const emailOK=v=>typeof v==='string'&&v.length<=254&&/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v);
 const tidy=(v,n=500)=>typeof v==='string'?v.trim().slice(0,n):'';
 const safe=(a,b)=>typeof a==='string'&&typeof b==='string'&&a.length===b.length&&a.length>0&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
-const mailConfigured=()=>Boolean(process.env.RESEND_API_KEY&&process.env.MAIL_FROM);
+const GMAIL_SENDER='kelbrictech@gmail.com';
+const configuredBridge=()=>Boolean(
+  process.env.GMAIL_BRIDGE_SECRET &&
+  process.env.GMAIL_BRIDGE_SECRET.length>=40 &&
+  /^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(process.env.GMAIL_BRIDGE_URL||'')
+);
+const mailConfigured=()=>configuredBridge();
 const passHash=p=>{
   const salt=randomBytes(16).toString('hex');
   const digest=scryptSync(p,salt,64,{N:16384,r:8,p:1,maxmem:64*1024*1024}).toString('hex');
@@ -72,12 +78,27 @@ const PREVIEW={
  creatoready:{title:'Creato’Ready',status:'Static package; deployment not independently verified',text:'Media preparation concepts include browser-based image and video export, with local processing where supported.',path:'Input → processing → export'}
 };
 async function sendEmail(email,app,url,hours){
-  if(!mailConfigured())throw fail('Email delivery is not configured. Configure RESEND_API_KEY and MAIL_FROM.',503);
-  const name=PREVIEW[app].title,subject='Your KELBRIC '+name+' Evaluation Pass';
+  if(!mailConfigured())throw fail('Gmail sender is not configured. Connect the authorized KELBRIC Apps Script bridge.',503);
+  const name=PREVIEW[app].title;
+  const subject='Your KELBRIC '+name+' Evaluation Pass';
   const text='Your KELBRIC Business Development Manager approved '+name+' evaluation access for '+hours+' hours.\nOpen this single-use link to activate your pass:\n'+url+'\n\nThis link can be used once. If you did not request it, ignore this email.';
   const html='<div style="font:16px Arial,sans-serif;max-width:540px;margin:auto;color:#172027"><h2>KELBRIC TECHNOLOGIES</h2><h1>Welcome to '+esc(name)+'</h1><p>Your Business Development Manager approved a private evaluation after your walkthrough.</p><p>This single-use link activates your '+hours+'-hour access:</p><p><a href="'+esc(url)+'" style="background:#152124;color:#fff;padding:14px 20px;display:inline-block;text-decoration:none">Activate Evaluation Pass</a></p><p style="word-break:break-all;font-size:12px">'+esc(url)+'</p><p>If this was unexpected, you can ignore this message.</p></div>';
-  const res=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+process.env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:process.env.MAIL_FROM,to:[email],subject,text,html}),signal:AbortSignal.timeout(15000)});
-  if(!res.ok)throw fail('Email provider rejected the invitation; the pass remains inactive.',503);
+  let response;
+  try {
+    response=await fetch(process.env.GMAIL_BRIDGE_URL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({secret:process.env.GMAIL_BRIDGE_SECRET,to:email,subject,text,html}),
+      signal:AbortSignal.timeout(15000),
+      redirect:'follow'
+    });
+  }catch {
+    throw fail('KELBRIC Gmail bridge could not be reached. Invitation remains inactive; check Apps Script deployment.',503);
+  }
+  if(!response.ok)throw fail('Gmail bridge returned HTTP '+response.status+'. Invitation remains inactive.',503);
+  const result=await response.json().catch(()=>null);
+  if(!result||result.ok!==true||result.sender!==GMAIL_SENDER)
+    throw fail('Gmail bridge did not confirm sending as '+GMAIL_SENDER+'. Invitation remains inactive.',503);
   return true;
 }
 
@@ -86,7 +107,7 @@ async function handle(req){
   if(method==='OPTIONS')return new Response(null,{status:204,headers:cors(origin)});
   if(origin&&!ORIGINS.has(origin))return reply({error:'Origin not permitted'},403,origin);
   const ok=(v,status=200)=>reply(v,status,origin);
-  if(path==='/health'&&method==='GET'){await sql('SELECT 1');return ok({ok:true,version:2,staff_auth:true,mail_configured:mailConfigured(),self_service_passes:false});}
+  if(path==='/health'&&method==='GET'){await sql('SELECT 1');return ok({ok:true,version:3,staff_auth:true,mail_configured:mailConfigured(),mail_provider:mailConfigured()?'gmail_apps_script':'unconfigured',sender:GMAIL_SENDER,self_service_passes:false});}
   if(path==='/v1/passes'&&method==='POST')return ok({error:'Self-service passes have been disabled. Request a guided walkthrough.'},410);
   if(path.startsWith('/v1/'))return ok({error:'Legacy API retired. Use the managed showroom.'},410);
 
