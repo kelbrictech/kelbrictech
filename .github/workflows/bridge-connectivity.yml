@@ -7,13 +7,10 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Test case-sensitive screenshot character
+      - name: Test historic and screenshot Web app IDs (GET only)
         shell: bash
         run: |
           set -euo pipefail
-          for DEPLOY in "AKfycbzi_rLLpeOdyC6qC1ShfNWBE-25mUyi6vNefLICENuaVSfiPfRg2t8NSNKOJlDmkcRT" "AKfycbzi_rLLpeOdyC6qC1ShfNWBE-25mUyi6vNefLICENuaVSfiPfRg2t8NSNKOJIDmkcRT"; do
-            echo "Checking candidate suffix: ${DEPLOY: -11}"
-            curl -sS --max-time 20 -L -o /tmp/result -w 'GET_HTTP=%{http_code}\n' "https://script.google.com/macros/s/$DEPLOY/exec" || true
-            head -c 160 /tmp/result | tr '\n' ' ' || true
-            echo
-          done
+          echo "== earlier-user-URL =="; curl -sS --max-time 25 -L -o /tmp/earlier-user-URL.body -w "GET_STATUS=%{http_code}\n" "https://script.google.com/macros/s/AKfycbzUpoginF6oGoSV796XhjsBCa0odLfzPGPVtLbapTrwTEC-VjR_QQV6i8IG5lF7VhR9/exec" || true; head -c 120 "/tmp/earlier-user-URL.body" | tr '\n' ' ' || true; echo
+          echo "== screenshot-lower-l =="; curl -sS --max-time 25 -L -o /tmp/screenshot-lower-l.body -w "GET_STATUS=%{http_code}\n" "https://script.google.com/macros/s/AKfycbzi_rLLpeOdyC6qC1ShfNWBE-25mUyi6vNefLICENuaVSfiPfRg2t8NSNKOJlDmkcRT/exec" || true; head -c 120 "/tmp/screenshot-lower-l.body" | tr '\n' ' ' || true; echo
+          echo "== screenshot-capital-I =="; curl -sS --max-time 25 -L -o /tmp/screenshot-capital-I.body -w "GET_STATUS=%{http_code}\n" "https://script.google.com/macros/s/AKfycbzi_rLLpeOdyC6qC1ShfNWBE-25mUyi6vNefLICENuaVSfiPfRg2t8NSNKOJIDmkcRT/exec" || true; head -c 120 "/tmp/screenshot-capital-I.body" | tr '\n' ' ' || true; echo
