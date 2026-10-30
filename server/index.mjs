@@ -146,20 +146,17 @@ async function gmailBridgePost(payload){
   return true;
 }
 
-async function sendEmail(email,app,url,hours,opts={}){
+async function sendEmail(email,app,url,hours){
   if(!mailConfigured())throw fail('Gmail sender is not configured. Connect the authorized KELBRIC Apps Script bridge.',503);
   const name=PREVIEW[app].title,period=hours===168?'7 days':hours===1?'1 hour':hours+' hours';
-  const subject=(opts.test?'[TEST] ':'')+'Your KELBRIC '+name+' Evaluation Pass';
+  const subject='Your KELBRIC '+name+' Evaluation Pass';
   const text=[
     'KELBRIC TECHNOLOGIES',
     "BUILDING INTELLIGENT SOLUTIONS. EMPOWERING WHAT'S NEXT.",
     '',
     'Hello,',
     '',
-    ...(opts.test?[
-      'TEST EVALUATION PASS — ADMINISTRATOR VERIFICATION ONLY',
-      'This is a technical test for KELBRIC, not a prospect approval. No client walkthrough has been marked complete.'
-    ]:['Following your guided walkthrough, our Business Development team has approved a limited evaluation of '+name+'.']),
+    'Following your guided walkthrough, our Business Development team has approved a limited evaluation of '+name+'.',
     '',
     'Product: '+name,
     'Access duration: '+period,
@@ -179,11 +176,10 @@ async function sendEmail(email,app,url,hours,opts={}){
     '<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;background:#FFFFFF;border:1px solid #D1D5DB">',
     '<tr><td style="padding:30px 38px 24px;border-bottom:4px solid #1565C0">%%KELBRIC_LOGO%%</td></tr>',
     '<tr><td style="padding:36px 38px 30px">',
-    ...(opts.test?['<p style="padding:15px;background:#FFF0DD;border-left:4px solid #D88A29;color:#6B3D03;font-size:13px;font-weight:bold">TEST EVALUATION PASS · INTERNAL VERIFICATION ONLY<br><span style="font-weight:normal">This email does not represent an approved client walkthrough.</span></p>']:[]),
     '<p style="font-size:11px;letter-spacing:2px;font-weight:bold;color:#1565C0;margin:0 0 16px">PRIVATE SHOWROOM / EVALUATION ACCESS</p>',
     '<h1 style="font-size:27px;line-height:1.25;margin:0 0 22px;color:#0D1B2A">Your '+esc(name)+' Evaluation Pass</h1>',
     '<p style="font-size:15px;line-height:1.7;color:#343B43">Hello,</p>',
-    '<p style="font-size:15px;line-height:1.7;color:#343B43">'+(opts.test?'This message verifies the KELBRIC pass lifecycle for <strong>'+esc(name)+'</strong>. It does not grant production application access.':'Following your guided walkthrough, our Business Development team has approved a limited evaluation of <strong>'+esc(name)+'</strong>.')+'</p>',
+    '<p style="font-size:15px;line-height:1.7;color:#343B43">Following your guided walkthrough, our Business Development team has approved a limited evaluation of <strong>'+esc(name)+'</strong>.</p>',
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F5F8;border-left:3px solid #1565C0;margin:22px 0 26px"><tr><td style="padding:18px 20px">',
     '<p style="font-size:13px;color:#5B616B;margin:0 0 10px">APPROVED PRODUCT<br><strong style="font-size:17px;color:#0D1B2A">'+esc(name)+'</strong></p>',
     '<p style="font-size:13px;color:#5B616B;margin:0">ACCESS DURATION<br><strong style="font-size:17px;color:#0D1B2A">'+period+'</strong></p>',
@@ -229,42 +225,6 @@ async function sendWalkthroughMessage(p,manager,kind){
   ].join('');
   await gmailBridgePost({to:p.email,subject:'KELBRIC '+product+' — '+(intro?'Thank you for your inquiry':'Virtual walkthrough confirmation'),text:lines.join('\n'),html});
   return true;
-}
-
-async function sendGmailDiagnostic(){
-  if(!mailConfigured())throw fail('Gmail bridge is not configured',503);
-  const to='arjayb.fb@gmail.com';
-  const subject='KELBRIC — Live automated Gmail bridge test';
-  const text=[
-    'KELBRIC TECHNOLOGIES',
-    "BUILDING INTELLIGENT SOLUTIONS. EMPOWERING WHAT'S NEXT.",
-    '',
-    'Gmail bridge connectivity test',
-    '',
-    'This email was sent by the live KELBRIC Neon backend using its authenticated Google Apps Script bridge.',
-    'Recipient: '+to,
-    'Sender: '+GMAIL_SENDER,
-    '',
-    'TEST ONLY — No evaluation pass has been issued or approved.',
-    'The scheduled client walkthrough and manager-controlled pass approval process are unchanged.',
-    '',
-    'KELBRIC Technologies'
-  ].join('\n');
-  const html=[
-    '<html><body style="background:#F3F5F8;font-family:Arial,Helvetica,sans-serif;margin:0;padding:30px 15px">',
-    '<table role="presentation" align="center" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;background:#FFFFFF">',
-    '<tr><td style="padding:28px 34px;border-bottom:4px solid #1565C0"><strong style="font-size:26px;letter-spacing:3px;color:#0D1B2A">KELBRIC</strong><div style="font-size:11px;letter-spacing:4px;color:#1565C0">TECHNOLOGIES</div></td></tr>',
-    '<tr><td style="padding:30px 34px"><p style="font-size:12px;color:#1565C0;letter-spacing:1px">PRIVATE SHOWROOM / DELIVERY DIAGNOSTIC</p>',
-    '<h1 style="font-size:25px;color:#0D1B2A">Gmail connection verified</h1>',
-    '<p style="line-height:1.7;color:#343B43">This email was sent from the live KELBRIC Neon backend using the authenticated Google Apps Script Gmail bridge.</p>',
-    '<p style="line-height:1.7;color:#343B43">Recipient: <strong>arjayb.fb@gmail.com</strong></p>',
-    '<p style="font-size:13px;padding:16px;background:#F3F5F8;color:#343B43"><strong>TEST ONLY</strong> — No Evaluation Pass or private application access has been issued.</p>',
-    '<p style="line-height:1.7;color:#343B43">The staff-led walkthrough and manager approval process remain required.</p></td></tr>',
-    '<tr><td style="background:#0D1B2A;padding:22px 34px;color:white;font-size:11px;letter-spacing:1px">BUILDING INTELLIGENT SOLUTIONS.<br><span style="color:#75B3FF">EMPOWERING WHAT&#39;S NEXT.</span></td></tr>',
-    '</table></body></html>'
-  ].join('');
-  await gmailBridgePost({to,subject,text,html});
-  return {recipient:to,sender:GMAIL_SENDER,subject};
 }
 
 async function handle(req){
@@ -316,80 +276,67 @@ async function handle(req){
     if(typeof b.ticket!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(b.ticket))throw fail('Invalid invitation',400);
     const token=generate();
     const rows=await sql("UPDATE showroom_evaluations SET redeemed_at=now(),access_hash=$1 WHERE ticket_hash=$2 AND status='sent' AND expires_at>now() AND redeemed_at IS NULL RETURNING app_id,expires_at",[hash(token),hash(b.ticket)]);
-    if(rows.length)return ok({access_token:token,app_id:rows[0].app_id,expires_at:rows[0].expires_at,content:PREVIEW[rows[0].app_id],test_pass:false});
-    const test=await sql("UPDATE showroom_evaluation_tests SET redeemed_at=now(),access_hash=$1 WHERE ticket_hash=$2 AND status='sent' AND expires_at>now() AND redeemed_at IS NULL RETURNING app_id,expires_at",[hash(token),hash(b.ticket)]);
-    if(!test.length)throw fail('Invitation expired, revoked, or already activated',410);
-    return ok({access_token:token,app_id:test[0].app_id,expires_at:test[0].expires_at,content:PREVIEW[test[0].app_id],test_pass:true});
+    if(rows.length)return ok({access_token:token,app_id:rows[0].app_id,expires_at:rows[0].expires_at,content:PREVIEW[rows[0].app_id]});
+    throw fail('Invitation expired, revoked, or already activated',410);
   }
 
   if(path==='/v2/evaluation/me'&&method==='GET'){
     const token=authToken(req);if(!token)throw fail('Evaluation pass required',401);
     const rows=await sql("SELECT app_id,expires_at FROM showroom_evaluations WHERE access_hash=$1 AND status='sent' AND expires_at>now() AND revoked_at IS NULL AND redeemed_at IS NOT NULL LIMIT 1",[hash(token)]);
-    if(rows.length)return ok({app_id:rows[0].app_id,expires_at:rows[0].expires_at,content:PREVIEW[rows[0].app_id],test_pass:false});
-    const test=await sql("SELECT app_id,expires_at FROM showroom_evaluation_tests WHERE access_hash=$1 AND status='sent' AND expires_at>now() AND revoked_at IS NULL AND redeemed_at IS NOT NULL LIMIT 1",[hash(token)]);
-    if(!test.length)throw fail('Evaluation access expired or revoked',401);
-    return ok({app_id:test[0].app_id,expires_at:test[0].expires_at,content:PREVIEW[test[0].app_id],test_pass:true});
+    if(rows.length)return ok({app_id:rows[0].app_id,expires_at:rows[0].expires_at,content:PREVIEW[rows[0].app_id]});
+    throw fail('Evaluation access expired or revoked',401);
   }
 
   if(!path.startsWith('/v2/staff/'))return ok({error:'Not found'},404);
   const s=await staff(req);if(!s)throw fail('Staff login required',401);
 
-  // Dedicated administrator test-pass workflow. It does not alter real prospects.
-  if(path==='/v2/staff/evaluation-tests'&&method==='GET'){
+  if(path==='/v2/staff/configuration'&&method==='GET'){
     requireAdmin(s);
-    return ok({passes:await sql("SELECT id,app_id,email,status,created_at,expires_at,sent_at,redeemed_at,revoked_at FROM showroom_evaluation_tests WHERE approved_by=$1::uuid ORDER BY created_at DESC LIMIT 20",[s.id])});
-  }
-  if(path==='/v2/staff/evaluation-tests'&&method==='POST'){
-    requireAdmin(s);
-    if(!mailConfigured())throw fail('KELBRIC Gmail sender is not configured',503);
-    const b=await readJSON(req);
-    if(!APPS.has(b.app_id))throw fail('Select one valid showroom application',400);
-    const hours=Number(b.hours);
-    if(![1,24].includes(hours))throw fail('Test passes may last 1 or 24 hours',400);
-    const n=await sql("SELECT count(*)::int AS n FROM showroom_evaluation_tests WHERE approved_by=$1::uuid AND created_at>now()-interval '24 hours'",[s.id]);
-    if(Number(n[0]?.n||0)>=5)throw fail('Daily test-pass limit reached',429);
-    const pending=await sql("SELECT id FROM showroom_evaluation_tests WHERE approved_by=$1::uuid AND status IN ('pending','sent') LIMIT 1",[s.id]);
-    if(pending.length)throw fail('An existing test pass must be revoked before another is issued',409);
-    const email='arjayb.fb@gmail.com',ticket=generate(),expiry=new Date(Date.now()+hours*3600000).toISOString();
-    const rows=await sql("INSERT INTO showroom_evaluation_tests(app_id,email,ticket_hash,approved_by,expires_at) VALUES($1,$2,$3,$4::uuid,$5::timestamptz) RETURNING id",[b.app_id,email,hash(ticket),s.id,expiry]);
-    if(!rows.length)throw fail('Could not create the test pass',503);
-    const id=rows[0].id,link=SITE+'evaluation.html?ticket='+encodeURIComponent(ticket);
-    try{
-      await sendEmail(email,b.app_id,link,hours,{test:true});
-      await sql("UPDATE showroom_evaluation_tests SET status='sent',sent_at=now() WHERE id=$1::uuid AND status='pending'",[id]);
-      try{await audit(s,'evaluation_test_sent',id,{app_id:b.app_id,recipient:email});}catch(e){console.error('Test pass audit unavailable');}
-      return ok({sent:true,pass_id:id,recipient:email,expires_at:expiry},201);
-    }catch(error){
-      try{await audit(s,'evaluation_test_uncertain',id,{app_id:b.app_id});}catch(e){console.error('Test pass failure audit unavailable');}
-      throw fail('Test email not confirmed. Check KELBRIC Gmail Sent before revoking or retrying. '+String(error.message||'').slice(0,120),503);
-    }
-  }
-  const testRevoke=/^\/v2\/staff\/evaluation-tests\/([0-9a-f-]{36})\/revoke$/.exec(path);
-  if(testRevoke&&method==='POST'){
-    requireAdmin(s);
-    const id=validateId(testRevoke[1]);
-    const rows=await sql("UPDATE showroom_evaluation_tests SET status='revoked',revoked_at=now(),access_hash=NULL WHERE id=$1::uuid AND approved_by=$2::uuid AND status!='revoked' RETURNING id",[id,s.id]);
-    if(!rows.length)throw fail('Test pass not found or already revoked',404);
-    try{await audit(s,'evaluation_test_revoked',id);}catch(e){console.error('Test revoke audit unavailable');}
-    return ok({revoked:true});
+    // All fields are read-only, sourced from current runtime settings or production tables.
+    // Never return credentials, connection strings, full script deployment URLs, or tokens.
+    const records=await sql("SELECT (SELECT count(*)::int FROM showroom_staff WHERE active=true) AS active_staff,(SELECT count(*)::int FROM showroom_staff WHERE active=true AND role='bdm') AS active_bdms,(SELECT count(*)::int FROM showroom_prospects) AS prospects,(SELECT count(*)::int FROM showroom_prospects WHERE stage='scheduled') AS scheduled,(SELECT count(*)::int FROM showroom_prospects WHERE stage='walkthrough_complete') AS walkthroughs_completed,(SELECT count(*)::int FROM showroom_prospects WHERE stage='walkthrough_complete' AND NOT EXISTS(SELECT 1 FROM showroom_evaluations e WHERE e.prospect_id=showroom_prospects.id AND e.status IN ('pending','sent'))) AS eligible_for_approval,(SELECT count(*)::int FROM showroom_evaluations) AS total_production_passes,(SELECT count(*)::int FROM showroom_evaluations WHERE status='sent' AND expires_at>now() AND revoked_at IS NULL) AS active_passes,(SELECT count(*)::int FROM showroom_evaluations WHERE status='pending') AS pending_passes,(SELECT count(*)::int FROM showroom_evaluations WHERE redeemed_at IS NOT NULL) AS activations,(SELECT count(*)::int FROM showroom_evaluations WHERE status='revoked') AS revoked_passes,(SELECT max(created_at) FROM showroom_bdm_audit WHERE action='gmail_test_sent') AS last_diagnostic_sender_ack_at,(SELECT max(sent_at) FROM showroom_evaluations WHERE status='sent') AS last_production_pass_email_at");
+    const d=records[0]||{};
+    return ok({
+      observed_at:new Date().toISOString(),
+      deployment:{
+        api_runtime:'Neon Functions · Node.js 24',database:'Neon Postgres',database_reachable:true,
+        allowed_browser_origin:Array.from(ORIGINS),public_showroom:SITE,
+        api_authentication:'Individual staff login · server-verified sessions',
+        client_entry:'Staff-led walkthrough request',self_service_passes:false
+      },
+      email:{
+        configured:mailConfigured(),sender:GMAIL_SENDER,provider:'Google Apps Script / Gmail',
+        credential_values_exposed:false,last_diagnostic_sender_ack_at:d.last_diagnostic_sender_ack_at||null,
+        last_production_pass_email_at:d.last_production_pass_email_at||null
+      },
+      production_pass:{
+        requires_assigned_manager:true,requires_completed_walkthrough:true,
+        allowed_duration_hours:[24,72,168],single_use_invitation:true,
+        server_verified_session:true,expiring_access:true,revocable:true,
+        access_scope:'curated_product_brief_only',
+        separate_application_integrations:false
+      },
+      counts:{
+        active_staff:Number(d.active_staff||0),active_bdms:Number(d.active_bdms||0),
+        prospects:Number(d.prospects||0),scheduled:Number(d.scheduled||0),
+        walkthroughs_completed:Number(d.walkthroughs_completed||0),
+        eligible_for_approval:Number(d.eligible_for_approval||0),
+        production_passes:Number(d.total_production_passes||0),
+        active_passes:Number(d.active_passes||0),pending_passes:Number(d.pending_passes||0),
+        activations:Number(d.activations||0),revoked_passes:Number(d.revoked_passes||0)
+      },
+      products:Array.from(APPS).map(key=>({
+        id:key,title:PREVIEW[key].title,development_status:PREVIEW[key].status,
+        available_with_pass:'approved briefing',protected_app_deployment_connected:false
+      })),
+      resources:{
+        github_repo:'https://github.com/kelbrictech/kelbrictech',
+        neon_console:'https://console.neon.tech',
+        apps_script_project:'https://script.google.com/d/1_obzjGGzXwzSjM4a7yGpei9FNWv1Y-4XlZ-P_ijLE817HeQL2yG5dXVf/edit'
+      }
+    });
   }
   if(path==='/v2/staff/me'&&method==='GET')return ok({staff:s,mail_configured:mailConfigured()});
-  if(path==='/v2/staff/test-gmail'&&method==='POST'){
-    requireAdmin(s);
-    if(!mailConfigured())throw fail('Gmail bridge is not configured',503);
-    const prior=await sql("SELECT count(*)::int AS n FROM showroom_bdm_audit WHERE actor_staff_id=$1::uuid AND action='gmail_test_sent' AND created_at>now()-interval '24 hours'",[s.id]);
-    if(Number(prior[0]?.n||0)>=3)throw fail('Daily Gmail diagnostic limit reached',429);
-    let sent;
-    try{
-      sent=await sendGmailDiagnostic();
-    }catch(error){
-      const message=String(error?.message||'Gmail diagnostic failed').slice(0,220);
-      try{await audit(s,'gmail_test_failed',null,{reason:message});}catch(logError){console.error('Gmail diagnostic audit unavailable');}
-      throw error;
-    }
-    await audit(s,'gmail_test_sent',null,{recipient:sent.recipient,sender:sent.sender});
-    return ok({sent:true,...sent,note:'Gmail accepted the message; check the recipient inbox for receipt.'});
-  }
   if(path==='/v2/staff/logout'&&method==='POST'){
     await sql('DELETE FROM showroom_staff_sessions WHERE token_hash=$1',[hash(authToken(req))]);return ok({logged_out:true});
   }
