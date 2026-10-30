@@ -53,14 +53,29 @@ details{margin:16px 0}summary{cursor:pointer;color:var(--accent);font-size:14px}
 .pass-send:disabled{background:#252a2e;border-color:#454a50;color:#c1c3c5;cursor:not-allowed}
 .pass-note a{color:var(--accent);text-underline-offset:3px}
 
-.gmail-test-feedback{border:1px solid var(--line);border-left:4px solid #1565C0;background:#111820;border-radius:8px;margin-top:14px;padding:14px 17px;font-size:14px;line-height:1.55;color:var(--text);max-width:760px;overflow-wrap:anywhere}
-.gmail-test-feedback.is-error{border-left-color:#d49e71;color:#f2c8a8}
-.gmail-test-feedback.is-success{border-left-color:#85c8a6;color:#dbf7e8}
-.gmail-test-feedback.is-pending{border-left-color:#1565C0}
-
 .outreach-panel{margin-top:17px;padding-top:17px;border-top:1px solid var(--line)}.outreach-panel h4{font-size:17px;margin:0 0 10px}
 .outreach-panel .small-btn{margin:6px 0}.outreach-panel details{padding:8px 0}
 .pass-record{border-top:1px solid var(--line);padding:9px 0;color:var(--muted);font-size:12px;line-height:1.6}
+.config-header{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.config-header h2{font-size:clamp(26px,3vw,36px);margin:5px 0 0}
+.config-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:18px}
+.config-block{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:20px;min-width:0}
+.config-block h3{font-size:18px;line-height:1.35;margin:0 0 12px}
+.config-line{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.5}
+.config-line:last-child{border-bottom:none}
+.config-line span{color:var(--muted)}
+.config-line strong{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.config-line .needs-work{color:#e6b280}
+.config-list{display:grid;gap:11px}
+.config-product{border-top:1px solid var(--line);padding-top:11px}
+.config-product:first-child{border-top:0;padding-top:0}
+.config-product strong{display:block;font-size:14px}
+.config-product p{color:var(--muted);font-size:12px;line-height:1.55;margin:3px 0}
+.config-links{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px}
+.config-links a{color:var(--accent);font-size:13px;text-underline-offset:3px}
+.config-disclosure{padding:17px 20px;border-left:3px solid #84939f;background:var(--surface);margin-top:16px;color:var(--text);font-size:14px;line-height:1.65}
+@media(max-width:760px){.config-grid{grid-template-columns:1fr}.config-line{gap:12px}}
+
 .test-record{border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .test-record strong{color:var(--text)}
 .test-record .test-meta{line-height:1.7}
@@ -92,28 +107,14 @@ details{margin:16px 0}summary{cursor:pointer;color:var(--accent);font-size:14px}
     </div>
   </section>
   <section id="desk" class="hidden">
-    <div class="split"><button class="small-btn" id="refresh" type="button">Refresh prospects</button><button class="small-btn hidden" id="test-gmail" type="button">Send Gmail test to arjayb.fb@gmail.com</button><button class="small-btn" id="logout" type="button">Sign out</button></div>
-    <div id="gmail-test-feedback" class="gmail-test-feedback hidden" role="status" aria-live="polite" aria-atomic="true"></div>
-    <section id="evaluation-test-area" class="panel hidden" style="max-width:850px" aria-label="Internal Evaluation Pass test">
-      <p class="section-kicker">ADMINISTRATOR ONLY · LIVE TEST</p>
-      <h3>Test Evaluation Pass</h3>
-      <p class="help">Send an actual single-use Evaluation Pass to <strong>arjayb.fb@gmail.com</strong>. This internal test is separate from STELLAR's real client approval. The email and activation page will be labeled TEST.</p>
-      <form id="send-test-pass">
-        <div class="field-group">
-          <div><label class="field" for="test-app">Showroom application</label><select class="input" id="test-app" required>
-            <option value="stayvia">STAYVIA</option>
-            <option value="healthnote">HEALTHNOTE</option>
-            <option value="fitinerary">FITINERARY</option>
-            <option value="praktista">PRAKTISTA</option>
-            <option value="creatoready">Creato’Ready</option>
-          </select></div>
-          <div><label class="field" for="test-hours">Pass validity</label><select class="input" id="test-hours"><option value="1">1 hour</option><option value="24">24 hours</option></select></div>
-        </div>
-        <div class="split"><button class="pass-send" type="submit" id="test-pass-submit" style="width:auto;min-width:240px">Send test Evaluation Pass</button></div>
-      </form>
-      <div class="gmail-test-feedback hidden" id="test-pass-feedback" role="status" aria-live="polite"></div>
-      <h4 style="margin:26px 0 6px">Test pass history</h4>
-      <div id="test-pass-list"><p class="help">Sign in as administrator to load test records.</p></div>
+    <div class="split"><button class="small-btn" id="refresh" type="button">Refresh prospects</button><button class="small-btn" id="logout" type="button">Sign out</button></div>
+    <section class="sec hidden" id="production-configuration" aria-label="KELBRIC production configuration">
+      <div class="config-header">
+        <div><p class="section-kicker">ADMINISTRATOR · LIVE SYSTEM</p><h2>Production configuration</h2></div>
+        <button class="small-btn" id="refresh-configuration" type="button">Refresh configuration</button>
+      </div>
+      <p class="help" id="config-timestamp">Read-only operational configuration. Secret values, passwords, and tokens are never displayed.</p>
+      <div id="config-content" aria-live="polite"><p class="help">Sign in to inspect current settings.</p></div>
     </section>
     <div class="summary sec" id="stats"></div>
     <div class="sec"><h2>Prospect pipeline</h2><p class="lede">Qualify requests, schedule a staff-led virtual walkthrough, record its outcome, then decide whether an evaluation invitation is appropriate.</p><div id="leads" class="grid"></div></div>
@@ -168,7 +169,7 @@ async function api(path,options={}){
  if(!r.ok)throw new Error(body.error||"Request failed");
  return body;
 }
-function authView(){const logged=Boolean(token&&current);$("login-section").classList.toggle("hidden",logged);$("desk").classList.toggle("hidden",!logged);$("identity").textContent=logged?current.name+" · "+current.role:"";$("team-area").classList.toggle("hidden",!logged||current.role!=="admin");$("test-gmail").classList.toggle("hidden",!logged||current.role!=="admin");$("evaluation-test-area").classList.toggle("hidden",!logged||current.role!=="admin");}
+function authView(){const logged=Boolean(token&&current);$("login-section").classList.toggle("hidden",logged);$("desk").classList.toggle("hidden",!logged);$("identity").textContent=logged?current.name+" · "+current.role:"";$("team-area").classList.toggle("hidden",!logged||current.role!=="admin");$("production-configuration").classList.toggle("hidden",!logged||current.role!=="admin");}
 function stat(label,n){return '<div class="stat"><strong>'+Number(n).toLocaleString()+'</strong><small>'+esc(label)+'</small></div>';}
 function btn(label,act,id,primary=false){return '<button type="button" class="small-btn '+(primary?"primary":"")+'" data-act="'+esc(act)+'" data-id="'+esc(id)+'">'+esc(label)+'</button>';}
 function options(items,chosen){return items.map(x=>'<option value="'+esc(x[0])+'"'+(x[0]===chosen?" selected":"")+'>'+esc(x[1])+'</option>').join("");}
@@ -259,30 +260,71 @@ function draw(){
  $("leads").innerHTML=prospects.length?prospects.map(lead).join(""):'<div class="panel"><h3>No prospects in your queue</h3><p class="muted">New walkthrough requests will appear here.</p></div>';
  if(current.role==="admin")$("staff-list").innerHTML=team.map(s=>'<div class="panel"><strong>'+esc(s.name)+'</strong> · '+esc(s.email)+' · '+esc(s.role)+' · '+(s.active?"Active":"Disabled")+(s.id===current.id?"":'<div class="split">'+btn(s.active?"Disable login":"Enable login","toggle-staff",s.id)+'</div>')+'</div>').join("");
 }
-function renderTestPasses(items){
- const root=$("test-pass-list");
- if(!current||current.role!=="admin")return;
- root.innerHTML=items.length?items.map(p=>'<div class="test-record"><div class="test-meta">'+
-   '<strong>'+esc(p.app_id.toUpperCase())+' · '+esc(p.status.toUpperCase())+'</strong>'+
-   '<div>Recipient: '+esc(p.email)+' · '+esc(p.redeemed_at?"Activated once":"Not activated")+'</div>'+
-   '<div>Expires: '+esc(new Date(p.expires_at).toLocaleString())+'</div>'+
-   '</div>'+ (p.status!=="revoked"?'<button type="button" class="small-btn" data-test-revoke="'+esc(p.id)+'">Revoke test pass</button>':'')+
-   '</div>').join(""):'<p class="help">No internal test passes created yet.</p>';
- const active=items.some(p=>p.status==="sent"||p.status==="pending");
- $("test-pass-submit").disabled=active;
- // Leave the prior send result visible; the active test disables duplicate sends.
+function configurationLine(label,value,attention=false){
+ return '<div class="config-line"><span>'+esc(label)+'</span><strong class="'+(attention?"needs-work":"")+'">'+esc(value)+'</strong></div>';
 }
-async function refreshTestPasses(){
- if(!current||current.role!=="admin")return;
- const result=await api("/v2/staff/evaluation-tests");
- renderTestPasses(result.passes);
+function configBlock(title,content){
+ return '<section class="config-block"><h3>'+esc(title)+'</h3>'+content+'</section>';
 }
-function showTestResult(kind,message){
- const area=$("test-pass-feedback");
- area.classList.remove("hidden","is-error","is-success","is-pending");
- area.classList.add("is-"+kind);
- area.textContent=message;
- say(message);
+function showConfiguration(data){
+ const c=data.counts,env=data.deployment,email=data.email,policy=data.production_pass;
+ const sent=email.last_diagnostic_sender_ack_at?new Date(email.last_diagnostic_sender_ack_at).toLocaleString():"No recorded diagnostic";
+ const actual=email.last_production_pass_email_at?new Date(email.last_production_pass_email_at).toLocaleString():"None issued";
+ const row=(a,b,attention=false)=>configurationLine(a,b,attention);
+ const kpi=configBlock("Live operations",
+   row("Active staff",c.active_staff)+row("Active BDMs",c.active_bdms)+
+   row("Prospects",c.prospects)+row("Scheduled walkthroughs",c.scheduled)+
+   row("Completed walkthroughs",c.walkthroughs_completed)+row("Eligible for pass approval",c.eligible_for_approval)
+ );
+ const infrastructure=configBlock("Infrastructure & identity",
+   row("Frontend","GitHub Pages · public showroom")+
+   row("Backend",env.api_runtime)+row("Database",env.database)+
+   row("Database connection",env.database_reachable?"Responding":"Unavailable",!env.database_reachable)+
+   row("Staff access",env.api_authentication)+
+   row("Browser origin",env.allowed_browser_origin.join(", "))
+ );
+ const gateway=configBlock("Automated email",
+   row("Sender",email.sender)+row("Provider",email.provider)+
+   row("Bridge configuration",email.configured?"Configured":"Needs configuration",!email.configured)+
+   row("Last diagnostic acknowledgement",sent)+
+   row("Most recent production pass email",actual)+
+   '<p class="help">Configured confirms required settings exist. Historic acknowledgement indicates a previous provider response; recipient inbox delivery is tracked separately.</p>'
+ );
+ const access=configBlock("Production pass policy",
+   row("Authorization","Completed guided walkthrough + assigned BDM")+
+   row("Durations",policy.allowed_duration_hours.map(h=>h===168?"7 days":h+" hours").join(" / "))+
+   row("Invitation","Single use, hashed token")+
+   row("Active session","Server checked · expires · revocable")+
+   row("Issued passes",c.production_passes)+row("Currently active",c.active_passes)+
+   row("Pending delivery",c.pending_passes)+row("Activated",c.activations)+row("Revoked",c.revoked_passes)
+ );
+ const products=configBlock("Displayed applications · real access scope",
+   '<div class="config-list">'+data.products.map(p=>
+     '<div class="config-product"><strong>'+esc(p.title)+'</strong>'+
+     '<p>'+esc(p.development_status)+'</p>'+
+     '<p>Evaluation access: approved briefing. Interactive application integration: <strong class="needs-work">Not connected</strong>.</p></div>'
+   ).join("")+'</div>');
+ const gaps=configBlock("Current access boundary",
+   '<p class="help">Evaluation Pass protects curated product briefing content using server-side access tokens. It does not authenticate users to separate STAYVIA, HEALTHNOTE, or other application deployments.</p>'+
+   '<p class="help">The portfolio itself runs on publicly hosted GitHub Pages. Keeping application source repositories private requires separate GitHub settings. Do not publish sensitive source or customer data to the Pages repository.</p>'
+ );
+ const links=data.resources||{};
+ $("config-content").innerHTML='<div class="config-grid">'+kpi+infrastructure+gateway+access+products+gaps+'</div>'+
+   '<div class="config-links">'+
+   '<a target="_blank" rel="noopener noreferrer" href="'+esc(links.github_repo)+'">GitHub repository & visibility</a>'+
+   '<a target="_blank" rel="noopener noreferrer" href="'+esc(links.neon_console)+'">Neon backend settings</a>'+
+   '<a target="_blank" rel="noopener noreferrer" href="'+esc(links.apps_script_project)+'">Google Apps Script deployment</a>'+
+   '</div><p class="config-disclosure"><strong>Production readiness:</strong> Staff-managed enquiries, BDM approvals, single-use briefing access, expiry, and revocation are implemented. Access to actual running third-party applications requires individual server-enforced integrations.</p>';
+ $("config-timestamp").textContent="Live Neon API snapshot: "+new Date(data.observed_at).toLocaleString()+". Read-only; credentials and tokens omitted.";
+}
+async function refreshConfiguration(){
+ if(!current||current.role!=="admin")return;
+ $("config-timestamp").textContent="Retrieving production settings from Neon…";
+ try{showConfiguration(await api("/v2/staff/configuration"));}
+ catch(error){
+   $("config-content").innerHTML='<p class="config-disclosure">Unable to retrieve the live configuration: '+esc(error.message)+'</p>';
+   $("config-timestamp").textContent="Production configuration unavailable. Verify staff access or Neon connectivity.";
+ }
 }
 function formatPasses(list){
  return list.length?list.map(x=>'<div class="pass-record"><strong>'+esc(x.status.toUpperCase())+'</strong> · '+esc(x.redeemed_at?"Activated":"Not activated")+
@@ -300,7 +342,7 @@ async function refresh(){
  const contactProspects=prospects.filter(p=>current.role==="admin"||(current.role==="bdm"&&p.assigned_staff_id===current.id)).slice(0,40);
  const emails=await Promise.allSettled(contactProspects.map(p=>api("/v2/staff/prospects/"+p.id+"/messages")));
  outreachRecords={};emails.forEach((r,i)=>{if(r.status==="fulfilled")outreachRecords[contactProspects[i].id]=r.value.messages;});
- draw();if(current.role==="admin")await refreshTestPasses();say("Pipeline loaded. "+(mailReady?"Pass email delivery is configured.":"Pass email delivery needs configuration."));
+ draw();if(current.role==="admin")await refreshConfiguration();say("Pipeline loaded. "+(mailReady?"Email bridge configured.":"Email bridge needs configuration."));
 }
 async function logout(){try{await api("/v2/staff/logout",{method:"POST",body:"{}"});}catch{}token="";current=null;prospects=[];team=[];passes={};passRecords={};outreachRecords={};authView();say("Signed out.");}
 $("login-form").addEventListener("submit",async e=>{
@@ -329,53 +371,7 @@ $("change-password").addEventListener("submit",async e=>{
  }catch(err){say(err.message);}
 });
 $("refresh").addEventListener("click",()=>refresh().catch(e=>say(e.message)));
-$("test-gmail").addEventListener("click",async()=>{
- if(!current||current.role!=="admin")return;
- if(!window.confirm("Send a REAL Gmail-bridge test message from kelbrictech@gmail.com to arjayb.fb@gmail.com? This does not issue a pass."))return;
- const control=$("test-gmail"),feedback=$("gmail-test-feedback");
- const show=(kind,message)=>{
-   feedback.classList.remove("hidden","is-error","is-success","is-pending");
-   feedback.classList.add("is-"+kind);
-   feedback.textContent=message;
-   say(message);
- };
- control.disabled=true;
- show("pending","Contacting KELBRIC's Neon API and Google Apps Script Gmail sender…");
- try{
-   const result=await api("/v2/staff/test-gmail",{method:"POST",body:"{}"});
-   if(!result.sent)throw new Error("The backend did not acknowledge email sending.");
-   show("success","Google Apps Script acknowledged the message to "+result.recipient+". Check the inbox; no Evaluation Pass was issued.");
- }catch(err){
-   show("error","Gmail test failed: "+(err.message||"Unknown error")+". No Evaluation Pass was issued.");
- }finally{
-   control.disabled=false;
- }
-});
-$("send-test-pass").addEventListener("submit",async e=>{
- e.preventDefault();if(!current||current.role!=="admin")return;
- const app=$("test-app").value,hours=Number($("test-hours").value),button=$("test-pass-submit");
- if(!window.confirm("Send a REAL [TEST] "+app.toUpperCase()+" Evaluation Pass to arjayb.fb@gmail.com? This won't approve a prospect or modify the STELLAR walkthrough."))return;
- button.disabled=true;showTestResult("pending","Generating an expiring invitation and sending via KELBRIC Gmail…");
- try{
-   const result=await api("/v2/staff/evaluation-tests",{method:"POST",body:JSON.stringify({app_id:app,hours})});
-   showTestResult("success","Google accepted the [TEST] Evaluation Pass for "+result.recipient+". Open your personal inbox and activate it once. Pass ID: "+result.pass_id);
- }catch(err){
-   showTestResult("error","Test pass could not be confirmed: "+err.message);
- }finally{
-   try{await refreshTestPasses();}catch(err){showTestResult("error","Could not load test status: "+err.message);button.disabled=false;}
- }
-});
-$("test-pass-list").addEventListener("click",async e=>{
- const control=e.target.closest("[data-test-revoke]");
- if(!control||!current||current.role!=="admin")return;
- const id=control.getAttribute("data-test-revoke");
- if(!window.confirm("Revoke this internal test pass now? Activation and existing sessions will stop working."))return;
- control.disabled=true;
- try{
-  await api("/v2/staff/evaluation-tests/"+id+"/revoke",{method:"POST",body:"{}"});
-  await refreshTestPasses();showTestResult("success","Internal test pass revoked. Existing activation sessions are no longer authorized.");
- }catch(err){showTestResult("error","Revocation failed: "+err.message);control.disabled=false;}
-});
+$("refresh-configuration").addEventListener("click",()=>refreshConfiguration());
 $("logout").addEventListener("click",logout);
 $("leads").addEventListener("click",async e=>{
  const target=e.target.closest("[data-copy]");
