@@ -1,30 +1,55 @@
-name: KELBRIC production origin smoke check
+name: KELBRIC production deployment verification
 on:
   push:
     paths:
       - ".github/workflows/showroom-origin-check.yml"
+      - "showroom-admin.html"
+      - "evaluation.html"
+      - "discovery.html"
   workflow_dispatch:
 jobs:
-  check:
+  verify:
     runs-on: ubuntu-latest
     steps:
-      - name: Verify Cloudflare routes and Neon origin policy
+      - name: Inspect actual Cloudflare release and Neon CORS
         env:
           SITE: "https://kelbrictech.arjayb-fb.workers.dev"
           API: "https://br-snowy-recipe-a1zg9qyq-kelbricapi.compute.c-1.ap-southeast-1.aws.neon.tech"
         shell: bash
         run: |
-          set -eu
-          for PATHNAME in / /showroom-admin.html /discovery.html /evaluation.html; do
-            echo "---- Cloudflare: $PATHNAME"
-            curl -sS -L --max-time 20 --retry 1 -o /tmp/sitecheck -w 'HTTP_STATUS=%{http_code} CONTENT_TYPE=%{content_type} BYTES=%{size_download}\n' "$SITE$PATHNAME" || true
-            if grep -q 'id="production-configuration"' /tmp/sitecheck; then echo "CONFIG_INSPECTOR=present"; fi
-            if grep -q 'id="test-gmail"' /tmp/sitecheck; then echo "OLD_DIAGNOSTIC_BUTTON=present"; fi
-            if grep -qi 'not found' /tmp/sitecheck; then echo "BODY_CONTAINS_NOT_FOUND=yes"; fi
+          set -euo pipefail
+          for PATHNAME in / /discovery.html /evaluation.html /showroom-admin.html; do
+            STATUS=$(curl -sS -L --max-time 25 -o /tmp/kelbric-route -w '%{http_code}' "$SITE$PATHNAME")
+            echo "$PATHNAME HTTP=$STATUS"
+            test "$STATUS" = 200
           done
-          echo "---- Neon preflight from Cloudflare"
-          curl -sS -i --max-time 20 -X OPTIONS "$API/v2/staff/configuration" \
-            -H "Origin: $SITE" \
-            -H "Access-Control-Request-Method: GET" \
-            -H "Access-Control-Request-Headers: Authorization" | grep -iE '^(HTTP/|access-control-allow-origin:|access-control-allow-methods:|access-control-allow-headers:)' || true
-          echo "No credentials used; this job does not trigger customer messages."
+          READY=0
+          for attempt in 1 2 3 4 5; do
+            curl -sS -L --max-time 25 "$SITE/showroom-admin.html" -o /tmp/kelbric-admin
+            if grep -q 'Cloudflare Workers' /tmp/kelbric-admin && grep -q 'The public showroom is hosted on Cloudflare Workers' /tmp/kelbric-admin; then
+              READY=1
+              break
+            fi
+            echo "Cloudflare release not refreshed (attempt $attempt)"
+            sleep 5
+          done
+          test "$READY" = 1
+          if grep -q 'GitHub Pages · public showroom' /tmp/kelbric-admin; then
+            echo 'ERROR: stale GitHub Pages label in Cloudflare deployment'
+            exit 1
+          fi
+          if grep -q 'id="test-gmail"' /tmp/kelbric-admin; then
+            echo 'ERROR: deprecated diagnostic button was republished'
+            exit 1
+          fi
+          if ! grep -Fq '.toast{position:static;' /tmp/kelbric-admin; then
+            echo 'ERROR: old obstructive sticky status styling remains'
+            exit 1
+          fi
+          echo 'CLOUDFLARE_ADMIN_RELEASE=updated; HOSTING_LABEL=correct; STATUS_BAR=nonoverlapping'
+          curl -sS -i --max-time 25 -X OPTIONS "$API/v2/staff/configuration" \
+            -H "Origin: $SITE" -H "Access-Control-Request-Method: GET" \
+            -H "Access-Control-Request-Headers: Authorization" > /tmp/neon-headers
+          grep -qi "^access-control-allow-origin: $SITE" /tmp/neon-headers
+          echo "NEON_CORS=permitted"
+          echo "No authenticated operations, customer emails or evaluation passes initiated."
