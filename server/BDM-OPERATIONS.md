@@ -2,8 +2,8 @@
 
 ## Verified production stack (reviewed October 30, 2026)
 
-- **Frontend:** GitHub Pages at https://kelbrictech.github.io/kelbrictech/
-- **Repository:** https://github.com/kelbrictech/kelbrictech (observed **public** on October 30, 2026; check current visibility in GitHub Settings before changing it)
+- **Frontend:** Cloudflare Worker at https://kelbrictech.arjayb-fb.workers.dev/ (existing user-provided production address; verify Worker deployment separately)
+- **Repository:** https://github.com/kelbrictech/kelbrictech — **private**, confirmed via authenticated GitHub API. The Cloudflare Worker is a separate deployment.
 - **Backend:** Neon Functions `kelbricapi`, Node.js 24, project `KELBRIC-SHOWROOM`
 - **Database:** Neon Postgres, with staff, prospects, outreach, pass issuance, redemption and audit tables
 - **Sender:** `kelbrictech@gmail.com` via the authenticated Google Apps Script bridge
@@ -33,7 +33,7 @@ Do not represent a design-stage product as an operational demo. Product developm
 
 ## Administrative inspection
 
-Sign into https://kelbrictech.github.io/kelbrictech/showroom-admin.html as an administrator. Under **Production configuration**, click **Refresh configuration**. Compare that read-only snapshot against the prospect pipeline, production pass records, Neon Functions deployment, GitHub repository settings, and Google Apps Script deployment. Configuration presence is not itself a guarantee of recipient inbox delivery.
+Sign into https://kelbrictech.arjayb-fb.workers.dev/showroom-admin.html as an administrator. Under **Production configuration**, click **Refresh configuration**. Compare that read-only snapshot against the prospect pipeline, production pass records, Neon Functions deployment, GitHub repository settings, and Google Apps Script deployment. Configuration presence is not itself a guarantee of recipient inbox delivery.
 
 ## Production protections
 
@@ -44,3 +44,14 @@ Sign into https://kelbrictech.github.io/kelbrictech/showroom-admin.html as an ad
 - Tickets are one-time and stored as SHA-256 hashes; recipient sessions are checked against expiry and revocation.
 - Pending/sent pass duplication is blocked in API and via a unique Postgres index.
 - All products' **interactive app deployments** remain a separate integration milestone.
+
+
+## Cloudflare deployment alignment (2026-10-31)
+
+- Canonical public showroom: **https://kelbrictech.arjayb-fb.workers.dev/**
+- Authorized CORS browser origin in `server/index.mjs`: **https://kelbrictech.arjayb-fb.workers.dev** (exact origin, no trailing slash)
+- Evaluation Pass invitation URLs: **https://kelbrictech.arjayb-fb.workers.dev/evaluation.html?ticket=…**
+- Staff dashboard: **https://kelbrictech.arjayb-fb.workers.dev/showroom-admin.html**
+- Visitor discovery: **https://kelbrictech.arjayb-fb.workers.dev/discovery.html?app=stayvia**
+- Keep the GitHub repository private. The Cloudflare Worker must be configured to serve the latest frontend files; simply committing the repository does not establish Worker deployment.
+- Client-side code, images, and static files publicly served by Cloudflare remain publicly retrievable irrespective of GitHub privacy.
