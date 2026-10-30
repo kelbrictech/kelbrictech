@@ -28,7 +28,7 @@ h1{font-weight:400;letter-spacing:-.06em;line-height:1;font-size:clamp(43px,8vw,
   <div id="activation" hidden class="details">
     <p class="overline">KELBRIC PRIVATE INVITATION</p>
     <h2 style="font-size:22px;line-height:1.25">Activate your private briefing</h2>
-    <p class="copy">This invitation can be activated once. You will see the specific showroom material authorized for this pass. Test passes are labeled after activation.</p>
+    <p class="copy">This invitation can be activated once. It provides access to the approved KELBRIC showroom briefing until the expiration set by your Business Development Manager.</p>
     <button id="activate" class="btn btn-primary" type="button">Activate Evaluation Pass →</button>
   </div>
   <div id="approved" hidden>
@@ -67,10 +67,8 @@ function denied(message){
 }
 function display(data){
  $("approved").hidden=false;
- $("title").textContent=data.test_pass?"Internal evaluation test":"Welcome to your private briefing.";
- $("desc").textContent=data.test_pass?
-  "TEST PASS · This is an administrator test of email delivery, single-use activation, expiry and revocation. No customer walkthrough or production application access has been approved.":
-  "Your access is limited to the product specifically approved by a KELBRIC manager.";
+ $("title").textContent="Welcome to your private briefing.";
+ $("desc").textContent="Your access is limited to the product specifically approved by a KELBRIC manager.";
  $("product").textContent=data.content.title;
  $("info").textContent=data.content.text;
  $("path").textContent=data.content.path;
@@ -84,7 +82,7 @@ async function authenticate(){
 }
 function showActivation(){
  $("title").textContent="Your invitation is ready.";
- $("desc").textContent="This is a single-use KELBRIC private invitation. Activation reveals the approved scope. If this is an internal test, it will be labeled once verified.";
+ $("desc").textContent="This single-use invitation reveals the approved product briefing. The briefing is hosted and validated by KELBRIC.";
  $("activation").hidden=false;
  $("status").textContent="Click Activate Evaluation Pass when you're ready.";
 }
