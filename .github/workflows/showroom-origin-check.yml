@@ -1,0 +1,30 @@
+name: KELBRIC production origin smoke check
+on:
+  push:
+    paths:
+      - ".github/workflows/showroom-origin-check.yml"
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify Cloudflare routes and Neon origin policy
+        env:
+          SITE: "https://kelbrictech.arjayb-fb.workers.dev"
+          API: "https://br-snowy-recipe-a1zg9qyq-kelbricapi.compute.c-1.ap-southeast-1.aws.neon.tech"
+        shell: bash
+        run: |
+          set -eu
+          for PATHNAME in / /showroom-admin.html /discovery.html /evaluation.html; do
+            echo "---- Cloudflare: $PATHNAME"
+            curl -sS -L --max-time 20 --retry 1 -o /tmp/sitecheck -w 'HTTP_STATUS=%{http_code} CONTENT_TYPE=%{content_type} BYTES=%{size_download}\n' "$SITE$PATHNAME" || true
+            if grep -q 'id="production-configuration"' /tmp/sitecheck; then echo "CONFIG_INSPECTOR=present"; fi
+            if grep -q 'id="test-gmail"' /tmp/sitecheck; then echo "OLD_DIAGNOSTIC_BUTTON=present"; fi
+            if grep -qi 'not found' /tmp/sitecheck; then echo "BODY_CONTAINS_NOT_FOUND=yes"; fi
+          done
+          echo "---- Neon preflight from Cloudflare"
+          curl -sS -i --max-time 20 -X OPTIONS "$API/v2/staff/configuration" \
+            -H "Origin: $SITE" \
+            -H "Access-Control-Request-Method: GET" \
+            -H "Access-Control-Request-Headers: Authorization" | grep -iE '^(HTTP/|access-control-allow-origin:|access-control-allow-methods:|access-control-allow-headers:)' || true
+          echo "No credentials used; this job does not trigger customer messages."
