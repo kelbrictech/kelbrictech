@@ -34,7 +34,7 @@ select.input{cursor:pointer}.summary{display:grid;grid-template-columns:repeat(5
 .primary{background:var(--accent);border-color:var(--accent);color:#161719;font-weight:600}
 .muted{color:var(--muted)}.hidden{display:none!important}
 details{margin:16px 0}summary{cursor:pointer;color:var(--accent);font-size:14px}
-.toast{position:sticky;bottom:8px;z-index:10;padding:12px 15px;border:1px solid var(--line);background:#15191c;border-radius:8px;max-width:760px;min-height:25px}
+.toast{position:static;padding:12px 15px;border:1px solid var(--line);background:#15191c;border-radius:8px;max-width:100%;min-height:25px;margin:0 0 24px}
 .badge-role{font-size:12px;color:var(--accent)}
 .sec{margin-top:30px}.sec h2{font-size:clamp(26px,3vw,42px);margin-bottom:14px}
 .help{font-size:12px;color:var(--muted);line-height:1.65;margin:10px 0 0}
@@ -85,6 +85,7 @@ details{margin:16px 0}summary{cursor:pointer;color:var(--accent);font-size:14px}
 <header class="head"><div class="wordmark"><strong>KELBRIC</strong><small>BUSINESS DEVELOPMENT</small></div><a href="./#products">← Public showroom</a></header>
 <main class="area">
   <div class="intro"><div><p class="section-kicker">PRIVATE OPERATIONS</p><h1>Showroom desk</h1></div><div id="identity" class="badge-role"></div></div>
+  <p class="toast" role="status" aria-live="polite" id="status">Authorized personnel only. Do not share staff credentials or evaluation links.</p>
   <section id="login-section">
     <div class="panel" style="max-width:630px">
       <h3>Staff sign in</h3>
@@ -146,7 +147,7 @@ details{margin:16px 0}summary{cursor:pointer;color:var(--accent);font-size:14px}
       </details>
     </section>
   </section>
-  <p class="toast" role="status" aria-live="polite" id="status">Authorized personnel only. Do not share staff credentials or evaluation links.</p>
+
   <p class="privacy-note">Prospect data is accessed through the authenticated API. Access decisions and staff actions are auditable. Product demos remain separate and require individual authorization.</p>
 </main>
 <script>
@@ -277,7 +278,8 @@ function showConfiguration(data){
    row("Completed walkthroughs",c.walkthroughs_completed)+row("Eligible for pass approval",c.eligible_for_approval)
  );
  const infrastructure=configBlock("Infrastructure & identity",
-   row("Frontend","GitHub Pages · public showroom")+
+   row("Frontend",env.frontend_hosting||"Public showroom")+
+   row("Live showroom",env.public_showroom)+
    row("Backend",env.api_runtime)+row("Database",env.database)+
    row("Database connection",env.database_reachable?"Responding":"Unavailable",!env.database_reachable)+
    row("Staff access",env.api_authentication)+
@@ -302,11 +304,11 @@ function showConfiguration(data){
    '<div class="config-list">'+data.products.map(p=>
      '<div class="config-product"><strong>'+esc(p.title)+'</strong>'+
      '<p>'+esc(p.development_status)+'</p>'+
-     '<p>Evaluation access: approved briefing. Interactive application integration: <strong class="needs-work">Not connected</strong>.</p></div>'
+     '<p>Evaluation access: approved briefing. Interactive application integration: <strong class="needs-work">Not connected</strong></p></div>'
    ).join("")+'</div>');
  const gaps=configBlock("Current access boundary",
    '<p class="help">Evaluation Pass protects curated product briefing content using server-side access tokens. It does not authenticate users to separate STAYVIA, HEALTHNOTE, or other application deployments.</p>'+
-   '<p class="help">The portfolio itself runs on publicly hosted GitHub Pages. Keeping application source repositories private requires separate GitHub settings. Do not publish sensitive source or customer data to the Pages repository.</p>'
+   '<p class="help">The public showroom is hosted on Cloudflare Workers. Its GitHub source repository is private; files published to the public Worker (HTML, JavaScript and images) remain accessible to visitors. Keep private credentials and customer data server-side.</p>'
  );
  const links=data.resources||{};
  $("config-content").innerHTML='<div class="config-grid">'+kpi+infrastructure+gateway+access+products+gaps+'</div>'+

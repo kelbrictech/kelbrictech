@@ -299,7 +299,7 @@ async function handle(req){
     return ok({
       observed_at:new Date().toISOString(),
       deployment:{
-        api_runtime:'Neon Functions · Node.js 24',database:'Neon Postgres',database_reachable:true,
+        api_runtime:'Neon Functions · Node.js 24',database:'Neon Postgres',database_reachable:true,frontend_hosting:'Cloudflare Workers',
         allowed_browser_origin:Array.from(ORIGINS),public_showroom:SITE,
         api_authentication:'Individual staff login · server-verified sessions',
         client_entry:'Staff-led walkthrough request',self_service_passes:false
