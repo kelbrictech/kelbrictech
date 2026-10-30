@@ -1,48 +1,46 @@
-# KELBRIC — BDM Private Showroom Workflow v3
+# KELBRIC Showroom — Production Configuration and BDM Operations
 
-Actual architecture: GitHub Pages visitor + operator UI, Neon Functions API and Postgres, Google Apps Script MailApp authorized for kelbrictech@gmail.com.
+## Verified production stack (reviewed October 30, 2026)
 
-## The intended visitor-to-staff journey
+- **Frontend:** GitHub Pages at https://kelbrictech.github.io/kelbrictech/
+- **Repository:** https://github.com/kelbrictech/kelbrictech (observed **public** on October 30, 2026; check current visibility in GitHub Settings before changing it)
+- **Backend:** Neon Functions `kelbricapi`, Node.js 24, project `KELBRIC-SHOWROOM`
+- **Database:** Neon Postgres, with staff, prospects, outreach, pass issuance, redemption and audit tables
+- **Sender:** `kelbrictech@gmail.com` via the authenticated Google Apps Script bridge
+- **Credentials:** Neon Function environment variables `ADMIN_ACCESS_KEY`, `GMAIL_BRIDGE_URL`, `GMAIL_BRIDGE_SECRET`. Their **values must never be committed or displayed**.
+- **Web app:** https://script.google.com/d/1_obzjGGzXwzSjM4a7yGpei9FNWv1Y-4XlZ-P_ijLE817HeQL2yG5dXVf/edit
 
-1. Visitor selects a featured product, states their business needs, submits email/organization and explicit privacy consent. Receives a reference. No access pass is issued automatically.
-2. Admin assigns an active BDM. BDM can email an introductory reply from the showroom (once per lead), or contact by phone and mark contacted.
-3. BDM qualifies the need and sets a future walkthrough with a real HTTPS Zoom/Meet link.
-4. BDM clicks Email meeting details. The prospect receives the verified date, meeting link and KELBRIC contact; rescheduling resets the confirmation for the revised date.
-5. After conducting the actual guided walkthrough, the manager records attendees/outcome notes and marks it complete (server rejects future sessions).
-6. Manager chooses 24, 72 or 168 hours and presses Approve & Send Evaluation Pass. Recipient receives a branded, single-use activation link tied to that product.
-7. BDM reviews pass history and whether redeemed, can revoke instantly, and saves a next follow-up date and notes.
+The administrator-only **Production configuration** section in `showroom-admin.html` reads `GET /v2/staff/configuration` from the live Neon backend. It shows runtime, delivery configuration, approved product scopes, live record counts, production pass policy, and links to hosting settings. It is read-only and never returns secret values.
 
-## Operational safeguards
+The former administrator-only test-pass and diagnostic-send **UI controls and API routes have been retired**. Historical test database records, if any, are not deleted. The live production pass workflow is the supported path.
 
-- Staff login is required. Admin may work across leads; BDM actions require prospect ownership; specialists have no email or approval permission.
-- Outbound intro and meeting messages have unique request reservations to prevent double-click duplicates. Ambiguous Gmail responses are stored as uncertain and are not retried automatically. Check Gmail Sent folder if ambiguous.
-- Evaluation pass issuance blocks both previously sent and pending passes, and a unique index enforces one open pass per prospect. Revoke the older one before issuing another.
-- A Google Apps Script delivery acknowledgement does not guarantee recipient inbox placement.
-- Only approved product briefs are exposed behind Evaluation Pass. Individual production application deployments need separate, authenticated integrations before sharing real apps.
-- Preserve future booked sessions, especially STELLAR's November 3, 2026 meeting. Do not mark it completed without actually conducting the walkthrough.
+## Production task flow
 
-## Acceptance checks
+1. Visitor selects a featured product and submits the Discovery request; a reference is displayed.
+2. Administrator assigns the request to an active Business Development Manager.
+3. BDM contacts the prospect (email or direct outreach) and qualifies the business need.
+4. BDM schedules a future guided walkthrough, attaches a genuine Zoom/Meet HTTPS URL, and emails meeting details from the KELBRIC sender.
+5. Staff conducts the walkthrough. After the scheduled meeting has begun, the assigned BDM enters factual outcome notes and marks the walkthrough completed.
+6. Assigned BDM or administrator selects **24 hours, 72 hours, or seven days**, then clicks **Approve & Send Evaluation Pass**. A unique ticket is stored only as a hash and emailed to the prospect.
+7. Recipient deliberately clicks **Activate Evaluation Pass**, consuming the single-use ticket. Their subsequent authenticated session is checked against Neon for expiry or revocation.
+8. BDM tracks active, pending, activated, expired and revoked passes and enters next follow-up details.
 
-- Public form creates lead and reference. Staff assigns BDM.
-- BDM intro sends branded Gmail and updates contacted; a repeat request fails safely.
-- Qualified lead can schedule and separately email session details; reschedule invalidates previous session details.
-- Early walkthrough-complete and early pass-issue return errors.
-- Completion plus approval creates only one pending/sent pass and emails a single-use link.
-- Client activation and revocation are checked by the server. Follow-up dates persist.
+## Exact access boundary — important
 
-Use server/003_bdm_workflow.sql to reproduce the additive schema. No real client pass should be issued for a future session solely for testing.
+**The production Evaluation Pass currently gates a curated briefing about each featured application.** Server-side briefings do not expose source code or unreleased app specifications. The pass **does not currently authenticate a visitor directly into the actual STAYVIA application or any other external application**. For that, each app must implement its own server-side authorization integration with KELBRIC and must keep proprietary application code in controlled repositories/deployments.
 
-## Administrator evaluation pass testing
+Do not represent a design-stage product as an operational demo. Product development status is rendered from the `PREVIEW` registry in `server/index.mjs`.
 
-**Internal test passes** are isolated from customer prospects in the `showroom_evaluation_tests` table. Administrators can send a one-hour or 24-hour test for any curated product to the fixed owner-controlled inbox `arjayb.fb@gmail.com`. The email and authenticated activation screen visibly label it TEST.
+## Administrative inspection
 
-Staff dashboard: sign in as Founder/admin → **Test Evaluation Pass** → choose product → **Send test Evaluation Pass**. Check the recipient inbox. Clicking **Activate Evaluation Pass** consumes its one-time email ticket and starts a server-validated session. Reload in the same browser tab to confirm access; opening the original ticket in another browser/tab after redemption must fail. Use **Revoke test pass** in the dashboard and reload the evaluation page to verify denial.
+Sign into https://kelbrictech.github.io/kelbrictech/showroom-admin.html as an administrator. Under **Production configuration**, click **Refresh configuration**. Compare that read-only snapshot against the prospect pipeline, production pass records, Neon Functions deployment, GitHub repository settings, and Google Apps Script deployment. Configuration presence is not itself a guarantee of recipient inbox delivery.
 
-- Authentication and administrator role checked server-side.
-- At most five test passes per administrator per 24 hours, and at most one unrevoked pending/sent test pass at a time.
-- All ticket and session tokens are stored as SHA-256 hashes in Neon; no token is displayed in the staff dashboard.
-- Test invitations are independent of STELLAR's scheduled walkthrough and do not update real lead stages or issue real prospect passes.
-- If Gmail confirmation is ambiguous the pass stays pending and cannot be redeemed. Inspect Gmail Sent before revoking/reissuing.
-- The Evaluation Pass currently gates curated product briefings. Integration into individual protected app deployments is a separate requirement.
+## Production protections
 
-**Production passes** remain BDM-controlled and require an actually completed, documented walkthrough. They use the same one-time redemption and server-verified access endpoint, with separate storage and no test label.
+- Self-service pass creation is disabled.
+- Staff sessions are required; managers may approve only assigned prospects (administrators have oversight).
+- The server requires a recorded completed walkthrough before production pass issuance.
+- Pass durations are limited to 24, 72 and 168 hours.
+- Tickets are one-time and stored as SHA-256 hashes; recipient sessions are checked against expiry and revocation.
+- Pending/sent pass duplication is blocked in API and via a unique Postgres index.
+- All products' **interactive app deployments** remain a separate integration milestone.
