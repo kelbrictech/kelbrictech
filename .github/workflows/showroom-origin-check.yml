@@ -13,7 +13,7 @@ jobs:
     steps:
       - name: Inspect actual Cloudflare release and Neon CORS
         env:
-          SITE: "https://kelbrictech.arjayb-fb.workers.dev"
+          SITE: "https://kelbrictech.kelbrictech.workers.dev"
           API: "https://br-snowy-recipe-a1zg9qyq-kelbricapi.compute.c-1.ap-southeast-1.aws.neon.tech"
         shell: bash
         run: |
