@@ -1,0 +1,27 @@
+name: Account workers.dev reference inventory
+on:
+  push:
+    paths:
+      - audit/account-worker-host-reference-scan.mjs
+      - .github/workflows/account-worker-host-scan.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Scan account public code and private checkout
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node audit/account-worker-host-reference-scan.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: workers-host-migration-inventory
+          path: subdomain-grep-results.json
+          retention-days: 30
