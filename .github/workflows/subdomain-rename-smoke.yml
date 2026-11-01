@@ -1,0 +1,22 @@
+name: Cloudflare account subdomain public probe
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - audit/subdomain-rename-smoke.mjs
+      - .github/workflows/subdomain-rename-smoke.yml
+
+permissions:
+  contents: read
+
+jobs:
+  public-host-sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check old and new workers.dev hostnames (no secrets)
+        run: node audit/subdomain-rename-smoke.mjs
