@@ -68,6 +68,7 @@ async function scanLocal(dir,relative=''){
   if(entry.name==='.git'||entry.name==='node_modules')continue;
   const p=path.join(dir,entry.name),name=path.posix.join(relative,entry.name);
   if(entry.isDirectory()){await scanLocal(p,name);continue;}
+  if(name==='audit/account-worker-host-reference-scan.mjs')continue; // Audit rule intentionally contains the deprecated hostname.
   if(!entry.isFile()||!isText(name)||excluded(name))continue;
   try {
    const stat=await fs.stat(p);if(stat.size>1_000_000)continue;
