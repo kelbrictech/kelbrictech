@@ -5,7 +5,7 @@
 - D1 database: `kelbric-negosyo`
 - D1 database ID: `8f127d16-141d-4415-bd3f-e9b03306c257`
 - Region: APAC
-- Schema: applied; `negosyo_applications` and `negosyo_uploads` tables verified.
+- Schema: applied; `negosyo_applications`, `negosyo_uploads`, and `negosyo_rate_limits` tables verified.
 - Worker: `kelbric-negosyo-api`
 - Worker deployment ID: `28ee56ceeae247f69976642f276d0323`
 - Worker URL: `https://kelbric-negosyo-api.kelbrictech.workers.dev`
@@ -17,7 +17,7 @@
 1. **R2:** R2 is not enabled for the connected Cloudflare account. The API returns error 10042 and directs account owners to enable R2 in the Cloudflare Dashboard. After enabling it, create a private bucket named `kelbric-negosyo-documents`, add the `BUCKET` binding in `wrangler.negosyo.toml`, and redeploy. Until then, the Worker supports email-only document delivery; it does not claim R2 storage.
 2. **Email:** Add `RESEND_API_KEY` as a Worker secret and `MAIL_FROM` as a verified sender address. Without these, application records still save in D1, but the notification status is returned as failed. Signed document email delivery also requires these settings.
 3. **Custom domain:** The connected Cloudflare account currently returns no DNS zone for `kelbrictech.com`. The API is therefore exposed on workers.dev and the workflow pages call it directly. To use `https://www.kelbrictech.com/api/*`, add/transfer the domain zone into this account or use the account that currently manages the zone, then create the Worker route.
-4. **Abuse protection:** Add Turnstile server-side verification or Cloudflare rate limiting before broadly promoting the public intake form.
+4. **Abuse protection:** The API now applies D1-backed hourly rate limits (10 application attempts and 8 upload attempts per IP hash). Add Turnstile server-side verification as an additional layer before broadly promoting the public intake form.
 
 ## Deployment config
 
