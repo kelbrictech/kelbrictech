@@ -16,3 +16,10 @@ CREATE TABLE IF NOT EXISTS negosyo_uploads (
   object_keys_json TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS negosyo_rate_limits (
+  ip_hash TEXT NOT NULL,
+  action TEXT NOT NULL,
+  window_start INTEGER NOT NULL,
+  request_count INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (ip_hash, action)
+);
