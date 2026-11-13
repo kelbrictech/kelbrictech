@@ -2,7 +2,7 @@ name: Apply Negosyo site patch
 on:
   push:
     paths:
-      - ".patch-transfer/negosyo-site-patch.zip"
+      - ".patch-transfer/negosyo-site-patch.b64"
 permissions:
   contents: write
 jobs:
@@ -16,9 +16,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/negosyo-patch
-          unzip -q .patch-transfer/negosyo-site-patch.zip -d /tmp/negosyo-patch
+          base64 -d .patch-transfer/negosyo-site-patch.b64 > /tmp/negosyo-site-patch.zip
+          unzip -q /tmp/negosyo-site-patch.zip -d /tmp/negosyo-patch
           cp -R /tmp/negosyo-patch/. .
-          rm -f .patch-transfer/negosyo-site-patch.zip
+          rm -f .patch-transfer/negosyo-site-patch.b64
           rmdir .patch-transfer || true
           rm -f .github/workflows/apply-negosyo-patch.yml
           git config user.name "github-actions[bot]"
