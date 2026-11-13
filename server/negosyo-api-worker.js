@@ -12,10 +12,10 @@ const emailOk = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
 const id = () => crypto.randomUUID();
 const ref = () => "NTPH-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + crypto.randomUUID().replace(/-/g,"").slice(0,8).toUpperCase();
 async function notify(env, subject, html, attachments=[]) {
-  if (!env.RESEND_API_KEY) throw new Error("Email service is not configured");
+  if (!env.RESEND_API_KEY || !env.MAIL_FROM) throw new Error("Email service is not configured: set RESEND_API_KEY and verified MAIL_FROM");
   const r = await fetch("https://api.resend.com/emails", {
     method:"POST", headers:{"Authorization":"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},
-    body:JSON.stringify({from:env.MAIL_FROM || "Negosyo Tech PH <onboarding@resend.dev>",to:["kelbrictech@gmail.com"],subject,html,attachments})
+    body:JSON.stringify({from:env.MAIL_FROM,to:["kelbrictech@gmail.com"],subject,html,attachments})
   });
   if (!r.ok) throw new Error("Email delivery failed: "+(await r.text()).slice(0,300));
 }
