@@ -75,7 +75,7 @@ export default {
     let emailStatus="sent";
     try {
       await notify(env,"Signed documents received — "+row.reference,
-       "<h2>Signed documents received</h2><p><b>Business:</b> "+escapeHtml(row.business_name)+"</p><p><b>Applicant email:</b> "+escapeHtml(row.email)+"</p><p><b>Reference:</b> "+escapeHtml(row.reference)+"</p><p><b>Upload batch:</b> "+batch+"</p><p>Files are stored in the private R2 bucket. Object keys:</p><ul>"+stored.map(x=>"<li>"+escapeHtml(x.name)+" — "+escapeHtml(x.key)+"</li>").join("")+"</ul><p>Retrieve the files through the secured Cloudflare environment.</p>");
+       "<h2>Signed documents received</h2><p><b>Business:</b> "+escapeHtml(row.business_name)+"</p><p><b>Applicant email:</b> "+escapeHtml(row.email)+"</p><p><b>Reference:</b> "+escapeHtml(row.reference)+"</p><p><b>Upload batch:</b> "+batch+"</p><p>Files are stored in the private R2 bucket. Object keys:</p><ul>"+stored.map(x=>"<li>"+escapeHtml(x.name)+" — "+escapeHtml(x.key)+"</li>").join("")+"</ul><p>Retrieve the files through the secured Cloudflare environment.</p>",attachments);
     } catch(e) { emailStatus="failed"; console.error(e); }
     return json({ok:true,submissionId:batch,files:stored.length,emailStatus},201);
    }
