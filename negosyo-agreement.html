@@ -1,10 +1,111 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b0d"><title>Sponsorship Agreement Process — Negosyo Tech PH</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="live-polish.css"><link rel="stylesheet" href="negosyo.css"></head>
-<body><header class="site-header"><div class="container header-inner"><a class="brand" href="index.html"><span class="brand-word">KELBRIC</span><span class="brand-sub">TECHNOLOGIES</span></a><nav class="desktop-nav"><a href="index.html#products">Products</a><a href="index.html#solutions">Solutions</a><a href="negosyo-tech-ph.html">Negosyo Tech PH</a><a href="index.html#company">Company</a></nav></div></header>
-<main class="nt p-agr"><div class="container"><p><a href="negosyo-tech-ph.html">← Negosyo Tech PH</a></p><div class="doc"><h1>Sponsorship and Participation Agreement</h1><p class="m">Individualized agreement issuance · Negosyo Tech PH</p>
-<p>Each sponsorship agreement is prepared for a specific applicant. It identifies the correct business and authorized signatory, confirms the applicant's existing systems and materials, and records the services, deliverables, program dates, third-party costs and other terms approved for that participant.</p>
-<h2>How agreement issuance works</h2><ol><li><b>Submit an application.</b> Provide accurate business, ownership, registration, contact and operating details.</li><li><b>Kelbric reviews the application.</b> We verify the contracting party and authorized representative, assess the proposed scope and clarify any missing information.</li><li><b>Terms are confirmed.</b> The sponsorship tier, deliverables, program start date, hosting, excluded costs, storage arrangements and other material terms are agreed before the document is prepared.</li><li><b>Final agreement is issued.</b> The completed agreement is generated with the confirmed applicant information and terms. It is then sent for review and signature.</li><li><b>Signed documents are returned.</b> The signed agreement and requested supporting documents are submitted through the secure document upload facility.</li></ol>
-<h2>What the agreement addresses</h2><ul><li>Scope and duration of sponsored services, deliverables and costs not covered</li><li>Partner materials, Kelbric intellectual property, data ownership and data handling</li><li>Baseline documentation, consulting, third-party dependencies and service limitations</li><li>Confidentiality, lawful use, suspension, termination and handover</li><li>Risk allocation, indemnity, limited release and quitclaim provisions, and dispute resolution</li></ul>
-<p class="notice">An application is not an approval or a promise of sponsorship. No blank or uncompleted agreement is intended to be signed. The final document should be reviewed by the applicant and, where appropriate, independent Philippine legal counsel before execution.</p>
-<a class="btn" href="negosyo-apply.html">Apply for Sponsorship</a></div></div></main>
-<footer class="site-footer"><div class="container footer-inner"><div class="footer-brand-block"><a class="brand footer-brand" href="index.html"><span class="brand-word">KELBRIC</span><span class="brand-sub">TECHNOLOGIES</span></a><p class="footer-tagline">Build a kinder, smarter everyday.</p></div><nav class="footer-nav"><a href="negosyo-tech-ph.html">Negosyo Tech PH</a><a href="mailto:kelbrictech@gmail.com">Contact</a></nav><div class="footer-bottom"><p>© 2026 Kelbric Technologies. All rights reserved.</p></div></div></footer></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b0d">
+<title>Sponsorship Agreement Process — Negosyo Tech PH</title>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="live-polish.css"><link rel="stylesheet" href="negosyo.css">
+<style>
+.agreement-guide{max-width:980px;margin:38px auto 70px}
+.agreement-guide .eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:.75rem;opacity:.7}
+.agreement-guide h1{max-width:820px;margin:.25em 0}
+.agreement-guide .lead{max-width:760px;line-height:1.7}
+.guide-section{margin-top:52px}
+.guide-section-head{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:18px}
+.guide-section-head p{max-width:620px;margin:6px 0 0;opacity:.78;line-height:1.6}
+.deck{border:1px solid rgba(255,255,255,.16);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.025));padding:clamp(20px,4vw,38px);min-height:330px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 18px 60px rgba(0,0,0,.18)}
+.deck-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.deck-count{font-size:.85rem;opacity:.7;font-variant-numeric:tabular-nums}
+.deck-progress{height:4px;background:rgba(255,255,255,.12);border-radius:9px;overflow:hidden;margin:15px 0 26px}
+.deck-progress span{display:block;height:100%;width:0;background:currentColor;transition:width .2s ease}
+.deck-step{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;opacity:.68}
+.deck h3{font-size:clamp(1.5rem,3vw,2.25rem);line-height:1.15;margin:10px 0 22px}
+.explain-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.explain{border:1px solid rgba(255,255,255,.12);border-radius:13px;padding:16px 18px;background:rgba(0,0,0,.13)}
+.explain h4{font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;opacity:.7;margin:0 0 8px}
+.explain p{margin:0;line-height:1.65}
+.deck-controls{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:24px}
+.deck-controls button{border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:11px 18px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.deck-controls button.primary{background:#f0eee8;color:#101214;border-color:#f0eee8}
+.deck-controls button:disabled{opacity:.35;cursor:not-allowed}
+.deck-dots{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+.deck-dots button{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.25);font-size:0}
+.deck-dots button[aria-current=true]{background:currentColor;transform:scale(1.25)}
+.deck-note{font-size:.88rem;opacity:.68;margin-top:12px}
+.final-note{margin:38px 0 24px;padding:20px;border:1px solid rgba(255,255,255,.16);border-radius:14px;line-height:1.7}
+@media(max-width:650px){.explain-grid{grid-template-columns:1fr}.deck{min-height:440px}.guide-section-head{display:block}.deck-controls{gap:8px}.deck-controls button{padding:10px 13px}.deck-dots{max-width:110px}}
+@media(prefers-reduced-motion:reduce){.deck-progress span{transition:none}}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="container header-inner"><a class="brand" href="index.html"><span class="brand-word">KELBRIC</span><span class="brand-sub">TECHNOLOGIES</span></a><nav class="desktop-nav"><a href="index.html#products">Products</a><a href="index.html#solutions">Solutions</a><a href="negosyo-tech-ph.html">Negosyo Tech PH</a><a href="index.html#company">Company</a></nav><div class="header-actions"><a class="header-cta" href="mailto:kelbrictech@gmail.com">Contact us →</a></div></div></header>
+<main class="nt p-agr"><div class="container agreement-guide">
+<p><a href="negosyo-tech-ph.html">← Negosyo Tech PH</a></p>
+<p class="eyebrow">Negosyo Tech PH · Agreement guide</p>
+<h1>Sponsorship Agreement Process</h1>
+<p class="lead">A sponsorship agreement is prepared for one specific business. It records who is joining the program, what Kelbric will provide, what the business is responsible for, and what both sides have agreed to.</p>
+<p class="lead">Use the slide controls to go through each step. Every slide gives a formal explanation and a plain-language version.</p>
+
+<section class="guide-section" aria-labelledby="process-heading">
+<div class="guide-section-head"><div><p class="eyebrow">Part 1 · The process</p><h2 id="process-heading">How an agreement is issued</h2><p>Five steps take an application from submission to a signed agreement. Move one slide at a time.</p></div></div>
+<div class="deck" data-deck="process">
+<div>
+<div class="deck-top"><span class="deck-step">Step <span data-step>1</span></span><span class="deck-count" data-count>1 of 5</span></div>
+<div class="deck-progress" aria-hidden="true"><span data-progress></span></div>
+<div data-slide aria-live="polite"></div>
+</div>
+<div class="deck-controls"><button type="button" data-prev disabled>← Previous</button><div class="deck-dots" data-dots aria-label="Choose a process step"></div><button type="button" class="primary" data-next>Next →</button></div>
+</div>
+<p class="deck-note">Tip: You can use the Previous and Next buttons or select a dot to jump to a slide.</p>
+</section>
+
+<section class="guide-section" aria-labelledby="terms-heading">
+<div class="guide-section-head"><div><p class="eyebrow">Part 2 · What the document covers</p><h2 id="terms-heading">What is written in the agreement</h2><p>These are the main subjects the agreement explains. Each one matters because it prevents different expectations later.</p></div></div>
+<div class="deck" data-deck="terms">
+<div>
+<div class="deck-top"><span class="deck-step">Topic <span data-step>1</span></span><span class="deck-count" data-count>1 of 5</span></div>
+<div class="deck-progress" aria-hidden="true"><span data-progress></span></div>
+<div data-slide aria-live="polite"></div>
+</div>
+<div class="deck-controls"><button type="button" data-prev disabled>← Previous</button><div class="deck-dots" data-dots aria-label="Choose an agreement topic"></div><button type="button" class="primary" data-next>Next →</button></div>
+</div>
+</section>
+
+<div class="final-note"><strong>Important:</strong> Applying does not mean the business has been approved or guaranteed sponsorship. The agreement must be complete and reviewed before anyone signs it. The applicant may seek independent Philippine legal advice before signing.</div>
+<a class="btn" href="negosyo-apply.html">Apply for Sponsorship</a>
+</div></main>
+<footer class="site-footer"><div class="container footer-inner"><div class="footer-brand-block"><a class="brand footer-brand" href="index.html"><span class="brand-word">KELBRIC</span><span class="brand-sub">TECHNOLOGIES</span></a><p class="footer-tagline">Build a kinder, smarter everyday.</p></div><nav class="footer-nav"><a href="negosyo-tech-ph.html">Negosyo Tech PH</a><a href="mailto:kelbrictech@gmail.com">Contact</a></nav><div class="footer-bottom"><p>© 2026 Kelbric Technologies. All rights reserved.</p></div></div></footer>
+<script>
+const decks={
+process:[
+{title:"Submit an application",formal:"The applicant provides accurate business identity, ownership, registration, contact and operating information. These details help identify the correct party to the agreement.",plain:"Tell us who owns the business, how it operates and how we can contact you. Please provide correct details so the agreement names the right person and business."},
+{title:"Kelbric reviews the application",formal:"Kelbric checks the applicant's identity and authority to sign, assesses the proposed needs and scope, and requests clarification where information is incomplete.",plain:"We check the details, make sure the person signing is allowed to do so, and understand what help the business needs. If something is unclear, we will ask."},
+{title:"Both sides confirm the terms",formal:"The parties agree on the sponsorship tier, deliverables, program dates, hosting, excluded costs, storage arrangements and other material conditions before the agreement is generated.",plain:"Before writing the contract, we agree on what Kelbric will do, when it will happen, what is included, and what costs or responsibilities stay with the business."},
+{title:"The final agreement is prepared",formal:"The agreement is generated using the verified applicant information and confirmed terms, then provided to the parties for review and signature.",plain:"We prepare the actual contract for this business—not a blank template. Both sides should read it and check that the details match what was agreed."},
+{title:"Signed documents are returned",formal:"The signed agreement and any requested supporting records are submitted through the designated secure document-upload facility for retention and processing.",plain:"After signing, upload the signed contract and any requested files using the secure upload page. This gives both sides a record of the agreement."}
+],
+terms:[
+{title:"Services, duration and costs",formal:"The agreement defines the sponsored services, deliverables, milestones and program period, and identifies costs that are outside the sponsorship.",plain:"It says exactly what Kelbric will provide, how long the support lasts, what will be delivered, and which expenses the business must pay itself."},
+{title:"Ownership of materials and data",formal:"The agreement distinguishes the Partner's pre-existing materials and business data from Kelbric's intellectual property, tools and reusable technology, and explains how information is handled.",plain:"Your existing products, brand, designs and business information remain identified as yours. Kelbric's own software, tools and reusable technology are treated separately. The contract explains how shared data is handled."},
+{title:"Baseline, dependencies and service limits",formal:"The agreement records the starting condition of the business, relevant consulting assumptions, third-party services and dependencies, and limitations that may affect delivery or performance.",plain:"It records where the business is starting from, what outside services the work depends on, and what the project can or cannot reasonably do. This helps avoid unrealistic expectations."},
+{title:"Confidentiality, conduct and handover",formal:"The agreement sets confidentiality duties, acceptable-use requirements, grounds for suspension or termination, and procedures for transition or handover.",plain:"It explains what information must be kept private, how the systems may be used, when work can be paused or ended, and what happens to the work and data afterward."},
+{title:"Risks and dispute handling",formal:"The agreement allocates responsibilities and specified risks, addresses indemnity and any limited release or quitclaim provisions, and establishes the process and venue for resolving disputes.",plain:"It explains who is responsible when something goes wrong, what claims or losses each side may be responsible for, and how disagreements should be handled. Any release or waiver should be read carefully before signing."}
+]
+};
+function setupDeck(el,key){
+ const items=decks[key],slide=el.querySelector("[data-slide]"),step=el.querySelector("[data-step]"),count=el.querySelector("[data-count]"),progress=el.querySelector("[data-progress]"),prev=el.querySelector("[data-prev]"),next=el.querySelector("[data-next]"),dots=el.querySelector("[data-dots");
+ let index=0;
+ function render(){
+  const item=items[index];
+  step.textContent=String(index+1);count.textContent=(index+1)+" of "+items.length;progress.style.width=((index+1)/items.length*100)+"%";
+  slide.innerHTML='<h3>'+item.title+'</h3><div class="explain-grid"><article class="explain"><h4>Academic explanation</h4><p>'+item.formal+'</p></article><article class="explain"><h4>Casual meaning</h4><p>'+item.plain+'</p></article></div>';
+  prev.disabled=index===0;next.disabled=index===items.length-1;next.textContent=index===items.length-1?"End of slides":"Next →";
+  [...dots.children].forEach((d,i)=>{d.setAttribute("aria-current",String(i===index));d.setAttribute("aria-label","Go to slide "+(i+1)+": "+items[i].title)});
+ }
+ items.forEach((item,i)=>{const b=document.createElement("button");b.type="button";b.textContent=String(i+1);b.title=item.title;b.addEventListener("click",()=>{index=i;render()});dots.appendChild(b)});
+ prev.addEventListener("click",()=>{if(index>0){index--;render()}});
+ next.addEventListener("click",()=>{if(index<items.length-1){index++;render()}});
+ render();
+}
+document.querySelectorAll("[data-deck]").forEach(el=>setupDeck(el,el.dataset.deck));
+</script>
+</body></html>
