@@ -166,7 +166,7 @@
 <div class="m">Negosyo Tech PH: Business Digitization Program in partnership with Kelbric Technologies</div>
 
 
-<p>This Agreement is made on [agreement date] between <b>Kelbric Technologies</b>, [kelbric reg no], [kelbric address] ("Kelbric"), and <b>[partner business name]</b>, a [partner entity type] business owned or operated by [owner full name], [partner address], [partner reg no] ("Partner"). The Partner is represented for signing by [authorized signatory full name], [signatory capacity]. Partner contact details: [partner email] / [partner phone]. The Partner is represented for signing by [authorized signatory full name], [signatory capacity].</p>
+<p>This Agreement is made on [agreement date] between <b>[kelbric legal name]</b>, [kelbric reg no], [kelbric address] ("Kelbric"), and <b>[partner business name]</b>, a [partner entity type] business owned or operated by [owner full name], [partner address], [partner reg no] ("Partner"). The Partner is represented for signing by [authorized signatory full name], [signatory capacity]. Partner contact details: [partner email] / [partner phone]. The Partner is represented for signing by [authorized signatory full name], [signatory capacity].</p>
 
 <h2>1. Nature of the Program</h2>
 <p>Kelbric sponsors the Partner's digitization under the Negosyo Tech PH: Business Digitization Program (the "Program"). Kelbric provides the Sponsored Services at no charge, as a promotional program, for ninety (90) days from the Start Date of [start date], or for as long as the Partner remains an active participant under this Agreement, whichever ends first (the "Program Period"). Kelbric may extend the Program Period only in writing.</p>
@@ -273,7 +273,7 @@
 <p>List the systems, tools, processes, designs and ideas the Partner already owned or had developed before the Start Date, with dates and evidence: [partner prior art]</p>
 
 <div class="sig">
-<div>For Kelbric Technologies<br>Name / Title / Date</div>
+<div>For [kelbric legal name]<br>[kelbric signatory full name] / [kelbric signatory capacity] / Date</div>
 <div>For [partner business name]<br>Authorized signatory named in the approved application / Date</div>
 </div>
 <p class="np" style="margin-top:28px"><button class="btn" onclick="window.print()">Print or save as PDF</button></p>
@@ -290,7 +290,7 @@ const F=[
 ["partner-borne costs","Costs the Partner bears","area"],["storage provider","Partner's database/storage provider and who manages backups","area"],
 ["core products and market","Partner's core products and core market","area"],["partner prior art","Partner prior art (existing systems, tools, ideas)","area","No pre-existing intellectual property or materials were disclosed in the application; confirm this with the Partner before signing."],
 ["preferential terms","Preferential white-label terms (optional)","area","No preferential reseller or white-label terms are granted under this Agreement. Any such terms require a separate written agreement signed by both parties."],["venue city","Venue city for courts","text"],
-["kelbric reg no","Kelbric registration no.","text"],["kelbric address","Kelbric address","text"],
+["kelbric legal name","Kelbric contracting legal name","text"],["kelbric reg no","Kelbric registration no.","text"],["kelbric address","Kelbric address","text"],["kelbric signatory full name","Kelbric authorized signatory full name","text"],["kelbric signatory capacity","Kelbric signatory title / capacity","text"],
 ["liability cap","Liability cap (PHP)","text"]];
 const tpl=document.getElementById('tpl').innerHTML,fm=document.getElementById('f'),paper=document.getElementById('paper');
 fm.innerHTML=F.map(([k,l,t,d])=>`<label for="${k}">${l}</label>`+(t=="area"?`<textarea id="${k}">${d||""}</textarea>`:t=="select"?`<select id="${k}"><option value="">Select an approved tier</option>${d.split(",").map(o=>`<option>${o}</option>`).join("")}</select>`:`<input id="${k}" type="${t}" value="${t=="text"&&d?d:""}">`)).join("")+
