@@ -28,175 +28,65 @@
 .application .wizard-heading{margin:0;font-size:clamp(22px,3vw,30px)}
 .application .wizard-subtitle{margin:0;color:var(--muted,#aaa);font-size:14px}
 @media(max-width:650px){.application .wizard-controls{flex-wrap:wrap}.application .wizard-step-dots{order:3;width:100%;justify-content:center}.application .wizard-controls button{flex:1}}
+
+.application .interest-form{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.application .interest-form fieldset{grid-column:1/-1}
+.application .interest-form .declaration p{line-height:1.65;color:var(--muted,#bbb)}
+.application .interest-form .consent{display:flex;align-items:flex-start;gap:10px}
+.application .interest-form .consent input{width:auto;margin-top:4px}
+.application .interest-form button{grid-column:1/-1}
+@media(max-width:650px){.application .interest-form{grid-template-columns:1fr}.application .interest-form fieldset{grid-column:1}}
 </style></head><body>
 <header class="site-header"><div class="container header-inner"><a class="brand" href="index.html"><span class="brand-word">KELBRIC</span><span class="brand-sub">TECHNOLOGIES</span></a><nav class="desktop-nav"><a href="index.html#products">Products</a><a href="index.html#solutions">Solutions</a><a href="negosyo-tech-ph.html">Negosyo Tech PH</a><a href="index.html#company">Company</a></nav><div class="header-actions"><a class="header-cta" href="mailto:kelbrictech@gmail.com">Contact us →</a></div></div></header>
 <main class="nt p-home"><div class="container application"><p><a href="negosyo-tech-ph.html">← Negosyo Tech PH</a></p><h1>Apply for Sponsorship</h1><div class="intro"><p>Tell us about your business and its current operations. We use this information to assess eligibility, understand the work involved and prepare an agreement with the correct contracting party and sponsorship terms.</p><p class="notice">Submitting an application is not an approval or a promise of sponsorship. A contract is prepared only after Kelbric has reviewed the application, confirmed the relevant details and approved the proposed scope.</p></div>
-<form id="application">
-<div class="application-wizard" id="applicationWizard">
-<div class="wizard-top"><span id="wizardLabel">SECTION 1 · BUSINESS IDENTITY</span><span id="wizardCount">1 OF 4</span></div>
-<div class="wizard-progress" aria-hidden="true"><span id="wizardProgress"></span></div>
-<p class="wizard-subtitle">Complete one section at a time. Your answers stay in place as you move through the application.</p>
-<fieldset class="wizard-panel"><legend>Business identity</legend>
-<label>Registered or trading business name *<input name="businessName" required maxlength="160"></label>
-<label>Business type *<select name="businessType" required><option value="">Select</option><option>Sole proprietorship</option><option>Partnership</option><option>Corporation</option><option>Cooperative</option><option>Individual / unregistered microbusiness</option><option>Online business</option></select></label>
-<label>Business registration status *<select name="registrationStatus" required><option value="">Select</option><option>DTI registered</option><option>SEC registered</option><option>CDA registered</option><option>LGU permit only</option><option>Not yet registered</option><option>Other</option></select></label>
-<label>Registration number (if registered)<input name="registrationNumber" maxlength="100"></label>
-<label>Business address *<input name="businessAddress" required maxlength="300"></label>
-<label>Years in operation *<input name="yearsOperating" required maxlength="60" placeholder="e.g. 3 years"></label>
-<div class="wide check-picker"><span class="field-label">What does your business sell or provide? * <small>(Check all that apply)</small></span><div class="check-options">
-<label><input type="checkbox" name="productsChoice" value="Food, drinks or agricultural products"> Food, drinks or agricultural products</label>
-<label><input type="checkbox" name="productsChoice" value="Clothing, garments or accessories"> Clothing, garments or accessories</label>
-<label><input type="checkbox" name="productsChoice" value="Retail or reselling"> Retail or reselling</label>
-<label><input type="checkbox" name="productsChoice" value="Manufacturing or production"> Manufacturing or production</label>
-<label><input type="checkbox" name="productsChoice" value="Professional services"> Professional services</label>
-<label><input type="checkbox" name="productsChoice" value="Home, repair or construction services"> Home, repair or construction services</label>
-<label><input type="checkbox" name="productsChoice" value="Transport, delivery or logistics"> Transport, delivery or logistics</label>
-<label><input type="checkbox" name="productsChoice" value="Wholesale, distribution or B2B supply"> Wholesale, distribution or B2B supply</label>
-<label><input type="checkbox" name="productsChoice" value="Digital products or online services"> Digital products or online services</label>
-<label><input type="checkbox" name="productsChoice" value="Personal care, health or wellness"> Personal care, health or wellness</label>
-<label><input type="checkbox" name="productsChoice" value="Education, training or tutorials"> Education, training or tutorials</label>
-<label><input type="checkbox" name="productsChoice" value="Other"> Other</label>
-</div><label class="check-other">If other, specify <input id="productsOther" maxlength="500" placeholder="Describe your products or services"></label></div>
+<form id="application" class="interest-form">
+<fieldset><legend>Business information</legend>
+<label>Business / trading name *<input name="businessName" required maxlength="160" autocomplete="organization"></label>
+<label>Business type *<select name="businessType" required><option value="">Select</option><option>Sole proprietorship</option><option>Partnership</option><option>Corporation</option><option>Cooperative</option><option>Individual / microbusiness</option><option>Online business</option></select></label>
+<label class="wide">Business address *<input name="businessAddress" required maxlength="300" autocomplete="street-address"></label>
+<label class="wide">What does the business do? *<textarea name="businessActivity" required maxlength="500" placeholder="Briefly describe your main products or services."></textarea></label>
 </fieldset>
-<fieldset class="wizard-panel" hidden><legend>Owner and authorized representative</legend>
-<label>Owner / proprietor full name *<input name="ownerName" required maxlength="160"></label>
-<label>Authorized signatory full name *<input name="signatoryName" required maxlength="160"></label>
-<label>Representative's capacity / title *<input name="authorizedRepresentative" required maxlength="120" placeholder="Owner, President, Authorized Representative"></label>
-<label>Contact email *<input name="email" type="email" required maxlength="160"></label>
-<label>Mobile number *<input name="phone" type="tel" required maxlength="60"></label>
-<label class="wide">If the signatory is not the owner, explain their authority<textarea name="signingAuthority" maxlength="1200"></textarea></label>
+<fieldset><legend>Applicant and contact</legend>
+<label>Full name of applicant *<input name="signatoryName" required maxlength="160" autocomplete="name"></label>
+<label>Position / capacity *<input name="authorizedRepresentative" required maxlength="120" placeholder="Owner, proprietor, president, authorized representative"></label>
+<label>Email address *<input name="email" type="email" required maxlength="160" autocomplete="email"></label>
+<label>Mobile number *<input name="phone" type="tel" required maxlength="60" autocomplete="tel"></label>
 </fieldset>
-<fieldset class="wizard-panel" hidden><legend>Business operations and digitization needs</legend>
-<div class="wide channel-picker"><span class="field-label">Current sales channels * <small>(Check all that apply)</small></span>
-<div class="channel-options">
-<label><input type="checkbox" name="salesChannels" value="Facebook"> Facebook</label>
-<label><input type="checkbox" name="salesChannels" value="TikTok"> TikTok</label>
-<label><input type="checkbox" name="salesChannels" value="Shopee"> Shopee</label>
-<label><input type="checkbox" name="salesChannels" value="Lazada"> Lazada</label>
-<label><input type="checkbox" name="salesChannels" value="Instagram"> Instagram</label>
-<label><input type="checkbox" name="salesChannels" value="Website / online store"> Website / online store</label>
-<label><input type="checkbox" name="salesChannels" value="Physical store"> Physical store</label>
-<label><input type="checkbox" name="salesChannels" value="B2B / wholesale"> B2B / wholesale</label>
-<label><input type="checkbox" name="salesChannels" value="Viber / WhatsApp"> Viber / WhatsApp</label>
-<label><input type="checkbox" name="salesChannels" value="Other"> Other</label>
-</div>
-<label class="other-channel">If other, please specify <input id="salesChannelsOther" type="text" maxlength="300" placeholder="Add another sales channel"></label>
-<p class="field-hint">Select every channel your business currently uses. Choose “Other” and specify it if your channel is not listed.</p>
-</div>
-<div class="wide check-picker"><span class="field-label">How do you currently manage orders, inventory, customers and payments? * <small>(Check all that apply)</small></span><div class="check-options">
-<label><input type="checkbox" name="operationsChoice" value="Paper notebooks or logbooks"> Paper notebooks or logbooks</label>
-<label><input type="checkbox" name="operationsChoice" value="Excel or Google Sheets"> Excel or Google Sheets</label>
-<label><input type="checkbox" name="operationsChoice" value="Facebook Messenger or chat apps"> Facebook Messenger or chat apps</label>
-<label><input type="checkbox" name="operationsChoice" value="Marketplace seller dashboards (Shopee/Lazada/TikTok)"> Marketplace seller dashboards (Shopee/Lazada/TikTok)</label>
-<label><input type="checkbox" name="operationsChoice" value="POS or cashier system"> POS or cashier system</label>
-<label><input type="checkbox" name="operationsChoice" value="Accounting or bookkeeping software"> Accounting or bookkeeping software</label>
-<label><input type="checkbox" name="operationsChoice" value="Inventory management software"> Inventory management software</label>
-<label><input type="checkbox" name="operationsChoice" value="Dedicated website or online store"> Dedicated website or online store</label>
-<label><input type="checkbox" name="operationsChoice" value="GCash, Maya or bank transfers"> GCash, Maya or bank transfers</label>
-<label><input type="checkbox" name="operationsChoice" value="Manual tracking across several tools"> Manual tracking across several tools</label>
-<label><input type="checkbox" name="operationsChoice" value="Other"> Other</label>
-</div><label class="check-other">If other, specify <input id="operationsOther" maxlength="800" placeholder="Add details not listed above"></label></div>
-<div class="wide check-picker"><span class="field-label">What operational problems do you experience? * <small>(Check all that apply)</small></span><div class="check-options">
-<label><input type="checkbox" name="painPointsChoice" value="Missed or delayed orders"> Missed or delayed orders</label>
-<label><input type="checkbox" name="painPointsChoice" value="Inventory errors or stockouts"> Inventory errors or stockouts</label>
-<label><input type="checkbox" name="painPointsChoice" value="Difficulty tracking payments"> Difficulty tracking payments</label>
-<label><input type="checkbox" name="painPointsChoice" value="Late customer replies or lost inquiries"> Late customer replies or lost inquiries</label>
-<label><input type="checkbox" name="painPointsChoice" value="No clear sales or profit reports"> No clear sales or profit reports</label>
-<label><input type="checkbox" name="painPointsChoice" value="Manual and repetitive work"> Manual and repetitive work</label>
-<label><input type="checkbox" name="painPointsChoice" value="Difficulty coordinating staff"> Difficulty coordinating staff</label>
-<label><input type="checkbox" name="painPointsChoice" value="Supplier or production delays"> Supplier or production delays</label>
-<label><input type="checkbox" name="painPointsChoice" value="Delivery and fulfillment problems"> Delivery and fulfillment problems</label>
-<label><input type="checkbox" name="painPointsChoice" value="Customer records are scattered"> Customer records are scattered</label>
-<label><input type="checkbox" name="painPointsChoice" value="Hard to monitor business performance"> Hard to monitor business performance</label>
-<label><input type="checkbox" name="painPointsChoice" value="Systems do not work together"> Systems do not work together</label>
-<label><input type="checkbox" name="painPointsChoice" value="Other"> Other</label>
-</div><label class="check-other">If other, specify <input id="painPointsOther" maxlength="800" placeholder="Add details not listed above"></label></div>
-<div class="wide check-picker"><span class="field-label">What would you like to improve in the next 90 days? * <small>(Check all that apply)</small></span><div class="check-options">
-<label><input type="checkbox" name="goalsChoice" value="Launch or improve a business website/store"> Launch or improve a business website/store</label>
-<label><input type="checkbox" name="goalsChoice" value="Organize product and inventory records"> Organize product and inventory records</label>
-<label><input type="checkbox" name="goalsChoice" value="Centralize orders from different channels"> Centralize orders from different channels</label>
-<label><input type="checkbox" name="goalsChoice" value="Improve payment tracking and reconciliation"> Improve payment tracking and reconciliation</label>
-<label><input type="checkbox" name="goalsChoice" value="Manage customer records and follow-ups"> Manage customer records and follow-ups</label>
-<label><input type="checkbox" name="goalsChoice" value="Automate repetitive tasks"> Automate repetitive tasks</label>
-<label><input type="checkbox" name="goalsChoice" value="Improve staff coordination and accountability"> Improve staff coordination and accountability</label>
-<label><input type="checkbox" name="goalsChoice" value="Track sales, costs and business performance"> Track sales, costs and business performance</label>
-<label><input type="checkbox" name="goalsChoice" value="Improve supplier, purchasing or production workflows"> Improve supplier, purchasing or production workflows</label>
-<label><input type="checkbox" name="goalsChoice" value="Improve delivery and fulfillment tracking"> Improve delivery and fulfillment tracking</label>
-<label><input type="checkbox" name="goalsChoice" value="Create dashboards and reports"> Create dashboards and reports</label>
-<label><input type="checkbox" name="goalsChoice" value="Connect existing business tools"> Connect existing business tools</label>
-<label><input type="checkbox" name="goalsChoice" value="Other"> Other</label>
-</div><label class="check-other">If other, specify <input id="goalsOther" maxlength="800" placeholder="Add details not listed above"></label></div>
-<label>Approximate staff count<select name="staffCount"><option value="">Select</option><option>Just me</option><option>2–5</option><option>6–10</option><option>11–20</option><option>21–50</option><option>More than 50</option></select></label>
-<label>Approximate monthly sales range (PHP)<select name="monthlySales"><option value="">Prefer not to say</option><option>Below ₱10,000</option><option>₱10,000–₱49,999</option><option>₱50,000–₱99,999</option><option>₱100,000–₱249,999</option><option>₱250,000–₱499,999</option><option>₱500,000–₱999,999</option><option>₱1,000,000 or more</option></select></label>
-<div class="wide check-picker"><span class="field-label">Which websites, software, tools or systems do you currently use?  <small>(Check all that apply)</small></span><div class="check-options">
-<label><input type="checkbox" name="existingSystemsChoice" value="Facebook or Instagram business tools"> Facebook or Instagram business tools</label>
-<label><input type="checkbox" name="existingSystemsChoice" value="TikTok Shop"> TikTok Shop</label>
-<label><input type="checkbox" name="existingSystemsChoice" value="Shopee or Lazada seller center"> Shopee or Lazada seller center</label>
-<label><input type="checkbox" name="existingSystemsChoice" value="Website or e-commerce platform"> Website or e-commerce platform</label>
-<label><input type="checkbox" name="existingSystemsChoice" value="Excel or Google Sheets"> Excel or Google Sheets</label>
-<label><input type="checkbox" name="existingSystemsChoice" value="POS or cashier software"> POS or cashier software</label>
-<label><input type="checkbox" name="existingSystemsChoice" value="Accounting software"> Accounting software</label>
-<label><input type="checkbox" name="existingSystemsChoice" value="Inventory or order management software"> Inventory or order management software</label>
-<label><input type="checkbox" name="existingSystemsChoice" value="CRM or customer database"> CRM or customer database</label>
-<label><input type="checkbox" name="existingSystemsChoice" value="GCash or Maya business tools"> GCash or Maya business tools</label>
-<label><input type="checkbox" name="existingSystemsChoice" value="Cloud storage or shared drives"> Cloud storage or shared drives</label>
-<label><input type="checkbox" name="existingSystemsChoice" value="Custom-built business software"> Custom-built business software</label>
-<label><input type="checkbox" name="existingSystemsChoice" value="Other"> Other</label>
-</div><label class="check-other">If other, specify <input id="existingSystemsOther" maxlength="800" placeholder="Add details not listed above"></label></div>
-<div class="wide check-picker"><span class="field-label">Which existing business assets or intellectual property should be identified as yours?  <small>(Check all that apply)</small></span><div class="check-options">
-<label><input type="checkbox" name="priorWorkChoice" value="Business name, logo and brand identity"> Business name, logo and brand identity</label>
-<label><input type="checkbox" name="priorWorkChoice" value="Product designs, patterns or artwork"> Product designs, patterns or artwork</label>
-<label><input type="checkbox" name="priorWorkChoice" value="Product photos, videos or written content"> Product photos, videos or written content</label>
-<label><input type="checkbox" name="priorWorkChoice" value="Existing website, domain or online store"> Existing website, domain or online store</label>
-<label><input type="checkbox" name="priorWorkChoice" value="Existing software, source code or databases"> Existing software, source code or databases</label>
-<label><input type="checkbox" name="priorWorkChoice" value="Business processes, formulas or operating methods"> Business processes, formulas or operating methods</label>
-<label><input type="checkbox" name="priorWorkChoice" value="Customer, supplier or business records"> Customer, supplier or business records</label>
-<label><input type="checkbox" name="priorWorkChoice" value="Registered trademarks, copyrights or patents"> Registered trademarks, copyrights or patents</label>
-<label><input type="checkbox" name="priorWorkChoice" value="Other pre-existing materials"> Other pre-existing materials</label>
-<label><input type="checkbox" name="priorWorkChoice" value="Other"> Other</label>
-</div><label class="check-other">If other, specify <input id="priorWorkOther" maxlength="800" placeholder="Add details not listed above"></label></div>
+<fieldset class="declaration"><legend>Participation acknowledgment</legend>
+<p>I am expressing interest in participating in the Negosyo Tech PH sponsorship program. I confirm that the information above is accurate and that I am authorized to submit this expression of interest on behalf of the business.</p>
+<p>I understand that this submission is an application only. It does not guarantee selection, create a commitment to provide or purchase services, or establish the final project scope. If selected, the details of onboarding, requirements, deliverables and the separate sponsorship agreement will be discussed and documented before work begins.</p>
+<label>Type your full name as your electronic signature *<input name="signatureName" required maxlength="160" autocomplete="name" placeholder="Full name"></label>
+<label class="consent"><input type="checkbox" name="consent" required><span>I have read and agree to this participation acknowledgment. *</span></label>
+<p class="field-hint">Submitting records your electronic signature, the date and time of submission, and your application details.</p>
 </fieldset>
-<fieldset class="wizard-panel" hidden><legend>Application declaration</legend>
-<div class="wide check-picker"><span class="field-label">Which additional details apply to your application?  <small>(Check all that apply)</small></span><div class="check-options">
-<label><input type="checkbox" name="additionalInfoChoice" value="I can provide business registration documents"> I can provide business registration documents</label>
-<label><input type="checkbox" name="additionalInfoChoice" value="I can provide photos or samples of current operations"> I can provide photos or samples of current operations</label>
-<label><input type="checkbox" name="additionalInfoChoice" value="I have a website or social media page to share"> I have a website or social media page to share</label>
-<label><input type="checkbox" name="additionalInfoChoice" value="I have a specific system or feature request"> I have a specific system or feature request</label>
-<label><input type="checkbox" name="additionalInfoChoice" value="I need assistance identifying my digitization priorities"> I need assistance identifying my digitization priorities</label>
-<label><input type="checkbox" name="additionalInfoChoice" value="I have other information to share"> I have other information to share</label>
-<label><input type="checkbox" name="additionalInfoChoice" value="Other"> Other</label>
-</div><label class="check-other">If other, specify <input id="additionalInfoOther" maxlength="800" placeholder="Add details not listed above"></label></div><label class="wide">Additional details (optional)<textarea id="additionalInfoText" maxlength="2000" placeholder="Add context if needed."></textarea></label>
-<label class="wide consent"><input type="checkbox" name="consent" required><span>I confirm that the information is accurate and that I am authorized to submit it. I understand Kelbric Technologies will use these details to assess this application and contact me about the program, subject to the applicable privacy notice. *</span></label>
-</fieldset>
-<div class="wizard-controls"><button type="button" id="wizardPrev" disabled>← Previous</button><div class="wizard-step-dots" id="wizardDots" aria-label="Application sections"><button type="button" aria-label="Go to section 1" aria-current="step"></button><button type="button" aria-label="Go to section 2"></button><button type="button" aria-label="Go to section 3"></button><button type="button" aria-label="Go to section 4"></button></div><button type="button" class="wizard-next" id="wizardNext">Next →</button><button class="btn wizard-next" id="submit" type="submit" hidden>Submit application</button></div><p id="status" class="wide" role="status"></p>
-</div>
+<button class="btn" id="submit" type="submit">Sign &amp; submit expression of interest</button>
+<p id="status" class="wide" role="status"></p>
 </form></div></main><footer class="site-footer"><div class="container footer-inner"><div class="footer-brand-block"><a class="brand footer-brand" href="index.html"><span class="brand-word">KELBRIC</span><span class="brand-sub">TECHNOLOGIES</span></a><p class="footer-tagline">Build a kinder, smarter everyday.</p></div><nav class="footer-nav"><a href="negosyo-tech-ph.html">Negosyo Tech PH</a><a href="mailto:kelbrictech@gmail.com">Contact</a></nav><div class="footer-bottom"><p>© 2026 Kelbric Technologies. All rights reserved.</p></div></div></footer>
 <script>
 const form=document.getElementById("application"),statusEl=document.getElementById("status"),button=document.getElementById("submit");
-const wizardPanels=[...form.querySelectorAll("fieldset.wizard-panel")],wizardPrev=document.getElementById("wizardPrev"),wizardNext=document.getElementById("wizardNext"),wizardSubmit=document.getElementById("submit"),wizardLabel=document.getElementById("wizardLabel"),wizardCount=document.getElementById("wizardCount"),wizardProgress=document.getElementById("wizardProgress"),wizardDots=[...document.querySelectorAll("#wizardDots button")];let wizardIndex=0;
-const wizardNames=["BUSINESS IDENTITY","OWNER & AUTHORIZED REPRESENTATIVE","OPERATIONS & DIGITIZATION","APPLICATION DECLARATION"];
-function showWizardStep(index){wizardIndex=index;wizardPanels.forEach((panel,i)=>panel.hidden=i!==index);wizardLabel.textContent="SECTION "+(index+1)+" · "+wizardNames[index];wizardCount.textContent=(index+1)+" OF "+wizardPanels.length;wizardProgress.style.width=((index+1)/wizardPanels.length*100)+"%";wizardPrev.disabled=index===0;wizardNext.hidden=index===wizardPanels.length-1;wizardSubmit.hidden=index!==wizardPanels.length-1;wizardDots.forEach((dot,i)=>{if(i===index)dot.setAttribute("aria-current","step");else dot.removeAttribute("aria-current");});}
-function validatePanel(panel){for(const field of panel.querySelectorAll("input,select,textarea")){if(field.type==="checkbox"||field.type==="radio")continue;if(!field.checkValidity()){field.reportValidity();return false;}}return true;}
-wizardPrev.addEventListener("click",()=>{if(wizardIndex>0){showWizardStep(wizardIndex-1);document.getElementById("applicationWizard").scrollIntoView({behavior:"smooth",block:"start"});}});
-wizardNext.addEventListener("click",()=>{if(!validatePanel(wizardPanels[wizardIndex]))return;if(wizardIndex<wizardPanels.length-1){showWizardStep(wizardIndex+1);document.getElementById("applicationWizard").scrollIntoView({behavior:"smooth",block:"start"});}});
-wizardDots.forEach((dot,i)=>dot.addEventListener("click",()=>{if(i<=wizardIndex){showWizardStep(i);}else{let valid=true;for(let j=wizardIndex;j<i;j++){if(!validatePanel(wizardPanels[j])){showWizardStep(j);valid=false;break;}}if(valid)showWizardStep(i);}document.getElementById("applicationWizard").scrollIntoView({behavior:"smooth",block:"start"});}));
-showWizardStep(0);
-form.addEventListener("submit",async e=>{e.preventDefault();for(let i=0;i<wizardPanels.length;i++){if(!validatePanel(wizardPanels[i])){showWizardStep(i);return;}}button.disabled=true;statusEl.textContent="Submitting your application…";
-if(!form.elements.consent.checked){statusEl.textContent="Please confirm the application declaration before submitting.";document.getElementById("applicationWizard").scrollIntoView({behavior:"smooth",block:"start"});form.elements.consent.focus();button.disabled=false;return;}
-const data=Object.fromEntries(new FormData(form).entries());
-const collect=(name,otherId)=>{const values=[...form.querySelectorAll('input[name="'+name+'Choice"]:checked')].map(x=>x.value);const other=document.getElementById(otherId)?.value.trim();if(values.includes("Other")&&other)values[values.indexOf("Other")]="Other: "+other;else if(values.includes("Other"))values[values.indexOf("Other")]="Other";return values.join("; ");};
-for(const [field,other] of [["products","productsOther"],["operations","operationsOther"],["painPoints","painPointsOther"],["goals","goalsOther"],["existingSystems","existingSystemsOther"],["priorWork","priorWorkOther"],["additionalInfo","additionalInfoOther"]])data[field]=collect(field,other);
-data.additionalInfo=[data.additionalInfo,document.getElementById("additionalInfoText").value.trim()].filter(Boolean).join("; ");
-
-data.salesChannels=[...form.querySelectorAll('input[name="salesChannels"]:checked')].map(x=>x.value);
-for(const [field,label] of [["products","productsChoice"],["operations","operationsChoice"],["painPoints","painPointsChoice"],["goals","goalsChoice"]]){
-if(!form.querySelector('input[name="'+label+'"]:checked')){statusEl.textContent="Please select at least one option for "+field+".";button.disabled=false;form.querySelector('input[name="'+label+'"]').focus();return;}
-}
-
-const otherChecked=data.salesChannels.includes("Other"),otherValue=document.getElementById("salesChannelsOther").value.trim();
-if(!data.salesChannels.length){statusEl.textContent="Please select at least one current sales channel.";button.disabled=false;form.querySelector('.channel-options input').focus();return;}
-if(otherChecked&&!otherValue){statusEl.textContent="Please specify your other sales channel.";button.disabled=false;document.getElementById("salesChannelsOther").focus();return;}
-if(otherChecked)data.salesChannels=data.salesChannels.filter(x=>x!=="Other").concat("Other: "+otherValue);
-data.consent=form.elements.consent.checked;
-try{const r=await fetch("https://kelbric-negosyo-api.kelbrictech.workers.dev/api/applications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const result=await r.json();if(!r.ok)throw new Error(result.error||"Submission failed");form.innerHTML="<div class='notice wide'><h2>Application received</h2><p>Your reference number is <b>"+result.reference+"</b>.</p><p><b>What happens next?</b> Kelbric will review your application and verify the business and authorized signatory. If approved, we will confirm the sponsorship scope, deliverables, dates and any costs not covered.</p><p><b>When will the contract appear?</b> Not immediately after submission. Once your application is approved and the terms are confirmed, Kelbric will prepare your personalized agreement and contact you at your registered email with the next steps for review and signature. You do not need to generate the contract yourself.</p>"+(result.emailStatus==="sent"?"<p>Kelbric has received an internal application notification.</p>":"<p><b>Important:</b> Your application is saved, but the team notification could not be delivered automatically. Please email kelbrictech@gmail.com and include your reference number.</p>")+"</div>";statusEl.textContent="";}catch(err){statusEl.textContent=err.message+" Please try again or email kelbrictech@gmail.com.";button.disabled=false;}});
+form.addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!form.reportValidity())return;
+ if(form.elements.signatureName.value.trim().toLowerCase()!==form.elements.signatoryName.value.trim().toLowerCase()){
+  statusEl.textContent="Your electronic signature must match the applicant's full name.";form.elements.signatureName.focus();return;
+ }
+ button.disabled=true;statusEl.textContent="Submitting your signed expression of interest…";
+ const data=Object.fromEntries(new FormData(form).entries());
+ data.ownerName=data.signatoryName;
+ data.registrationStatus="To be confirmed during onboarding";
+ data.products=data.businessActivity;
+ data.salesChannels=[];
+ data.operations="To be discussed during onboarding";
+ data.painPoints="";
+ data.goals="";
+ data.applicationType="expression_of_interest";
+ data.signedAt=new Date().toISOString();
+ data.declarationVersion="NTPH-EOI-2026-01";
+ data.consent=form.elements.consent.checked;
+ try{
+  const r=await fetch("https://kelbric-negosyo-api.kelbrictech.workers.dev/api/applications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+  const result=await r.json();if(!r.ok)throw new Error(result.error||"Submission failed");
+  form.innerHTML="<div class='notice wide'><h2>Expression of interest received</h2><p>Your reference number is <b>"+result.reference+"</b>.</p><p>Thank you for expressing interest in Negosyo Tech PH. Kelbric will review your submission and contact you using the details provided.</p><p>If selected, we will guide you through onboarding and discuss the business requirements, project scope and agreement separately. No further information is needed from you at this stage.</p>"+(result.emailStatus==="sent"?"<p>Your submission has also been recorded in our internal notification system.</p>":"<p>Your submission is saved. Our automatic team notification could not be delivered; please email kelbrictech@gmail.com and include your reference number.</p>")+"</div>";
+ }catch(err){statusEl.textContent=err.message+" Please try again or email kelbrictech@gmail.com.";button.disabled=false;}
+});
 </script></body></html>
