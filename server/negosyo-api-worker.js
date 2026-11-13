@@ -24,7 +24,8 @@ function foldBase64(bytes) {
   return lines.join("\r\n");
 }
 function safeHeader(s) { return String(s).replace(/[\r\n]/g," ").slice(0,180); }
-async function gmailSend(env, subject, html, attachments=[]) {
+async function gmailSend(env, subject, html, attachments=[], recipient="kelbrictech@gmail.com") {
+  if (!emailOk(recipient)) throw new Error("Invalid email recipient");
   if (!env.GMAIL_APP_PASSWORD) throw new Error("Gmail app password is not configured");
   const socket=connect({hostname:"smtp.gmail.com",port:465},{secureTransport:"on"});
   const reader=socket.readable.getReader(), writer=socket.writable.getWriter();
@@ -61,12 +62,12 @@ async function gmailSend(env, subject, html, attachments=[]) {
     await command(btoa("kelbrictech@gmail.com"),334);
     await command(btoa(env.GMAIL_APP_PASSWORD.replace(/\s/g,"")),235);
     await command("MAIL FROM:<kelbrictech@gmail.com>",250);
-    await command("RCPT TO:<kelbrictech@gmail.com>",250);
+    await command("RCPT TO:<"+recipient+">",250);
     await command("DATA",354);
     const boundary="ntph_"+crypto.randomUUID().replace(/-/g,"");
     const headers=[
       "From: Kelbric Tech <kelbrictech@gmail.com>",
-      "To: kelbrictech@gmail.com",
+      "To: "+safeHeader(recipient),
       "Subject: "+safeHeader(subject),
       "MIME-Version: 1.0",
       "Content-Type: multipart/mixed; boundary=\""+boundary+"\""
@@ -87,8 +88,8 @@ async function gmailSend(env, subject, html, attachments=[]) {
     try { reader.releaseLock(); writer.releaseLock(); socket.close(); } catch {}
   }
 }
-async function notify(env, subject, html, attachments=[]) {
-  await gmailSend(env,subject,html,attachments);
+async function notify(env, subject, html, attachments=[], recipient="kelbrictech@gmail.com") {
+  await gmailSend(env,subject,html,attachments,recipient);
 }
 async function allowRequest(env, request, action, limit) {
   const ip=request.headers.get("CF-Connecting-IP") || "unknown";
@@ -123,10 +124,21 @@ export default {
     await env.DB.prepare("INSERT INTO negosyo_applications (id, reference, business_name, owner_name, email, phone, payload_json, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'received', ?)")
       .bind(appId,reference,clean(d.businessName,160),clean(d.ownerName,160),clean(d.email,160),clean(d.phone,60),JSON.stringify(record),now).run();
     const rows=Object.entries(record).filter(([k])=>k!=="consent").map(([k,v])=>"<tr><th style='text-align:left;padding:6px;border-bottom:1px solid #ddd'>"+escapeHtml(k)+"</th><td style='padding:6px;border-bottom:1px solid #ddd'>"+escapeHtml(Array.isArray(v)?v.join(", "):v)+"</td></tr>").join("");
-    let emailStatus="sent";
-    try { await notify(env,"New Negosyo Tech PH sponsorship application — "+reference,"<h2>New sponsorship application</h2><p><b>Reference:</b> "+reference+"</p><p><b>Application ID:</b> "+appId+"</p><p><b>Status:</b> Received — pending review</p><p>After approving the application in D1, open: "+(env.SITE_URL||"https://www.kelbrictech.com")+"/negosyo-contract.html?application="+appId+"</p><table>"+rows+"</table>"); }
-    catch(e) { emailStatus="failed"; console.error(e); }
-    return json({ok:true,id:appId,reference,emailStatus},201);
+    let internalEmailStatus="sent", applicantEmailStatus="sent";
+    try { await notify(env,"New Negosyo Tech PH expression of interest — "+reference,"<h2>New expression of interest</h2><p><b>Reference:</b> "+reference+"</p><p><b>Application ID:</b> "+appId+"</p><p><b>Status:</b> Received — pending review</p><p>Review in D1, then open: "+(env.SITE_URL||"https://www.kelbrictech.com")+"/negosyo-contract.html?application="+appId+"</p><table>"+rows+"</table>"); } catch(e) { internalEmailStatus="failed"; console.error("Internal application notification failed",e); }
+    try { await notify(env,"We received your Negosyo Tech PH application — "+reference,"<div style='font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#222;line-height:1.6'><h2>Expression of interest received</h2><p>Hello "+escapeHtml(clean(d.signatoryName,160))+",</p><p>Thank you for expressing interest in the Negosyo Tech PH sponsorship program. We have successfully received your submission.</p><p>Your application reference is:</p><p style='font-size:22px;font-weight:bold;letter-spacing:1px'>"+escapeHtml(reference)+"</p><p><b>Business:</b> "+escapeHtml(clean(d.businessName,160))+"</p><p><b>Status:</b> Received — pending review</p><p>Kelbric will review your expression of interest and contact you at this email address. If selected, we will discuss onboarding, business requirements, project scope and the separate sponsorship agreement.</p><p>Keep this email for your records. If you lose the reference, you can request it again from the application page using this same email address.</p><p>Regards,<br>Kelbric Technologies<br>kelbrictech@gmail.com</p></div>",[],clean(d.email,160)); } catch(e) { applicantEmailStatus="failed"; console.error("Applicant acknowledgment failed",e); }
+    return json({ok:true,id:appId,reference,emailStatus:applicantEmailStatus,internalEmailStatus,applicantEmailStatus},201);
+   }
+   if (path==="/api/recover-reference" && request.method==="POST") {
+    if (!await allowRequest(env,request,"recovery",5)) return json({error:"Too many requests. Please try again in an hour."},429);
+    const d=await request.json(), email=clean(d.email,160).toLowerCase();
+    if (!emailOk(email)) return json({error:"Enter a valid email address."},400);
+    const rows=await env.DB.prepare("SELECT reference,business_name,status,created_at FROM negosyo_applications WHERE lower(email)=? ORDER BY created_at DESC LIMIT 5").bind(email).all();
+    if (rows.results?.length) {
+      const items=rows.results.map(r=>"<li><b>"+escapeHtml(r.reference)+"</b> — "+escapeHtml(r.business_name)+" ("+escapeHtml(r.status)+") · "+escapeHtml(r.created_at.slice(0,10))+"</li>").join("");
+      await notify(env,"Your Negosyo Tech PH application reference(s)","<div style='font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#222;line-height:1.6'><h2>Application reference reminder</h2><p>Here are the latest application references associated with this email address:</p><ul>"+items+"</ul><p>Keep this email for your records. If you did not request this reminder, you can ignore it.</p><p>Kelbric Technologies</p></div>",[],email);
+    }
+    return json({ok:true,message:"If an application matches that email address, its reference details have been sent to that address."});
    }
    const appMatch=path.match(/^\/api\/applications\/([0-9a-f-]{36})$/i);
    if (appMatch && request.method==="GET") {
