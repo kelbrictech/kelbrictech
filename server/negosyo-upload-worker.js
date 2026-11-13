@@ -17,7 +17,7 @@ export default {
     let fd; try { fd = await req.formData(); } catch { return out({ error: "Bad request" }, 400); }
     if (fd.get("hp")) return out({ id: "ok" });
     const business = String(fd.get("business") || "").slice(0, 120), email = String(fd.get("email") || "").slice(0, 160), ref = String(fd.get("reference") || "").trim();
-    if (!business || !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email) || !/^NTPH-\\d{8}-[A-Z0-9]{4}$/.test(ref)) return out({ error: "Check business name, email and reference ID." }, 400);
+    if (!business || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !/^NTPH-\d{8}-[A-Z0-9]{4}$/.test(ref)) return out({ error: "Check business name, email and reference ID." }, 400);
     const files = fd.getAll("files").filter(f => typeof f !== "string");
     if (!files.length || files.length > MAXFILES) return out({ error: "Upload 1 to 5 files." }, 400);
     let hashes = []; try { hashes = JSON.parse(String(fd.get("hashes") || "[]")); } catch {}
