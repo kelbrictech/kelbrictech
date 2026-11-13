@@ -34,6 +34,10 @@ export default {
   const url = new URL(request.url), path = url.pathname;
   if (request.method==="OPTIONS") return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Allow-Headers":"Content-Type","Vary":"Origin"}});
   try {
+   if (path==="/api/health" && request.method==="GET") {
+    const db=await env.DB.prepare("SELECT 1 AS ok").first();
+    return json({ok:db?.ok===1,service:"negosyo-api",database:db?.ok===1?"connected":"unavailable",emailConfigured:!!(env.RESEND_API_KEY&&env.MAIL_FROM),r2Configured:!!env.BUCKET});
+   }
    if (path==="/api/applications" && request.method==="POST") {
     if (Number(request.headers.get("Content-Length")||0)>65536) return json({error:"Application payload is too large."},413);
     if (!await allowRequest(env,request,"application",10)) return json({error:"Too many application attempts. Please try again later."},429);
