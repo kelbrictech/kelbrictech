@@ -288,10 +288,10 @@ const F=[
 ["tier","Tier","select","Starter,Growth,Scale"],
 ["deliverables","Deliverables and milestones","area"],["kelbric-provided hosting","Hosting, domain and software Kelbric provides","area"],
 ["partner-borne costs","Costs the Partner bears","area"],["storage provider","Partner's database/storage provider and who manages backups","area"],
-["core products and market","Partner's core products and core market","area"],["partner prior art","Partner prior art (existing systems, tools, ideas)","area"],
-["preferential terms","Preferential white-label terms (optional)","area"],["venue city","Venue city for courts","text"],
+["core products and market","Partner's core products and core market","area"],["partner prior art","Partner prior art (existing systems, tools, ideas)","area","No pre-existing intellectual property or materials were disclosed in the application; confirm this with the Partner before signing."],
+["preferential terms","Preferential white-label terms (optional)","area","No preferential reseller or white-label terms are granted under this Agreement. Any such terms require a separate written agreement signed by both parties."],["venue city","Venue city for courts","text"],
 ["kelbric reg no","Kelbric registration no.","text"],["kelbric address","Kelbric address","text"],
-["liability cap","Liability cap (PHP)","text","1,000"]];
+["liability cap","Liability cap (PHP)","text"]];
 const tpl=document.getElementById('tpl').innerHTML,fm=document.getElementById('f'),paper=document.getElementById('paper');
 fm.innerHTML=F.map(([k,l,t,d])=>`<label for="${k}">${l}</label>`+(t=="area"?`<textarea id="${k}"></textarea>`:t=="select"?`<select id="${k}">${d.split(",").map(o=>`<option>${o}</option>`).join("")}</select>`:`<input id="${k}" type="${t}" value="${t=="text"&&d?d:""}">`)).join("")+
 '<button class="btn" id="dl">Download PDF</button><button class="btn o" id="pr">Print</button>';
@@ -313,7 +313,7 @@ document.getElementById("pr").onclick=()=>{paper.innerHTML=html(true);window.pri
   const res=await fetch("/api/applications/"+encodeURIComponent(id)),data=await res.json();
   if(!res.ok)throw new Error(data.error||"Application not found.");
   if(!data.approved){notice.textContent="Application "+data.reference+" is awaiting review. Agreement generation is not available until Kelbric approves the application and confirms the terms.";return;}
-  const a=data.application,values={"reference":data.reference,"partner business name":a.businessName,"owner full name":a.ownerName,"partner address":a.businessAddress,"partner reg no":(a.registrationStatus||"")+(a.registrationNumber?" — "+a.registrationNumber:""),"authorized signatory full name":a.signatoryName||a.ownerName,"signatory capacity":a.authorizedRepresentative,"partner email":a.email,"partner phone":a.phone,"partner entity type":a.businessType};
+  const a=data.application,values={"reference":data.reference,"partner business name":a.businessName,"owner full name":a.ownerName,"partner address":a.businessAddress,"partner reg no":(a.registrationStatus||"")+(a.registrationNumber?" — "+a.registrationNumber:""),"authorized signatory full name":a.signatoryName||a.ownerName,"signatory capacity":a.authorizedRepresentative,"partner email":a.email,"partner phone":a.phone,"partner entity type":a.businessType,"partner prior art":a.priorWork||"No pre-existing intellectual property or materials were disclosed in the application; confirm this with the Partner before signing."};
   for(const [key,value] of Object.entries(values)){const el=document.getElementById(key);if(el&&value){el.value=value;el.dispatchEvent(new Event("input",{bubbles:true}));}}
   form.hidden=false;paper.hidden=false;notice.textContent="Approved application "+data.reference+" loaded. Confirm the applicant details and complete every remaining sponsorship term before generating the agreement.";
  }catch(e){notice.textContent=e.message;}
