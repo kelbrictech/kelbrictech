@@ -293,7 +293,7 @@ const F=[
 ["kelbric reg no","Kelbric registration no.","text"],["kelbric address","Kelbric address","text"],
 ["liability cap","Liability cap (PHP)","text"]];
 const tpl=document.getElementById('tpl').innerHTML,fm=document.getElementById('f'),paper=document.getElementById('paper');
-fm.innerHTML=F.map(([k,l,t,d])=>`<label for="${k}">${l}</label>`+(t=="area"?`<textarea id="${k}">${d||""}</textarea>`:t=="select"?`<select id="${k}">${d.split(",").map(o=>`<option>${o}</option>`).join("")}</select>`:`<input id="${k}" type="${t}" value="${t=="text"&&d?d:""}">`)).join("")+
+fm.innerHTML=F.map(([k,l,t,d])=>`<label for="${k}">${l}</label>`+(t=="area"?`<textarea id="${k}">${d||""}</textarea>`:t=="select"?`<select id="${k}"><option value="">Select an approved tier</option>${d.split(",").map(o=>`<option>${o}</option>`).join("")}</select>`:`<input id="${k}" type="${t}" value="${t=="text"&&d?d:""}">`)).join("")+
 '<button class="btn" id="dl">Download PDF</button><button class="btn o" id="pr">Print</button>';
 const v=k=>document.getElementById(k).value.trim();
 const esc=t=>t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
