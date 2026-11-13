@@ -178,6 +178,7 @@ export default {
     if (emailStatus!=="sent" && !env.BUCKET) return json({error:"Email delivery failed and R2 storage is not configured, so the documents were not retained. Please retry later or email kelbrictech@gmail.com."},503);
     return json({ok:true,submissionId:batch,files:stored.length,emailStatus,storageStatus:env.BUCKET?"stored_in_r2":"email_only"},201);
    }
+   if (env.ASSETS) return env.ASSETS.fetch(request);
    return json({error:"Not found"},404);
   } catch(e) { console.error(e); return json({error:"The request could not be completed. Please contact Kelbric Technologies."},500); }
  }
