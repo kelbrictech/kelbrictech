@@ -11,11 +11,11 @@ const clean = (v,n=2000) => String(v ?? "").trim().slice(0,n);
 const emailOk = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
 const id = () => crypto.randomUUID();
 const ref = () => "NTPH-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + crypto.randomUUID().replace(/-/g,"").slice(0,8).toUpperCase();
-async function notify(env, subject, html) {
+async function notify(env, subject, html, attachments=[]) {
   if (!env.RESEND_API_KEY) throw new Error("Email service is not configured");
   const r = await fetch("https://api.resend.com/emails", {
     method:"POST", headers:{"Authorization":"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},
-    body:JSON.stringify({from:env.MAIL_FROM || "Negosyo Tech PH <onboarding@resend.dev>",to:["kelbrictech@gmail.com"],subject,html})
+    body:JSON.stringify({from:env.MAIL_FROM || "Negosyo Tech PH <onboarding@resend.dev>",to:["kelbrictech@gmail.com"],subject,html,attachments})
   });
   if (!r.ok) throw new Error("Email delivery failed: "+(await r.text()).slice(0,300));
 }
@@ -53,16 +53,18 @@ export default {
     if (!row) return json({error:"Application reference not found."},404);
     const files=fd.getAll("files").filter(x=>typeof x!=="string");
     if (!files.length || files.length>MAX_FILES) return json({error:"Upload 1 to 5 files."},400);
-    const batch=id(), stored=[];
+    const batch=id(), stored=[], attachments=[]; let totalBytes=0;
     for (let i=0;i<files.length;i++) {
       const f=files[i];
       if (!ALLOWED.has(f.type) || !f.size || f.size>MAX_FILE) return json({error:"Only PDF, JPG or PNG files up to 10 MB each are accepted."},400);
-      const bytes=await f.arrayBuffer(), sig=new Uint8Array(bytes.slice(0,8));
+      const bytes=await f.arrayBuffer(), sig=new Uint8Array(bytes.slice(0,8)); totalBytes+=bytes.byteLength; if(totalBytes>18*1024*1024) return json({error:"The combined email attachment size must not exceed 18 MB. Please submit fewer or smaller files."},400);
       const valid=(f.type==="application/pdf"&&sig[0]===37&&sig[1]===80&&sig[2]===68&&sig[3]===70)||(f.type==="image/png"&&sig[0]===137&&sig[1]===80&&sig[2]===78&&sig[3]===71)||(f.type==="image/jpeg"&&sig[0]===255&&sig[1]===216&&sig[2]===255);
       if (!valid) return json({error:"File content does not match its declared type."},400);
       const ext=f.type==="application/pdf"?"pdf":f.type==="image/png"?"png":"jpg";
       const key="negosyo/"+row.reference+"/"+batch+"/"+(i+1)+"."+ext;
       await env.BUCKET.put(key,bytes,{httpMetadata:{contentType:f.type},customMetadata:{applicationId:appId,reference:row.reference,originalName:clean(f.name,120)}});
+      let binary=""; const view=new Uint8Array(bytes); for(let offset=0;offset<view.length;offset+=32768) binary+=String.fromCharCode(...view.subarray(offset,offset+32768));
+      attachments.push({filename:clean(f.name,120),content:btoa(binary),content_type:f.type});
       stored.push({key,name:clean(f.name,120),size:f.size,type:f.type});
     }
     await env.DB.prepare("INSERT INTO negosyo_uploads (id, application_id, object_keys_json, created_at) VALUES (?, ?, ?, ?)")
