@@ -108,8 +108,8 @@
     <div class="container">
 
 <p><a href="negosyo-tech-ph.html">← Negosyo Tech PH</a> · <a href="negosyo-submit.html">Submit signed documents</a></p>
-<h1 class="t">Contract Generator</h1><div class="s">Fill in the details. The agreement updates live. Download it as a PDF, sign it, then upload the signed copy.</div>
-<div class="g"><form class="f" id="f" onsubmit="return false"></form><div class="paper" id="paper"></div></div>
+<h1 class="t">Contract Generator</h1><div class="s">The final agreement is prepared only after a sponsorship application has been reviewed and approved. Applicant details are loaded from the approved application; confirm them and complete all sponsorship terms before issuing.</div>
+<div class="g"><form class="f" id="f" onsubmit="return false" hidden></form><div class="paper" id="paper" hidden></div></div>
 
     </div>
   </main>
@@ -251,13 +251,19 @@
 <p><b>16.4 What Is Not Restricted.</b> This Section does not stop Kelbric from providing technology and consulting to other businesses, including the Partner's competitors, as stated in Sections 8.3 and 9.2, and does not stop the Partner from running and growing its own business in its own field.</p>
 <p><b>16.5 Reasonableness and Remedies.</b> The parties agree that the scope, duration and area of these restrictions are reasonable and necessary. If a court finds any restriction too broad, it may be narrowed to the extent needed to make it enforceable. The injured party may seek injunctive relief in addition to other remedies.</p>
 
-<h2>17. Relationship of the Parties</h2>
+<h2>17. Release, Waiver and Quitclaim in Favor of Kelbric</h2>
+<p><b>17.1 Voluntary participation and informed risk.</b> The Partner confirms that it voluntarily applied for and accepted this sponsored program, had the opportunity to ask questions and obtain independent legal advice, and understands that business digitization involves operational, commercial, technical and third-party risks. Kelbric makes no promise or guarantee of revenue, sales, profitability, business continuity, customer acquisition, uninterrupted availability, cybersecurity outcomes or any particular result.</p>
+<p><b>17.2 Limited release and quitclaim.</b> To the fullest extent permitted by Philippine law, the Partner, for itself and its successors and permitted assigns, releases and forever discharges Kelbric and its owners, officers, employees, contractors and agents from claims, demands, losses and causes of action arising from or relating to: (a) the Partner's business decisions, operations, products, services, employees, customers or suppliers; (b) inaccurate, incomplete or unauthorized information, materials, instructions or permissions supplied by or for the Partner; (c) the Partner's use, modification, misuse, inability to use or discontinuation of a Deliverable or third-party service; (d) acts or omissions of payment, hosting, domain, marketplace, courier, telecommunications, software or other third-party providers not controlled by Kelbric; or (e) ordinary commercial outcomes or failure to achieve the Partner's expectations. This release applies to claims known or unknown as of signing only to the extent such release is legally valid.</p>
+<p><b>17.3 Exclusions; no unlawful waiver.</b> Nothing in this Section releases or limits liability to the extent arising from Kelbric's fraud, willful misconduct, gross negligence, material breach of this Agreement, infringement of third-party rights by Kelbric, or any liability or right that cannot lawfully be excluded, waived or limited. Nothing waives the Partner's rights under applicable data-protection law or remedies for unauthorized processing of personal data.</p>
+<p><b>17.4 Final account and quitclaim.</b> Upon expiry or termination, and subject to Kelbric performing any express handover or data-return obligations that have accrued, the Partner acknowledges that the sponsored services have been provided on the stated terms and releases Kelbric from further claims for additional free services, perpetual hosting, maintenance, support, upgrades, exclusivity, ownership in Kelbric IP or compensation for the Partner's participation, ideas or feedback, except for rights expressly granted in this Agreement or rights that cannot be waived by law.</p>
+<p><b>17.5 Partner indemnity.</b> The Partner shall indemnify and hold harmless the released persons against third-party claims, losses and reasonable legal costs arising from the Partner's products, business operations, content, data, instructions, breach of this Agreement or infringement of third-party rights, except to the extent caused by a matter excluded under Section 17.3.</p>
+<h2>18. Relationship of the Parties</h2>
 <p>Despite the word "partner", the parties are independent. This Agreement creates no legal partnership under the Civil Code, joint venture, agency, franchise or employment relationship. Neither party may bind the other. The Partner has no ownership in Kelbric and Kelbric has none in the Partner's business.</p>
 
-<h2>18. General</h2>
+<h2>19. General</h2>
 <p>Neither party is liable for delay caused by events beyond its reasonable control. This Agreement is the entire agreement between the parties and changes must be in writing and signed. If a provision is unenforceable, the rest remains in effect. The Partner may not assign this Agreement; Kelbric may assign it to a successor. Electronic signatures and counterparts are valid under the Electronic Commerce Act (RA 8792).</p>
 
-<h2>19. Governing Law and Disputes</h2>
+<h2>20. Governing Law and Disputes</h2>
 <p>Philippine law governs. The parties will first try in good faith to settle disputes by discussion for [30] days, then by mediation, and failing that, the proper courts of [venue city], Philippines, to the exclusion of other venues.</p>
 
 <h2>Schedule A — Sponsored Services</h2>
@@ -269,7 +275,7 @@
 
 <div class="sig">
 <div>For Kelbric Technologies<br>Name / Title / Date</div>
-<div>For [partner business name]<br>Name / Title / Date</div>
+<div>For [partner business name]<br>[authorized signatory full name] / [signatory capacity] / Date</div>
 </div>
 <p class="np" style="margin-top:28px"><button class="btn" onclick="window.print()">Print or save as PDF</button></p>
 </script>
@@ -298,6 +304,21 @@ const draw=()=>paper.innerHTML=html(false);fm.addEventListener("input",draw);dra
 document.getElementById("dl").onclick=async()=>{paper.innerHTML=html(true);const n=(v("partner business name")||"Partner").replace(/[^\w]+/g,"-");
 try{await html2pdf().set({margin:[14,14,16,14],filename:"Negosyo-Tech-PH-"+n+".pdf",html2canvas:{scale:2},jsPDF:{unit:"mm",format:"a4"},pagebreak:{mode:["css","legacy"],avoid:["h2",".sig"]}}).from(paper).save()}catch(e){alert("PDF library failed to load. Use Print and choose Save as PDF.")}draw()};
 document.getElementById("pr").onclick=()=>{paper.innerHTML=html(true);window.print();draw()};
+</script>
+<script>
+(async function(){
+ const id=new URLSearchParams(location.search).get("application"),form=document.getElementById("f"),paper=document.getElementById("paper");
+ const notice=document.createElement("p");notice.className="s";form.before(notice);
+ if(!id){notice.textContent="A reviewed application reference is required. Submit an application first.";return;}
+ try{
+  const res=await fetch("/api/applications/"+encodeURIComponent(id)),data=await res.json();
+  if(!res.ok)throw new Error(data.error||"Application not found.");
+  if(!data.approved){notice.textContent="Application "+data.reference+" is awaiting review. Agreement generation is not available until Kelbric approves the application and confirms the terms.";return;}
+  const a=data.application,values={"partner business name":a.businessName,"owner full name":a.ownerName,"partner address":a.businessAddress,"partner reg no":(a.registrationStatus||"")+(a.registrationNumber?" — "+a.registrationNumber:"")};
+  for(const [key,value] of Object.entries(values)){const el=document.getElementById(key);if(el&&value){el.value=value;el.dispatchEvent(new Event("input",{bubbles:true}));}}
+  form.hidden=false;paper.hidden=false;notice.textContent="Approved application "+data.reference+" loaded. Confirm the applicant details and complete every remaining sponsorship term before generating the agreement.";
+ }catch(e){notice.textContent=e.message;}
+})();
 </script>
 </body>
 </html>
