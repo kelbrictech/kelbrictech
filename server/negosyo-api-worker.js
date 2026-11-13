@@ -31,6 +31,7 @@ export default {
     for (const k of required) if (!clean(d[k],4000)) return json({error:"Please complete all required application details."},400);
     if (!emailOk(clean(d.email,160))) return json({error:"Enter a valid contact email."},400);
     if (d.consent!==true) return json({error:"Privacy consent is required."},400);
+    if (clean(d.signatoryName,160).toLowerCase()!==clean(d.ownerName,160).toLowerCase() && !clean(d.signingAuthority,1200)) return json({error:"Provide the signatory authority details when the signatory is not the owner."},400);
     const appId=id(), reference=ref(), now=new Date().toISOString();
     const record={...d};
     await env.DB.prepare("INSERT INTO negosyo_applications (id, reference, business_name, owner_name, email, phone, payload_json, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'received', ?)")
