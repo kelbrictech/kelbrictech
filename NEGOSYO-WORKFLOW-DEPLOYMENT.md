@@ -40,7 +40,7 @@ UPDATE negosyo_applications SET status = 'approved' WHERE reference = 'NTPH-YYYY
 
 The notification email includes the application's UUID. Open:
 
-`https://www.kelbrictech.com/negosyo-contract.html?application=APPLICATION_UUID`
+`https://kelbric-negosyo-api.kelbrictech.workers.dev/negosyo-contract.html?application=APPLICATION_UUID`
 
 The generator loads the applicant's submitted details. Kelbric must complete the sponsor-controlled terms (start date, tier, scope, hosting, excluded costs, storage responsibilities, Kelbric registration/address, liability cap and venue) before generating the PDF. Do not issue a contract until those terms have been checked and approved.
 
@@ -62,4 +62,4 @@ The agreement is an operational draft for counsel review, not a legal opinion. H
 
 ## Public program pages
 
-The Negosyo Tech PH public pages are also served by the API Worker at `https://kelbric-negosyo-api.kelbrictech.workers.dev/`. The root redirects to `/negosyo-tech-ph.html`; application, agreement, contract, baseline and document-submission pages are served from the repository's `main` branch. The API remains under `/api/*`. The custom-domain route on `www.kelbrictech.com` is not configured in this deployment; use the workers.dev address until DNS/zone routing is available.
+The Negosyo Tech PH public pages are also served by the API Worker at `https://kelbric-negosyo-api.kelbrictech.workers.dev/`. The root redirects to `/negosyo-tech-ph.html`; application, agreement, contract, baseline and document-submission pages are served from the repository's `main` branch. The API remains under `/api/*`. No custom domain is assumed or required; use the workers.dev address.
