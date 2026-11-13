@@ -300,9 +300,10 @@ const esc=t=>t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 function html(pdf){let h=tpl;for(const [k] of F){if(k=="reference")continue;const x=v(k);h=h.split("["+k+"]").join(x?esc(x).replace(/\n/g,"<br>"):(pdf?"____________":"<mark>["+k+"]</mark>"))}
 return '<p class="m">Reference: '+esc(v("reference")||"—")+'</p>'+h.replace(/\[(\d[\d,]*)\]/g,"$1").replace(/\[●\]/g,"____________")}
 const draw=()=>paper.innerHTML=html(false);fm.addEventListener("input",draw);draw();
-document.getElementById("dl").onclick=async()=>{paper.innerHTML=html(true);const n=(v("partner business name")||"Partner").replace(/[^\w]+/g,"-");
+const validateAgreement=()=>{const missing=F.filter(([k])=>k!=="preferential terms"&&!v(k));if(missing.length){alert("The agreement cannot be issued yet. Complete: "+missing.map(x=>x[1]).join(", "));document.getElementById(missing[0][0]).focus();return false}return true};
+document.getElementById("dl").onclick=async()=>{if(!validateAgreement())return;paper.innerHTML=html(true);const n=(v("partner business name")||"Partner").replace(/[^\w]+/g,"-");
 try{await html2pdf().set({margin:[14,14,16,14],filename:"Negosyo-Tech-PH-"+n+".pdf",html2canvas:{scale:2},jsPDF:{unit:"mm",format:"a4"},pagebreak:{mode:["css","legacy"],avoid:["h2",".sig"]}}).from(paper).save()}catch(e){alert("PDF library failed to load. Use Print and choose Save as PDF.")}draw()};
-document.getElementById("pr").onclick=()=>{paper.innerHTML=html(true);window.print();draw()};
+document.getElementById("pr").onclick=()=>{if(!validateAgreement())return;paper.innerHTML=html(true);window.print();draw()};
 </script>
 <script>
 (async function(){
