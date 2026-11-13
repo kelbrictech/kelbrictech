@@ -311,7 +311,7 @@ document.getElementById("pr").onclick=()=>{if(!validateAgreement())return;paper.
  const notice=document.createElement("p");notice.className="s";form.before(notice);
  if(!id){notice.textContent="A reviewed application reference is required. Submit an application first.";return;}
  try{
-  const res=await fetch("/api/applications/"+encodeURIComponent(id)),data=await res.json();
+  const res=await fetch("https://kelbric-negosyo-api.kelbrictech.workers.dev/api/applications/"+encodeURIComponent(id)),data=await res.json();
   if(!res.ok)throw new Error(data.error||"Application not found.");
   if(!data.approved){notice.textContent="Application "+data.reference+" is awaiting review. Agreement generation is not available until Kelbric approves the application and confirms the terms.";return;}
   const a=data.application,values={"reference":data.reference,"partner business name":a.businessName,"owner full name":a.ownerName,"partner address":a.businessAddress,"partner reg no":(a.registrationStatus||"")+(a.registrationNumber?" — "+a.registrationNumber:""),"authorized signatory full name":a.signatoryName||a.ownerName,"signatory capacity":a.authorizedRepresentative,"partner email":a.email,"partner phone":a.phone,"partner entity type":a.businessType,"core products and market":(a.products||"")+(a.businessAddress?" — "+a.businessAddress:""),"partner prior art":a.priorWork||"No pre-existing intellectual property or materials were disclosed in the application; confirm this with the Partner before signing."};
