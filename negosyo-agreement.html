@@ -12,17 +12,24 @@
 .guide-section{margin-top:52px}
 .guide-section-head{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:18px}
 .guide-section-head p{max-width:620px;margin:6px 0 0;opacity:.78;line-height:1.6}
-.deck{border:1px solid rgba(255,255,255,.16);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.025));padding:clamp(20px,4vw,38px);min-height:330px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 18px 60px rgba(0,0,0,.18)}
+.guide-hero-art{margin:28px 0 8px;border:1px solid rgba(255,255,255,.1);border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,rgba(220,213,200,.1),transparent 70%),#101214}.guide-hero-art svg{display:block;width:100%;height:auto;max-height:210px}
+.deck{border:1px solid rgba(255,255,255,.16);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.025));padding:clamp(20px,4vw,38px);min-height:390px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 18px 60px rgba(0,0,0,.18);position:relative;overflow:hidden}
+.deck:after{content:"";position:absolute;width:250px;height:250px;border:1px solid rgba(255,255,255,.045);border-radius:50%;right:-110px;top:-120px;pointer-events:none}
+.deck-content{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(180px,.65fr);gap:26px;align-items:center}
+.deck-copy{position:relative;z-index:1}
+.deck-visual{min-height:205px;border:1px solid rgba(255,255,255,.12);border-radius:18px;background:radial-gradient(circle at 50% 40%,rgba(220,213,200,.12),rgba(255,255,255,.015) 68%);display:grid;place-items:center;position:relative;overflow:hidden}
+.deck-visual svg{width:min(72%,190px);height:auto;filter:drop-shadow(0 12px 22px rgba(0,0,0,.25))}
+.deck-kicker{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:7px 11px;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.deck-description{font-size:1.08rem;line-height:1.8;max-width:620px;color:rgba(245,243,238,.88)}
+.deck-outcome{margin-top:18px;padding:12px 15px;border-left:2px solid rgba(220,213,200,.7);background:rgba(255,255,255,.035);line-height:1.55;font-size:.92rem}
+.deck-outcome strong{display:block;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;opacity:.65;margin-bottom:4px}
 .deck-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .deck-count{font-size:.85rem;opacity:.7;font-variant-numeric:tabular-nums}
 .deck-progress{height:4px;background:rgba(255,255,255,.12);border-radius:9px;overflow:hidden;margin:15px 0 26px}
 .deck-progress span{display:block;height:100%;width:0;background:currentColor;transition:width .2s ease}
 .deck-step{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;opacity:.68}
 .deck h3{font-size:clamp(1.5rem,3vw,2.25rem);line-height:1.15;margin:10px 0 22px}
-.explain-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.explain{border:1px solid rgba(255,255,255,.12);border-radius:13px;padding:16px 18px;background:rgba(0,0,0,.13)}
-.explain h4{font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;opacity:.7;margin:0 0 8px}
-.explain p{margin:0;line-height:1.65}
+
 .deck-controls{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:24px}
 .deck-controls button{border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:11px 18px;background:transparent;color:inherit;font:inherit;cursor:pointer}
 .deck-controls button.primary{background:#f0eee8;color:#101214;border-color:#f0eee8}
@@ -32,7 +39,7 @@
 .deck-dots button[aria-current=true]{background:currentColor;transform:scale(1.25)}
 .deck-note{font-size:.88rem;opacity:.68;margin-top:12px}
 .final-note{margin:38px 0 24px;padding:20px;border:1px solid rgba(255,255,255,.16);border-radius:14px;line-height:1.7}
-@media(max-width:650px){.explain-grid{grid-template-columns:1fr}.deck{min-height:440px}.guide-section-head{display:block}.deck-controls{gap:8px}.deck-controls button{padding:10px 13px}.deck-dots{max-width:110px}}
+@media(max-width:700px){.deck{min-height:0}.deck-content{grid-template-columns:1fr;gap:18px}.deck-visual{min-height:150px;order:-1}.deck-visual svg{width:130px}.guide-hero-art svg{min-width:620px;transform:translateX(-8%)}.guide-section-head{display:block}.deck-controls{gap:8px}.deck-controls button{padding:10px 13px}.deck-dots{max-width:110px}}
 @media(prefers-reduced-motion:reduce){.deck-progress span{transition:none}}
 </style>
 </head>
@@ -43,10 +50,19 @@
 <p class="eyebrow">Negosyo Tech PH · Agreement guide</p>
 <h1>Sponsorship Agreement Process</h1>
 <p class="lead">A sponsorship agreement is prepared for one specific business. It records who is joining the program, what Kelbric will provide, what the business is responsible for, and what both sides have agreed to.</p>
-<p class="lead">Use the slide controls to go through each step. Every slide gives a formal explanation and a plain-language version.</p>
+<p class="lead">A clear, step-by-step guide from application to signed agreement.</p>
+<div class="guide-hero-art" aria-hidden="true">
+<svg viewBox="0 0 920 230" role="img" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="guideGlow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9d2c5" stop-opacity=".26"/><stop offset="1" stop-color="#8f9ba5" stop-opacity=".04"/></linearGradient></defs>
+<path d="M0 190 C150 145 220 220 360 165 S620 95 920 155" fill="none" stroke="#d9d2c5" stroke-opacity=".24" stroke-width="1.5" stroke-dasharray="5 8"/>
+<g transform="translate(60 38)"><rect width="145" height="145" rx="24" fill="url(#guideGlow)" stroke="#d9d2c5" stroke-opacity=".4"/><rect x="43" y="32" width="60" height="78" rx="7" fill="none" stroke="#e8e2d7" stroke-width="2"/><path d="M56 52h34M56 65h34M56 78h25M56 92h30" stroke="#e8e2d7" stroke-width="2" stroke-linecap="round"/><circle cx="105" cy="107" r="20" fill="#d9d2c5"/><path d="m96 107 6 6 12-14" fill="none" stroke="#151719" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(385 25)"><circle cx="70" cy="70" r="68" fill="url(#guideGlow)" stroke="#d9d2c5" stroke-opacity=".4"/><path d="M45 88V53l25-18 25 18v35M57 88V67h26v21M38 94h64" fill="none" stroke="#e8e2d7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 104v18" stroke="#e8e2d7" stroke-width="2"/></g>
+<g transform="translate(710 38)"><rect width="145" height="145" rx="24" fill="url(#guideGlow)" stroke="#d9d2c5" stroke-opacity=".4"/><path d="M40 42h65v62H40z" fill="none" stroke="#e8e2d7" stroke-width="2"/><path d="M53 57h39M53 70h39M53 83h25" stroke="#e8e2d7" stroke-width="2" stroke-linecap="round"/><path d="m69 112 12 12 26-29" fill="none" stroke="#d9d2c5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>
+</div>
 
 <section class="guide-section" aria-labelledby="process-heading">
-<div class="guide-section-head"><div><p class="eyebrow">Part 1 · The process</p><h2 id="process-heading">How an agreement is issued</h2><p>Five steps take an application from submission to a signed agreement. Move one slide at a time.</p></div></div>
+<div class="guide-section-head"><div><p class="eyebrow">Part 1 · The process</p><h2 id="process-heading">How an agreement is issued</h2><p>Follow the application from first submission through review, agreement and signing.</p></div></div>
 <div class="deck" data-deck="process">
 <div>
 <div class="deck-top"><span class="deck-step">Step <span data-step>1</span></span><span class="deck-count" data-count>1 of 5</span></div>
@@ -55,11 +71,11 @@
 </div>
 <div class="deck-controls"><button type="button" data-prev disabled>← Previous</button><div class="deck-dots" data-dots aria-label="Choose a process step"></div><button type="button" class="primary" data-next>Next →</button></div>
 </div>
-<p class="deck-note">Tip: You can use the Previous and Next buttons or select a dot to jump to a slide.</p>
+<p class="deck-note">Use Previous, Next or the slide markers to navigate.</p>
 </section>
 
 <section class="guide-section" aria-labelledby="terms-heading">
-<div class="guide-section-head"><div><p class="eyebrow">Part 2 · What the document covers</p><h2 id="terms-heading">What is written in the agreement</h2><p>These are the main subjects the agreement explains. Each one matters because it prevents different expectations later.</p></div></div>
+<div class="guide-section-head"><div><p class="eyebrow">Part 2 · What the document covers</p><h2 id="terms-heading">What is written in the agreement</h2><p>Explore the key terms that help both sides understand their responsibilities.</p></div></div>
 <div class="deck" data-deck="terms">
 <div>
 <div class="deck-top"><span class="deck-step">Topic <span data-step>1</span></span><span class="deck-count" data-count>1 of 5</span></div>
@@ -77,27 +93,40 @@
 <script>
 const decks={
 process:[
-{title:"Submit an application",formal:"The applicant provides accurate business identity, ownership, registration, contact and operating information. These details help identify the correct party to the agreement.",plain:"Tell us who owns the business, how it operates and how we can contact you. Please provide correct details so the agreement names the right person and business."},
-{title:"Kelbric reviews the application",formal:"Kelbric checks the applicant's identity and authority to sign, assesses the proposed needs and scope, and requests clarification where information is incomplete.",plain:"We check the details, make sure the person signing is allowed to do so, and understand what help the business needs. If something is unclear, we will ask."},
-{title:"Both sides confirm the terms",formal:"The parties agree on the sponsorship tier, deliverables, program dates, hosting, excluded costs, storage arrangements and other material conditions before the agreement is generated.",plain:"Before writing the contract, we agree on what Kelbric will do, when it will happen, what is included, and what costs or responsibilities stay with the business."},
-{title:"The final agreement is prepared",formal:"The agreement is generated using the verified applicant information and confirmed terms, then provided to the parties for review and signature.",plain:"We prepare the actual contract for this business—not a blank template. Both sides should read it and check that the details match what was agreed."},
-{title:"Signed documents are returned",formal:"The signed agreement and any requested supporting records are submitted through the designated secure document-upload facility for retention and processing.",plain:"After signing, upload the signed contract and any requested files using the secure upload page. This gives both sides a record of the agreement."}
+{title:"Submit an application",kind:"Application received",description:"Share your business details, ownership information, contact details and how your business currently operates. This gives Kelbric the information needed to understand your application and identify the right contracting party.",outcome:"Your application is recorded for review.",icon:"form"},
+{title:"Application review",kind:"Verification and assessment",description:"Kelbric reviews the business information, checks who is authorized to represent the business, and assesses the needs described in the application. We may contact you if details need clarification.",outcome:"The application is assessed; submission alone does not guarantee approval.",icon:"review"},
+{title:"Confirm the sponsorship terms",kind:"Scope agreed by both sides",description:"If the application is approved, both sides confirm the sponsorship tier, services, deliverables, dates, hosting, third-party costs and each party's responsibilities.",outcome:"The details needed to prepare an accurate agreement are settled.",icon:"terms"},
+{title:"Prepare and review the agreement",kind:"Personalized contract",description:"Kelbric prepares an agreement using the verified business details and the terms both sides have confirmed. The applicant receives it to review, ask questions about and sign.",outcome:"A completed agreement is issued for review and signature.",icon:"contract"},
+{title:"Return the signed documents",kind:"Secure submission",description:"Upload the signed agreement and any requested supporting documents through the secure submission page. Kelbric keeps the submitted records for processing and reference.",outcome:"The signed documents are received and recorded.",icon:"upload"}
 ],
 terms:[
-{title:"Services, duration and costs",formal:"The agreement defines the sponsored services, deliverables, milestones and program period, and identifies costs that are outside the sponsorship.",plain:"It says exactly what Kelbric will provide, how long the support lasts, what will be delivered, and which expenses the business must pay itself."},
-{title:"Ownership of materials and data",formal:"The agreement distinguishes the Partner's pre-existing materials and business data from Kelbric's intellectual property, tools and reusable technology, and explains how information is handled.",plain:"Your existing products, brand, designs and business information remain identified as yours. Kelbric's own software, tools and reusable technology are treated separately. The contract explains how shared data is handled."},
-{title:"Baseline, dependencies and service limits",formal:"The agreement records the starting condition of the business, relevant consulting assumptions, third-party services and dependencies, and limitations that may affect delivery or performance.",plain:"It records where the business is starting from, what outside services the work depends on, and what the project can or cannot reasonably do. This helps avoid unrealistic expectations."},
-{title:"Confidentiality, conduct and handover",formal:"The agreement sets confidentiality duties, acceptable-use requirements, grounds for suspension or termination, and procedures for transition or handover.",plain:"It explains what information must be kept private, how the systems may be used, when work can be paused or ended, and what happens to the work and data afterward."},
-{title:"Risks and dispute handling",formal:"The agreement allocates responsibilities and specified risks, addresses indemnity and any limited release or quitclaim provisions, and establishes the process and venue for resolving disputes.",plain:"It explains who is responsible when something goes wrong, what claims or losses each side may be responsible for, and how disagreements should be handled. Any release or waiver should be read carefully before signing."}
+{title:"Services, duration and costs",kind:"What is included",description:"The agreement lists the services Kelbric will provide, the expected deliverables and milestones, how long the sponsorship runs, and any expenses that are not covered.",outcome:"Both sides know what is included—and what is not.",icon:"calendar"},
+{title:"Ownership of materials and data",kind:"Who owns what",description:"The agreement distinguishes the business's existing brand, content, products and information from Kelbric's software, tools and reusable technology. It also explains how shared business data is handled.",outcome:"Ownership and permitted use are clear before work begins.",icon:"ownership"},
+{title:"Starting point and dependencies",kind:"What the work relies on",description:"The agreement records the business's starting conditions, assumptions, third-party services and other dependencies that may affect the work or its results.",outcome:"Important limitations and outside dependencies are visible upfront.",icon:"baseline"},
+{title:"Confidentiality and handover",kind:"How information and work are handled",description:"The agreement explains what information must remain confidential, acceptable system use, when services may be paused or ended, and how access, files and work are handed over.",outcome:"There is a defined process for protecting information and closing or transferring the work.",icon:"handover"},
+{title:"Responsibilities and disputes",kind:"If something goes wrong",description:"The agreement sets out each party's responsibilities, how specified risks and losses are handled, any applicable indemnity or limited release provisions, and how disputes are addressed.",outcome:"Read these provisions carefully; obtain independent legal advice if anything is unclear.",icon:"shield"}
 ]
 };
+const drawings={
+form:'<rect x="42" y="28" width="116" height="142" rx="12"/><path d="M66 62h68M66 83h68M66 104h45M66 125h58"/><circle cx="142" cy="145" r="25"/><path d="m131 145 8 8 15-18"/>',
+review:'<circle cx="91" cy="82" r="42"/><path d="M122 113 158 149"/><path d="M73 82h36M91 64v36"/><path d="M65 159h56"/>',
+terms:'<path d="M44 52h112v98H44z"/><path d="M64 78h72M64 98h72M64 118h48"/><path d="m108 146 14 14 28-32"/>',
+contract:'<path d="M54 27h76l25 25v119H54z"/><path d="M130 27v28h25M74 80h60M74 101h60M74 122h44"/><path d="m94 147 12 12 24-27"/>',
+upload:'<path d="M48 130v25h104v-25"/><path d="M100 130V42M72 70l28-28 28 28"/><path d="M70 105h60"/>',
+calendar:'<rect x="40" y="42" width="120" height="112" rx="12"/><path d="M40 74h120M70 28v28M130 28v28"/><path d="m68 111 18 18 47-48"/>',
+ownership:'<path d="M100 35 150 55v42c0 34-20 55-50 68-30-13-50-34-50-68V55z"/><path d="M74 96h52M100 70v52"/>',
+baseline:'<path d="M42 155V48M42 155h120"/><path d="m54 130 28-30 24 12 42-53"/><circle cx="82" cy="100" r="5"/><circle cx="106" cy="112" r="5"/><circle cx="148" cy="59" r="5"/>',
+handover:'<rect x="42" y="45" width="116" height="105" rx="12"/><path d="M70 80h60M70 101h40"/><path d="m90 130 15 15 30-34"/>',
+shield:'<path d="M100 30 151 50v43c0 34-20 57-51 74-31-17-51-40-51-74V50z"/><path d="m75 98 17 17 35-39"/>'
+};
+function illustration(name){return '<svg viewBox="0 0 200 200" fill="none" stroke="#e6dfd2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(drawings[name]||drawings.form)+'</svg>';}
 function setupDeck(el,key){
  const items=decks[key],slide=el.querySelector("[data-slide]"),step=el.querySelector("[data-step]"),count=el.querySelector("[data-count]"),progress=el.querySelector("[data-progress]"),prev=el.querySelector("[data-prev]"),next=el.querySelector("[data-next]"),dots=el.querySelector("[data-dots]");
  let index=0;
  function render(){
   const item=items[index];
   step.textContent=String(index+1);count.textContent=(index+1)+" of "+items.length;progress.style.width=((index+1)/items.length*100)+"%";
-  slide.innerHTML='<h3>'+item.title+'</h3><div class="explain-grid"><article class="explain"><h4>Academic explanation</h4><p>'+item.formal+'</p></article><article class="explain"><h4>Casual meaning</h4><p>'+item.plain+'</p></article></div>';
+  slide.innerHTML='<div class="deck-content"><div class="deck-copy"><span class="deck-kicker">'+item.kind+'</span><h3>'+item.title+'</h3><p class="deck-description">'+item.description+'</p><div class="deck-outcome"><strong>What this means for you</strong>'+item.outcome+'</div></div><div class="deck-visual">'+illustration(item.icon)+'</div></div>';
   prev.disabled=index===0;next.disabled=index===items.length-1;next.textContent=index===items.length-1?"End of slides":"Next →";
   [...dots.children].forEach((d,i)=>{d.setAttribute("aria-current",String(i===index));d.setAttribute("aria-label","Go to slide "+(i+1)+": "+items[i].title)});
  }
