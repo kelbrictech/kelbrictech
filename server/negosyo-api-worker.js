@@ -19,13 +19,22 @@ async function notify(env, subject, html, attachments=[]) {
   });
   if (!r.ok) throw new Error("Email delivery failed: "+(await r.text()).slice(0,300));
 }
+async function allowRequest(env, request, action, limit) {
+  const ip=request.headers.get("CF-Connecting-IP") || "unknown";
+  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ip));
+  const ipHash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+  const windowStart=Math.floor(Math.floor(Date.now()/1000)/3600)*3600;
+  const row=await env.DB.prepare("INSERT INTO negosyo_rate_limits (ip_hash, action, window_start, request_count) VALUES (?, ?, ?, 1) ON CONFLICT(ip_hash, action) DO UPDATE SET request_count=CASE WHEN negosyo_rate_limits.window_start < excluded.window_start THEN 1 ELSE negosyo_rate_limits.request_count+1 END, window_start=excluded.window_start RETURNING request_count")
+    .bind(ipHash,action,windowStart).first();
+  return !!row && row.request_count<=limit;
+}
 const escapeHtml = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export default {
  async fetch(request, env) {
   const url = new URL(request.url), path = url.pathname;
   if (request.method==="OPTIONS") return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Allow-Headers":"Content-Type","Vary":"Origin"}});
   try {
-   if (path==="/api/applications" && request.method==="POST") {
+   if (path==="/api/applications" && request.method==="POST") {\n    if (Number(request.headers.get("Content-Length")||0)>65536) return json({error:"Application payload is too large."},413);\n    if (!await allowRequest(env,request,"application",10)) return json({error:"Too many application attempts. Please try again later."},429);
     const d=await request.json();
     const required=["businessName","ownerName","email","phone","businessAddress","businessType","products","yearsOperating","salesChannels","operations","painPoints","goals","registrationStatus","authorizedRepresentative","signatoryName"];
     for (const k of required) if (!clean(d[k],4000)) return json({error:"Please complete all required application details."},400);
@@ -48,7 +57,7 @@ export default {
     if (!row) return json({error:"Application not found."},404);
     return json({id:row.id,reference:row.reference,status:row.status,approved:row.status==="approved",application:JSON.parse(row.payload_json)});
    }
-   if (path==="/api/upload" && request.method==="POST") {
+   if (path==="/api/upload" && request.method==="POST") {\n    if (!await allowRequest(env,request,"upload",8)) return json({error:"Too many upload attempts. Please try again later."},429);
     const fd=await request.formData(), appId=clean(fd.get("applicationId"),50);
     const row=await env.DB.prepare("SELECT id,reference,business_name,email,status FROM negosyo_applications WHERE id=?").bind(appId).first();
     if (!row) return json({error:"Application reference not found."},404);
