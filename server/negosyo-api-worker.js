@@ -27,7 +27,7 @@ export default {
   try {
    if (path==="/api/applications" && request.method==="POST") {
     const d=await request.json();
-    const required=["businessName","ownerName","email","phone","businessAddress","businessType","products","yearsOperating","salesChannels","operations","painPoints","goals","registrationStatus","authorizedRepresentative"];
+    const required=["businessName","ownerName","email","phone","businessAddress","businessType","products","yearsOperating","salesChannels","operations","painPoints","goals","registrationStatus","authorizedRepresentative","signatoryName"];
     for (const k of required) if (!clean(d[k],4000)) return json({error:"Please complete all required application details."},400);
     if (!emailOk(clean(d.email,160))) return json({error:"Enter a valid contact email."},400);
     if (d.consent!==true) return json({error:"Privacy consent is required."},400);
