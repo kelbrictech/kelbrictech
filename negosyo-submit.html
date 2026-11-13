@@ -34,11 +34,9 @@
 <p><a href="negosyo-tech-ph.html">← Negosyo Tech PH</a> · <a href="negosyo-contract.html">Contract generator</a></p>
 <h1>Submit signed documents</h1>
 <div class="card">
-<div id="warn" class="m" style="color:var(--err);display:none">Uploads are not switched on yet. The site owner must set UPLOAD_ENDPOINT.</div>
+<p class="m">Use the private application ID supplied by Kelbric when your application is approved. Signed agreement files are emailed to Kelbric and retained in private storage.</p>
 <form id="f" onsubmit="return false">
-<label for="biz">Business name</label><input type="text" id="biz" required>
-<label for="em">Contact email</label><input type="email" id="em" required>
-<label for="ref">Reference ID from your agreement</label><input type="text" id="ref" placeholder="NTPH-20261113-ABCD" required>
+<label for="app">Application ID</label><input type="text" id="app" required placeholder="Paste the application ID provided by Kelbric">
 <input class="hp" type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 <div id="dz" tabindex="0" role="button">Drag and drop signed files here, or click to choose<br><span class="m">PDF, JPG or PNG · up to 5 files · 10 MB each</span></div>
 <input type="file" id="fi" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" hidden>
@@ -49,25 +47,22 @@
   <footer class="site-footer" id="company"><div class="container footer-inner"><div class="footer-brand-block"><a class="brand footer-brand" href="index.html" aria-label="Kelbric Technologies home"><span class="brand-word">KELBRIC</span><span class="brand-sub">TECHNOLOGIES</span></a><p class="footer-tagline">Build a kinder, smarter everyday.</p><p class="footer-tagline">Apps, systems, analytics, and experiments by KELBRIC Technologies. Tech Naitive is our public technology and AI community brand.</p></div><nav class="footer-nav" aria-label="Footer navigation"><a href="index.html#products">Products</a><a href="negosyo-tech-ph.html">Negosyo Tech PH</a><a href="https://www.facebook.com/reel/1399246835731347" target="_blank" rel="noopener">Stories</a><a href="https://github.com/kelbrictech" target="_blank" rel="noopener">GitHub</a><a href="mailto:kelbrictech@gmail.com?subject=Careers%20at%20KELBRIC">Careers</a><a href="mailto:kelbrictech@gmail.com">Contact</a></nav><div class="footer-socials" aria-label="Verified social and contact links"><a href="https://www.facebook.com/reel/1399246835731347" target="_blank" rel="noopener" aria-label="Tech Naitive on Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4.5h-3c-3 0-5 1.9-5 5V12H6v4h3v5h4v-5h3.2l.8-4H13V9.8c0-1.2.4-1.8 1-1.8Z"></path></svg></a><a href="https://github.com/kelbrictech" target="_blank" rel="noopener" aria-label="KELBRIC Technologies on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8a8.2 8.2 0 0 0-2.6 16c.4.1.6-.2.6-.4v-1.6c-2.3.5-2.8-1-2.8-1-.4-1-1-1.3-1-1.3-.8-.6.1-.6.1-.6.9.1 1.4.9 1.4.9.8 1.4 2.1 1 2.6.8.1-.6.3-1 .6-1.2-1.9-.2-3.8-.9-3.8-4a3.1 3.1 0 0 1 .8-2.2 2.9 2.9 0 0 1 .1-2.2s.7-.2 2.3.8a8 8 0 0 1 4.2 0c1.6-1 2.3-.8 2.3-.8a2.9 2.9 0 0 1 .1 2.2 3.1 3.1 0 0 1 .8 2.2c0 3.1-1.9 3.8-3.8 4 .3.3.6.8.6 1.5v2.2c0 .2.2.5.6.4A8.2 8.2 0 0 0 12 3.8Z"></path></svg></a><a href="mailto:kelbrictech@gmail.com" aria-label="Email KELBRIC Technologies"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"></rect><path d="m5 7 7 5.5L19 7"></path></svg></a></div><div class="footer-bottom"><div class="footer-bottom-rule" aria-hidden="true"></div><p class="footer-copyright">© 2026 Kelbric Technologies. All rights reserved.</p></div></div></footer>
   <script src="header.js"></script>
 <script>
-const UPLOAD_ENDPOINT=""; // e.g. https://kelbric-uploads.YOURACCOUNT.workers.dev/upload
 const MAX=10*1024*1024,N=5,OK=["application/pdf","image/jpeg","image/png"];
-let files=[];const $=i=>document.getElementById(i),dz=$("dz"),fi=$("fi");
-if(!UPLOAD_ENDPOINT)$("warn").style.display="block";
+let files=[];const $=id=>document.getElementById(id),dz=$("dz"),fi=$("fi");
 const say=(t,c)=>{$("msg").textContent=t;$("msg").style.color=c||"inherit"};
-function add(list){for(const f of list){if(!OK.includes(f.type))say(f.name+": only PDF, JPG or PNG.","var(--err)");else if(f.size>MAX)say(f.name+": over 10 MB.","var(--err)");else if(files.length>=N)say("Maximum 5 files.","var(--err)");else if(!files.some(x=>x.name==f.name&&x.size==f.size))files.push(f)}draw()}
-function draw(){$("ls").innerHTML="";files.forEach((f,i)=>{const li=document.createElement("li");li.innerHTML="<span></span><button type=button>Remove</button>";li.firstChild.textContent=f.name+" ("+(f.size/1048576).toFixed(2)+" MB)";li.lastChild.onclick=()=>{files.splice(i,1);draw()};$("ls").appendChild(li)});$("go").disabled=!files.length||!UPLOAD_ENDPOINT}
-dz.onclick=()=>fi.click();dz.onkeydown=e=>{if(e.key=="Enter"||e.key==" ")fi.click()};fi.onchange=()=>{add(fi.files);fi.value=""};
+function add(list){for(const f of list){if(!OK.includes(f.type))say(f.name+": only PDF, JPG or PNG.","var(--err)");else if(!f.size||f.size>MAX)say(f.name+": maximum 10 MB per file.","var(--err)");else if(files.length>=N)say("Maximum 5 files.","var(--err)");else if(!files.some(x=>x.name===f.name&&x.size===f.size))files.push(f)}draw()}
+function draw(){$("ls").innerHTML="";files.forEach((f,i)=>{const li=document.createElement("li"),name=document.createElement("span"),remove=document.createElement("button");name.textContent=f.name+" ("+(f.size/1048576).toFixed(2)+" MB)";remove.type="button";remove.textContent="Remove";remove.onclick=()=>{files.splice(i,1);draw()};li.append(name,remove);$("ls").appendChild(li)});$("go").disabled=!files.length}
+dz.onclick=()=>fi.click();dz.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")fi.click()};fi.onchange=()=>{add(fi.files);fi.value=""};
 ["dragenter","dragover"].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add("on")}));
 ["dragleave","drop"].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove("on")}));
 dz.addEventListener("drop",e=>add(e.dataTransfer.files));
-const sha=async f=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",await f.arrayBuffer()))].map(b=>b.toString(16).padStart(2,"0")).join("");
-$("go").onclick=async()=>{if(!$("f").reportValidity())return;$("go").disabled=true;say("Preparing files…");
-const fd=new FormData();fd.append("business",$("biz").value);fd.append("email",$("em").value);fd.append("reference",$("ref").value);fd.append("hp",$("hp").value);
-const hs=[];for(const f of files){fd.append("files",f);hs.push(await sha(f))}fd.append("hashes",JSON.stringify(hs));
-const x=new XMLHttpRequest();x.open("POST",UPLOAD_ENDPOINT);$("bar").style.display="block";
-x.upload.onprogress=e=>{if(e.lengthComputable)$("bi").style.width=(e.loaded/e.total*100)+"%"};
-x.onload=()=>{try{const r=JSON.parse(x.responseText);if(x.status==200){say("Received. Your submission ID is "+r.id+". Keep it for your records.","var(--ok)");files=[];draw();$("go").disabled=true}else{say(r.error||"Upload failed.","var(--err)");draw()}}catch(e){say("Upload failed.","var(--err)");draw()}};
-x.onerror=()=>{say("Network error. Please try again.","var(--err)");draw()};x.send(fd)};
+$("go").onclick=async()=>{if(!$("f").reportValidity())return;$("go").disabled=true;say("Uploading documents…");
+ const fd=new FormData();fd.append("applicationId",$("app").value.trim());files.forEach(f=>fd.append("files",f));
+ const x=new XMLHttpRequest();x.open("POST","/api/upload");$("bar").style.display="block";
+ x.upload.onprogress=e=>{if(e.lengthComputable)$("bi").style.width=(e.loaded/e.total*100)+"%"};
+ x.onload=()=>{let result={};try{result=JSON.parse(x.responseText)}catch(e){}if(x.status===201){say("Documents received. Submission ID: "+result.submissionId+". Email delivery status: "+result.emailStatus+".","var(--ok)");files=[];draw();$("go").disabled=true}else{say(result.error||"Upload failed.","var(--err)");$("go").disabled=false}};
+ x.onerror=()=>{say("Network error. Please try again.","var(--err)");$("go").disabled=false};x.send(fd);
+};
 </script>
 </body>
 </html>
