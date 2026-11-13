@@ -64,8 +64,8 @@ export default {
       const valid=(f.type==="application/pdf"&&sig[0]===37&&sig[1]===80&&sig[2]===68&&sig[3]===70)||(f.type==="image/png"&&sig[0]===137&&sig[1]===80&&sig[2]===78&&sig[3]===71)||(f.type==="image/jpeg"&&sig[0]===255&&sig[1]===216&&sig[2]===255);
       if (!valid) return json({error:"File content does not match its declared type."},400);
       const ext=f.type==="application/pdf"?"pdf":f.type==="image/png"?"png":"jpg";
-      const key="negosyo/"+row.reference+"/"+batch+"/"+(i+1)+"."+ext;
-      await env.BUCKET.put(key,bytes,{httpMetadata:{contentType:f.type},customMetadata:{applicationId:appId,reference:row.reference,originalName:clean(f.name,120)}});
+      const key=env.BUCKET ? "negosyo/"+row.reference+"/"+batch+"/"+(i+1)+"."+ext : null;
+      if (key) await env.BUCKET.put(key,bytes,{httpMetadata:{contentType:f.type},customMetadata:{applicationId:appId,reference:row.reference,originalName:clean(f.name,120)}});
       let binary=""; const view=new Uint8Array(bytes); for(let offset=0;offset<view.length;offset+=32768) binary+=String.fromCharCode(...view.subarray(offset,offset+32768));
       attachments.push({filename:clean(f.name,120),content:btoa(binary),content_type:f.type});
       stored.push({key,name:clean(f.name,120),size:f.size,type:f.type});
@@ -75,9 +75,9 @@ export default {
     let emailStatus="sent";
     try {
       await notify(env,"Signed documents received — "+row.reference,
-       "<h2>Signed documents received</h2><p><b>Business:</b> "+escapeHtml(row.business_name)+"</p><p><b>Applicant email:</b> "+escapeHtml(row.email)+"</p><p><b>Reference:</b> "+escapeHtml(row.reference)+"</p><p><b>Upload batch:</b> "+batch+"</p><p>Files are stored in the private R2 bucket. Object keys:</p><ul>"+stored.map(x=>"<li>"+escapeHtml(x.name)+" — "+escapeHtml(x.key)+"</li>").join("")+"</ul><p>Retrieve the files through the secured Cloudflare environment.</p>",attachments);
+       "<h2>Signed documents received</h2><p><b>Business:</b> "+escapeHtml(row.business_name)+"</p><p><b>Applicant email:</b> "+escapeHtml(row.email)+"</p><p><b>Reference:</b> "+escapeHtml(row.reference)+"</p><p><b>Upload batch:</b> "+batch+"</p><p>"+(env.BUCKET?"Files are stored in the private R2 bucket.":"R2 storage is not configured; files are attached directly to this email.")+"</p><ul>"+stored.map(x=>"<li>"+escapeHtml(x.name)+(x.key?" — "+escapeHtml(x.key):"")+"</li>").join("")+"</ul>",attachments);
     } catch(e) { emailStatus="failed"; console.error(e); }
-    return json({ok:true,submissionId:batch,files:stored.length,emailStatus},201);
+    return json({ok:true,submissionId:batch,files:stored.length,emailStatus,storageStatus:env.BUCKET?"stored_in_r2":"email_only"},201);
    }
    return json({error:"Not found"},404);
   } catch(e) { console.error(e); return json({error:"The request could not be completed. Please contact Kelbric Technologies."},500); }
