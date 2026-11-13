@@ -20,6 +20,7 @@ jobs:
           for src in "${files[@]}"; do
             target="${src#.patch-transfer/}"
             target="${target%.gz.b64}"
+            if [[ "$target" == root/* ]]; then target="${target#root/}"; fi
             mkdir -p "$(dirname "$target")"
             base64 -d "$src" | gzip -d > "$target"
             rm -f "$src"
