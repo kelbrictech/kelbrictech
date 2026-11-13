@@ -1,6 +1,6 @@
 // Negosyo Tech PH application and document API.
 // Required binding: DB (D1). Optional binding: BUCKET (private R2). Secret: GMAIL_APP_PASSWORD.
-// Configure a Worker route for https://www.kelbrictech.com/api/*.
+// Configure a Worker route for https://kelbric-negosyo-api.kelbrictech.workers.dev/api/*.
 const MAX_FILE = 10 * 1024 * 1024;
 const MAX_FILES = 5;
 const ALLOWED = new Set(["application/pdf", "image/jpeg", "image/png"]);
@@ -125,7 +125,7 @@ export default {
       .bind(appId,reference,clean(d.businessName,160),clean(d.ownerName,160),clean(d.email,160),clean(d.phone,60),JSON.stringify(record),now).run();
     const rows=Object.entries(record).filter(([k])=>k!=="consent").map(([k,v])=>"<tr><th style='text-align:left;padding:6px;border-bottom:1px solid #ddd'>"+escapeHtml(k)+"</th><td style='padding:6px;border-bottom:1px solid #ddd'>"+escapeHtml(Array.isArray(v)?v.join(", "):v)+"</td></tr>").join("");
     let internalEmailStatus="sent", applicantEmailStatus="sent";
-    try { await notify(env,"New Negosyo Tech PH expression of interest — "+reference,"<h2>New expression of interest</h2><p><b>Reference:</b> "+reference+"</p><p><b>Application ID:</b> "+appId+"</p><p><b>Status:</b> Received — pending review</p><p>Review in D1, then open: "+(env.SITE_URL||"https://www.kelbrictech.com")+"/negosyo-contract.html?application="+appId+"</p><table>"+rows+"</table>"); } catch(e) { internalEmailStatus="failed"; console.error("Internal application notification failed",e); }
+    try { await notify(env,"New Negosyo Tech PH expression of interest — "+reference,"<h2>New expression of interest</h2><p><b>Reference:</b> "+reference+"</p><p><b>Application ID:</b> "+appId+"</p><p><b>Status:</b> Received — pending review</p><p>Review in D1, then open: "+(env.SITE_URL||"https://kelbric-negosyo-api.kelbrictech.workers.dev")+"/negosyo-contract.html?application="+appId+"</p><table>"+rows+"</table>"); } catch(e) { internalEmailStatus="failed"; console.error("Internal application notification failed",e); }
     try { await notify(env,"We received your Negosyo Tech PH application — "+reference,"<div style='font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#222;line-height:1.6'><h2>Expression of interest received</h2><p>Hello "+escapeHtml(clean(d.signatoryName,160))+",</p><p>Thank you for expressing interest in the Negosyo Tech PH sponsorship program. We have successfully received your submission.</p><p>Your application reference is:</p><p style='font-size:22px;font-weight:bold;letter-spacing:1px'>"+escapeHtml(reference)+"</p><p><b>Business:</b> "+escapeHtml(clean(d.businessName,160))+"</p><p><b>Status:</b> Received — pending review</p><p>Kelbric will review your expression of interest and contact you at this email address. If selected, we will discuss onboarding, business requirements, project scope and the separate sponsorship agreement.</p><p>Keep this email for your records. If you lose the reference, you can request it again from the application page using this same email address.</p><p>Regards,<br>Kelbric Technologies<br>kelbrictech@gmail.com</p></div>",[],clean(d.email,160)); } catch(e) { applicantEmailStatus="failed"; console.error("Applicant acknowledgment failed",e); }
     return json({ok:true,id:appId,reference,emailStatus:applicantEmailStatus,internalEmailStatus,applicantEmailStatus},201);
    }
