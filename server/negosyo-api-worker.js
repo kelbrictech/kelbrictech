@@ -1,5 +1,5 @@
 // Negosyo Tech PH application and document API.
-// Required binding: DB (D1). Optional binding: BUCKET (private R2). Secret: RESEND_API_KEY.
+// Required binding: DB (D1). Optional binding: BUCKET (private R2). Secret: GMAIL_APP_PASSWORD.
 // Configure a Worker route for https://www.kelbrictech.com/api/*.
 const MAX_FILE = 10 * 1024 * 1024;
 const MAX_FILES = 5;
@@ -154,7 +154,7 @@ export default {
     if (row.status!=="approved") return json({error:"Signed documents can be submitted only after the application has been approved."},403);
     const files=fd.getAll("files").filter(x=>typeof x!=="string");
     if (!files.length || files.length>MAX_FILES) return json({error:"Upload 1 to 5 files."},400);
-    const totalBytes=files.reduce((sum,file)=>sum+file.size,0); if(totalBytes>18*1024*1024) return json({error:"The combined email attachment size must not exceed 18 MB. Please submit fewer or smaller files."},400);
+    const totalBytes=files.reduce((sum,file)=>sum+file.size,0); if(totalBytes>16*1024*1024) return json({error:"The combined email attachment size must not exceed 16 MB. Please submit fewer or smaller files."},400);
     const batch=id(), stored=[], attachments=[];
     for (let i=0;i<files.length;i++) {
       const f=files[i];
@@ -165,7 +165,6 @@ export default {
       const ext=f.type==="application/pdf"?"pdf":f.type==="image/png"?"png":"jpg";
       const key=env.BUCKET ? "negosyo/"+row.reference+"/"+batch+"/"+(i+1)+"."+ext : null;
       if (key) await env.BUCKET.put(key,bytes,{httpMetadata:{contentType:f.type},customMetadata:{applicationId:appId,reference:row.reference,originalName:clean(f.name,120)}});
-      let binary=""; const view=new Uint8Array(bytes); for(let offset=0;offset<view.length;offset+=32768) binary+=String.fromCharCode(...view.subarray(offset,offset+32768));
       attachments.push({filename:clean(f.name,120),type:f.type,bytes:new Uint8Array(bytes)});
       stored.push({key,name:clean(f.name,120),size:f.size,type:f.type});
     }
