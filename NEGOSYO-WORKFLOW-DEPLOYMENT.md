@@ -7,7 +7,7 @@
 - Region: APAC
 - Schema: applied; `negosyo_applications`, `negosyo_uploads`, and `negosyo_rate_limits` tables verified.
 - Worker: `kelbric-negosyo-api`
-- Worker deployment ID: `28ee56ceeae247f69976642f276d0323`
+- Worker deployment ID: `d075e337ec224890ab38ead221daec44`
 - Worker URL: `https://kelbric-negosyo-api.kelbrictech.workers.dev`
 - Worker has a D1 binding and is enabled on the account's workers.dev subdomain.
 - The three public workflow pages now call the Worker URL directly with CORS enabled.
