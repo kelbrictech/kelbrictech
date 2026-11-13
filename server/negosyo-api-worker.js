@@ -89,6 +89,7 @@ export default {
       await notify(env,"Signed documents received — "+row.reference,
        "<h2>Signed documents received</h2><p><b>Business:</b> "+escapeHtml(row.business_name)+"</p><p><b>Applicant email:</b> "+escapeHtml(row.email)+"</p><p><b>Reference:</b> "+escapeHtml(row.reference)+"</p><p><b>Upload batch:</b> "+batch+"</p><p>"+(env.BUCKET?"Files are stored in the private R2 bucket.":"R2 storage is not configured; files are attached directly to this email.")+"</p><ul>"+stored.map(x=>"<li>"+escapeHtml(x.name)+(x.key?" — "+escapeHtml(x.key):"")+"</li>").join("")+"</ul>",attachments);
     } catch(e) { emailStatus="failed"; console.error(e); }
+    if (emailStatus!=="sent" && !env.BUCKET) return json({error:"Email delivery failed and R2 storage is not configured, so the documents were not retained. Please retry later or email kelbrictech@gmail.com."},503);
     return json({ok:true,submissionId:batch,files:stored.length,emailStatus,storageStatus:env.BUCKET?"stored_in_r2":"email_only"},201);
    }
    return json({error:"Not found"},404);
