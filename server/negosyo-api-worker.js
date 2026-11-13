@@ -113,11 +113,11 @@ export default {
     if (Number(request.headers.get("Content-Length")||0)>65536) return json({error:"Application payload is too large."},413);
     if (!await allowRequest(env,request,"application",10)) return json({error:"Too many application attempts. Please try again later."},429);
     const d=await request.json();
-    const required=["businessName","ownerName","email","phone","businessAddress","businessType","authorizedRepresentative","signatoryName","signatureName","businessActivity"];
+    const required=["businessName","ownerName","email","phone","businessAddress","businessType","products","yearsOperating","salesChannels","operations","painPoints","goals","registrationStatus","authorizedRepresentative","signatoryName"];
     for (const k of required) if (!clean(d[k],4000)) return json({error:"Please complete all required application details."},400);
     if (!emailOk(clean(d.email,160))) return json({error:"Enter a valid contact email."},400);
     if (d.consent!==true) return json({error:"Privacy consent is required."},400);
-    if (d.applicationType!=="expression_of_interest" || d.consent!==true || clean(d.signatureName,160).toLowerCase()!==clean(d.signatoryName,160).toLowerCase()) return json({error:"A valid signed participation acknowledgment is required."},400);
+    if (clean(d.signatoryName,160).toLowerCase()!==clean(d.ownerName,160).toLowerCase() && !clean(d.signingAuthority,1200)) return json({error:"Provide the signatory authority details when the signatory is not the owner."},400);
     const appId=id(), reference=ref(), now=new Date().toISOString();
     const record={...d};
     await env.DB.prepare("INSERT INTO negosyo_applications (id, reference, business_name, owner_name, email, phone, payload_json, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'received', ?)")
