@@ -59,7 +59,8 @@ export default {
     if (!row) return json({error:"Application not found."},404);
     return json({id:row.id,reference:row.reference,status:row.status,approved:row.status==="approved",application:JSON.parse(row.payload_json)});
    }
-   if (path==="/api/upload" && request.method==="POST") {\n    if (!await allowRequest(env,request,"upload",8)) return json({error:"Too many upload attempts. Please try again later."},429);
+   if (path==="/api/upload" && request.method==="POST") {
+    if (!await allowRequest(env,request,"upload",8)) return json({error:"Too many upload attempts. Please try again later."},429);
     const fd=await request.formData(), appId=clean(fd.get("applicationId"),50);
     const row=await env.DB.prepare("SELECT id,reference,business_name,email,status FROM negosyo_applications WHERE id=?").bind(appId).first();
     if (!row) return json({error:"Application reference not found."},404);
