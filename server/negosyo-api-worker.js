@@ -179,7 +179,7 @@ export default {
     return json({ok:true,submissionId:batch,files:stored.length,emailStatus,storageStatus:env.BUCKET?"stored_in_r2":"email_only"},201);
    }
    // Serve the public program pages from the repository without exposing arbitrary files.
-   if (path === "/") return Response.redirect(new URL("/negosyo-tech-ph.html", url).toString(), 302);
+   if (path === "/" || path === "/index.html") return Response.redirect(new URL("/negosyo-tech-ph.html", url).toString(), 302);
    const publicFiles = new Set([
     "/negosyo-tech-ph.html","/negosyo-apply.html","/negosyo-agreement.html",
     "/negosyo-contract.html","/negosyo-submit.html","/negosyo-baseline.html",
