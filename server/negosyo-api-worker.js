@@ -53,11 +53,12 @@ export default {
     if (!row) return json({error:"Application reference not found."},404);
     const files=fd.getAll("files").filter(x=>typeof x!=="string");
     if (!files.length || files.length>MAX_FILES) return json({error:"Upload 1 to 5 files."},400);
-    const batch=id(), stored=[], attachments=[]; let totalBytes=0;
+    const totalBytes=files.reduce((sum,file)=>sum+file.size,0); if(totalBytes>18*1024*1024) return json({error:"The combined email attachment size must not exceed 18 MB. Please submit fewer or smaller files."},400);
+    const batch=id(), stored=[], attachments=[];
     for (let i=0;i<files.length;i++) {
       const f=files[i];
       if (!ALLOWED.has(f.type) || !f.size || f.size>MAX_FILE) return json({error:"Only PDF, JPG or PNG files up to 10 MB each are accepted."},400);
-      const bytes=await f.arrayBuffer(), sig=new Uint8Array(bytes.slice(0,8)); totalBytes+=bytes.byteLength; if(totalBytes>18*1024*1024) return json({error:"The combined email attachment size must not exceed 18 MB. Please submit fewer or smaller files."},400);
+      const bytes=await f.arrayBuffer(), sig=new Uint8Array(bytes.slice(0,8));
       const valid=(f.type==="application/pdf"&&sig[0]===37&&sig[1]===80&&sig[2]===68&&sig[3]===70)||(f.type==="image/png"&&sig[0]===137&&sig[1]===80&&sig[2]===78&&sig[3]===71)||(f.type==="image/jpeg"&&sig[0]===255&&sig[1]===216&&sig[2]===255);
       if (!valid) return json({error:"File content does not match its declared type."},400);
       const ext=f.type==="application/pdf"?"pdf":f.type==="image/png"?"png":"jpg";
