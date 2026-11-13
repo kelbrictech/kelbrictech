@@ -1,0 +1,17 @@
+name = "kelbric-negosyo-api"
+main = "server/negosyo-api-worker.js"
+compatibility_date = "2026-11-13"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kelbric-negosyo"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "kelbric-negosyo-documents"
+
+# Add RESEND_API_KEY as a Worker secret.
+# Add MAIL_FROM as a verified sender address.
+# Route: www.kelbrictech.com/api/*
