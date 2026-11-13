@@ -1,25 +1,39 @@
 # Negosyo Tech PH workflow deployment
 
-## What is now in the repository
+## Current provisioned infrastructure
 
-- `negosyo-apply.html`: structured sponsorship intake form.
-- `server/negosyo-api-worker.js`: application API, approval lookup, private R2 upload and email notification.
-- `migrations/0001_negosyo.sql`: D1 schema for applications and document batches.
-- `negosyo-contract.html`: agreement generator; requires an approved application UUID in `?application=`.
-- `negosyo-submit.html`: drag-and-drop signed-document upload; requires the application UUID.
-- `negosyo-agreement.html`: explains individualized agreement issuance rather than displaying an uncompleted template.
+- D1 database: `kelbric-negosyo`
+- D1 database ID: `8f127d16-141d-4415-bd3f-e9b03306c257`
+- Region: APAC
+- Schema: applied; `negosyo_applications` and `negosyo_uploads` tables verified.
+- Worker: `kelbric-negosyo-api`
+- Worker deployment ID: `28ee56ceeae247f69976642f276d0323`
+- Worker URL: `https://kelbric-negosyo-api.kelbrictech.workers.dev`
+- Worker has a D1 binding and is enabled on the account's workers.dev subdomain.
+- The three public workflow pages now call the Worker URL directly with CORS enabled.
 
-## Cloudflare setup required before live use
+## Remaining external prerequisites
 
-1. Create a D1 database named `kelbric-negosyo`.
-2. Create a private R2 bucket named `kelbric-negosyo-documents`.
-3. Replace `REPLACE_WITH_D1_DATABASE_ID` in `wrangler.negosyo.toml` with the actual D1 database ID.
-4. Apply the schema: `wrangler d1 migrations apply kelbric-negosyo --remote --config wrangler.negosyo.toml`.
-5. Set Worker secrets: `wrangler secret put RESEND_API_KEY --config wrangler.negosyo.toml`.
-6. Configure `MAIL_FROM` as a verified sender identity in Resend and set it as a Worker variable.
-7. Deploy with `wrangler deploy --config wrangler.negosyo.toml`.
-8. Add a Cloudflare Worker route for `www.kelbrictech.com/api/*` to this Worker. Confirm the website is served on that hostname; if it uses another hostname, adjust the route.
-9. Configure Cloudflare Turnstile or rate limiting for the public application endpoint before announcing the form.
+1. **R2:** R2 is not enabled for the connected Cloudflare account. The API returns error 10042 and directs account owners to enable R2 in the Cloudflare Dashboard. After enabling it, create a private bucket named `kelbric-negosyo-documents`, add the `BUCKET` binding in `wrangler.negosyo.toml`, and redeploy. Until then, the Worker supports email-only document delivery; it does not claim R2 storage.
+2. **Email:** Add `RESEND_API_KEY` as a Worker secret and `MAIL_FROM` as a verified sender address. Without these, application records still save in D1, but the notification status is returned as failed. Signed document email delivery also requires these settings.
+3. **Custom domain:** The connected Cloudflare account currently returns no DNS zone for `kelbrictech.com`. The API is therefore exposed on workers.dev and the workflow pages call it directly. To use `https://www.kelbrictech.com/api/*`, add/transfer the domain zone into this account or use the account that currently manages the zone, then create the Worker route.
+4. **Abuse protection:** Add Turnstile server-side verification or Cloudflare rate limiting before broadly promoting the public intake form.
+
+## Deployment config
+
+`wrangler.negosyo.toml` already contains the provisioned D1 ID. It intentionally omits the R2 binding until R2 has been activated. Deploy from the repository with:
+
+```bash
+wrangler deploy --config wrangler.negosyo.toml
+```
+
+Set email configuration with:
+
+```bash
+wrangler secret put RESEND_API_KEY --config wrangler.negosyo.toml
+```
+
+Set `MAIL_FROM` to a verified sender identity as a Worker variable. Do not commit credentials to GitHub.
 
 ## Application review and agreement issuance
 
@@ -37,7 +51,7 @@ The generator loads the applicant's submitted details. Kelbric must complete the
 
 ## Signed document delivery
 
-Give the applicant the application UUID for the signed-document upload page. The Worker validates the application, stores files in the private R2 bucket and emails the uploaded documents as attachments to kelbrictech@gmail.com. Combined attachment size is limited to 18 MB per submission; individual files are limited to 10 MB, maximum five. Check the email delivery status returned by the API. A successful R2 upload does not by itself prove email delivery succeeded.
+Give the applicant the application UUID for the signed-document upload page. The Worker validates the application and emails uploaded documents as attachments to `kelbrictech@gmail.com`. If R2 is enabled and bound, files are also retained in the private bucket; until then the Worker reports `storageStatus: email_only`. Combined attachment size is limited to 18 MB per submission; individual files are limited to 10 MB, maximum five. Check both email and storage status returned by the API.
 
 ## Legal review
 
