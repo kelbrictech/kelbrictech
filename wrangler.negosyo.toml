@@ -12,5 +12,5 @@ migrations_dir = "migrations"
 binding = "BUCKET"
 bucket_name = "kelbric-negosyo-documents"
 
-# Configure RESEND_API_KEY as a Worker secret and MAIL_FROM as a verified sender.
-# Route: www.kelbrictech.com/api/*
+# Set GMAIL_APP_PASSWORD with: wrangler secret put GMAIL_APP_PASSWORD
+# Gmail SMTP sender and recipient are both kelbrictech@gmail.com.
