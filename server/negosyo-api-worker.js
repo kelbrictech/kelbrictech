@@ -5,7 +5,7 @@ const MAX_FILE = 10 * 1024 * 1024;
 const MAX_FILES = 5;
 const ALLOWED = new Set(["application/pdf", "image/jpeg", "image/png"]);
 const json = (data, status=200) => new Response(JSON.stringify(data), {
-  status, headers: {"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}
+  status, headers: {"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Allow-Headers":"Content-Type"}
 });
 const clean = (v,n=2000) => String(v ?? "").trim().slice(0,n);
 const emailOk = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
@@ -23,7 +23,7 @@ const escapeHtml = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 export default {
  async fetch(request, env) {
   const url = new URL(request.url), path = url.pathname;
-  if (request.method==="OPTIONS") return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":url.origin,"Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Allow-Headers":"Content-Type","Vary":"Origin"}});
+  if (request.method==="OPTIONS") return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Allow-Headers":"Content-Type","Vary":"Origin"}});
   try {
    if (path==="/api/applications" && request.method==="POST") {
     const d=await request.json();
