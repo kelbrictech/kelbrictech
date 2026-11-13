@@ -8,9 +8,8 @@ database_name = "kelbric-negosyo"
 database_id = "8f127d16-141d-4415-bd3f-e9b03306c257"
 migrations_dir = "migrations"
 
-[[r2_buckets]]
-binding = "BUCKET"
-bucket_name = "kelbric-negosyo-documents"
+# Optional: add the BUCKET R2 binding after enabling R2 and creating
+# the private bucket named kelbric-negosyo-documents.
 
 # Add RESEND_API_KEY as a Worker secret.
 # Add MAIL_FROM as a verified sender address.
