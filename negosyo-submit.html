@@ -58,7 +58,7 @@ dz.onclick=()=>fi.click();dz.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")fi.cl
 dz.addEventListener("drop",e=>add(e.dataTransfer.files));
 $("go").onclick=async()=>{if(!$("f").reportValidity())return;$("go").disabled=true;say("Uploading documents…");
  const fd=new FormData();fd.append("applicationId",$("app").value.trim());files.forEach(f=>fd.append("files",f));
- const x=new XMLHttpRequest();x.open("POST","/api/upload");$("bar").style.display="block";
+ const x=new XMLHttpRequest();x.open("POST","https://kelbric-negosyo-api.kelbrictech.workers.dev/api/upload");$("bar").style.display="block";
  x.upload.onprogress=e=>{if(e.lengthComputable)$("bi").style.width=(e.loaded/e.total*100)+"%"};
  x.onload=()=>{let result={};try{result=JSON.parse(x.responseText)}catch(e){}if(x.status===201){say("Documents received. Submission ID: "+result.submissionId+". Email delivery status: "+result.emailStatus+".","var(--ok)");files=[];draw();$("go").disabled=true}else{say(result.error||"Upload failed.","var(--err)");$("go").disabled=false}};
  x.onerror=()=>{say("Network error. Please try again.","var(--err)");$("go").disabled=false};x.send(fd);
