@@ -1,5 +1,5 @@
 // Negosyo Tech PH application and document API.
-// Bindings: DB (D1), BUCKET (private R2). Secrets: RESEND_API_KEY.
+// Required binding: DB (D1). Optional binding: BUCKET (private R2). Secret: RESEND_API_KEY.
 // Configure a Worker route for https://www.kelbrictech.com/api/*.
 const MAX_FILE = 10 * 1024 * 1024;
 const MAX_FILES = 5;
