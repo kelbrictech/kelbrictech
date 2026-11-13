@@ -37,7 +37,7 @@ export default {
       .bind(appId,reference,clean(d.businessName,160),clean(d.ownerName,160),clean(d.email,160),clean(d.phone,60),JSON.stringify(record),now).run();
     const rows=Object.entries(record).filter(([k])=>k!=="consent").map(([k,v])=>"<tr><th style='text-align:left;padding:6px;border-bottom:1px solid #ddd'>"+escapeHtml(k)+"</th><td style='padding:6px;border-bottom:1px solid #ddd'>"+escapeHtml(Array.isArray(v)?v.join(", "):v)+"</td></tr>").join("");
     let emailStatus="sent";
-    try { await notify(env,"New Negosyo Tech PH sponsorship application — "+reference,"<h2>New sponsorship application</h2><p><b>Reference:</b> "+reference+"</p><p><b>Application ID:</b> "+appId+"</p><p><b>Status:</b> Received — pending review</p><table>"+rows+"</table>"); }
+    try { await notify(env,"New Negosyo Tech PH sponsorship application — "+reference,"<h2>New sponsorship application</h2><p><b>Reference:</b> "+reference+"</p><p><b>Application ID:</b> "+appId+"</p><p><b>Status:</b> Received — pending review</p><p>After approving the application in D1, open: "+(env.SITE_URL||"https://www.kelbrictech.com")+"/negosyo-contract.html?application="+appId+"</p><table>"+rows+"</table>"); }
     catch(e) { emailStatus="failed"; console.error(e); }
     return json({ok:true,id:appId,reference,emailStatus},201);
    }
