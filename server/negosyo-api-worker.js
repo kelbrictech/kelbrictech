@@ -1,0 +1,80 @@
+// Negosyo Tech PH application and document API.
+// Bindings: DB (D1), BUCKET (private R2). Secrets: RESEND_API_KEY.
+// Configure a Worker route for https://www.kelbrictech.com/api/*.
+const MAX_FILE = 10 * 1024 * 1024;
+const MAX_FILES = 5;
+const ALLOWED = new Set(["application/pdf", "image/jpeg", "image/png"]);
+const json = (data, status=200) => new Response(JSON.stringify(data), {
+  status, headers: {"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}
+});
+const clean = (v,n=2000) => String(v ?? "").trim().slice(0,n);
+const emailOk = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+const id = () => crypto.randomUUID();
+const ref = () => "NTPH-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + crypto.randomUUID().replace(/-/g,"").slice(0,8).toUpperCase();
+async function notify(env, subject, html) {
+  if (!env.RESEND_API_KEY) throw new Error("Email service is not configured");
+  const r = await fetch("https://api.resend.com/emails", {
+    method:"POST", headers:{"Authorization":"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},
+    body:JSON.stringify({from:env.MAIL_FROM || "Negosyo Tech PH <onboarding@resend.dev>",to:["kelbrictech@gmail.com"],subject,html})
+  });
+  if (!r.ok) throw new Error("Email delivery failed: "+(await r.text()).slice(0,300));
+}
+const escapeHtml = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+export default {
+ async fetch(request, env) {
+  const url = new URL(request.url), path = url.pathname;
+  if (request.method==="OPTIONS") return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":url.origin,"Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Allow-Headers":"Content-Type","Vary":"Origin"}});
+  try {
+   if (path==="/api/applications" && request.method==="POST") {
+    const d=await request.json();
+    const required=["businessName","ownerName","email","phone","businessAddress","businessType","products","yearsOperating","salesChannels","operations","painPoints","goals","registrationStatus","authorizedRepresentative"];
+    for (const k of required) if (!clean(d[k],4000)) return json({error:"Please complete all required application details."},400);
+    if (!emailOk(clean(d.email,160))) return json({error:"Enter a valid contact email."},400);
+    if (d.consent!==true) return json({error:"Privacy consent is required."},400);
+    const appId=id(), reference=ref(), now=new Date().toISOString();
+    const record={...d};
+    await env.DB.prepare("INSERT INTO negosyo_applications (id, reference, business_name, owner_name, email, phone, payload_json, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'received', ?)")
+      .bind(appId,reference,clean(d.businessName,160),clean(d.ownerName,160),clean(d.email,160),clean(d.phone,60),JSON.stringify(record),now).run();
+    const rows=Object.entries(record).filter(([k])=>k!=="consent").map(([k,v])=>"<tr><th style='text-align:left;padding:6px;border-bottom:1px solid #ddd'>"+escapeHtml(k)+"</th><td style='padding:6px;border-bottom:1px solid #ddd'>"+escapeHtml(Array.isArray(v)?v.join(", "):v)+"</td></tr>").join("");
+    let emailStatus="sent";
+    try { await notify(env,"New Negosyo Tech PH sponsorship application — "+reference,"<h2>New sponsorship application</h2><p><b>Reference:</b> "+reference+"</p><p><b>Application ID:</b> "+appId+"</p><p><b>Status:</b> Received — pending review</p><table>"+rows+"</table>"); }
+    catch(e) { emailStatus="failed"; console.error(e); }
+    return json({ok:true,id:appId,reference,emailStatus},201);
+   }
+   const appMatch=path.match(/^\/api\/applications\/([0-9a-f-]{36})$/i);
+   if (appMatch && request.method==="GET") {
+    const row=await env.DB.prepare("SELECT id, reference, payload_json, status, created_at FROM negosyo_applications WHERE id=?").bind(appMatch[1]).first();
+    if (!row) return json({error:"Application not found."},404);
+    return json({id:row.id,reference:row.reference,status:row.status,approved:row.status==="approved",application:JSON.parse(row.payload_json)});
+   }
+   if (path==="/api/upload" && request.method==="POST") {
+    const fd=await request.formData(), appId=clean(fd.get("applicationId"),50);
+    const row=await env.DB.prepare("SELECT id,reference,business_name,email,status FROM negosyo_applications WHERE id=?").bind(appId).first();
+    if (!row) return json({error:"Application reference not found."},404);
+    const files=fd.getAll("files").filter(x=>typeof x!=="string");
+    if (!files.length || files.length>MAX_FILES) return json({error:"Upload 1 to 5 files."},400);
+    const batch=id(), stored=[];
+    for (let i=0;i<files.length;i++) {
+      const f=files[i];
+      if (!ALLOWED.has(f.type) || !f.size || f.size>MAX_FILE) return json({error:"Only PDF, JPG or PNG files up to 10 MB each are accepted."},400);
+      const bytes=await f.arrayBuffer(), sig=new Uint8Array(bytes.slice(0,8));
+      const valid=(f.type==="application/pdf"&&sig[0]===37&&sig[1]===80&&sig[2]===68&&sig[3]===70)||(f.type==="image/png"&&sig[0]===137&&sig[1]===80&&sig[2]===78&&sig[3]===71)||(f.type==="image/jpeg"&&sig[0]===255&&sig[1]===216&&sig[2]===255);
+      if (!valid) return json({error:"File content does not match its declared type."},400);
+      const ext=f.type==="application/pdf"?"pdf":f.type==="image/png"?"png":"jpg";
+      const key="negosyo/"+row.reference+"/"+batch+"/"+(i+1)+"."+ext;
+      await env.BUCKET.put(key,bytes,{httpMetadata:{contentType:f.type},customMetadata:{applicationId:appId,reference:row.reference,originalName:clean(f.name,120)}});
+      stored.push({key,name:clean(f.name,120),size:f.size,type:f.type});
+    }
+    await env.DB.prepare("INSERT INTO negosyo_uploads (id, application_id, object_keys_json, created_at) VALUES (?, ?, ?, ?)")
+      .bind(batch,appId,JSON.stringify(stored),new Date().toISOString()).run();
+    let emailStatus="sent";
+    try {
+      await notify(env,"Signed documents received — "+row.reference,
+       "<h2>Signed documents received</h2><p><b>Business:</b> "+escapeHtml(row.business_name)+"</p><p><b>Applicant email:</b> "+escapeHtml(row.email)+"</p><p><b>Reference:</b> "+escapeHtml(row.reference)+"</p><p><b>Upload batch:</b> "+batch+"</p><p>Files are stored in the private R2 bucket. Object keys:</p><ul>"+stored.map(x=>"<li>"+escapeHtml(x.name)+" — "+escapeHtml(x.key)+"</li>").join("")+"</ul><p>Retrieve the files through the secured Cloudflare environment.</p>");
+    } catch(e) { emailStatus="failed"; console.error(e); }
+    return json({ok:true,submissionId:batch,files:stored.length,emailStatus},201);
+   }
+   return json({error:"Not found"},404);
+  } catch(e) { console.error(e); return json({error:"The request could not be completed. Please contact Kelbric Technologies."},500); }
+ }
+};
