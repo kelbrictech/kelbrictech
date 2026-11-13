@@ -11,13 +11,84 @@ const clean = (v,n=2000) => String(v ?? "").trim().slice(0,n);
 const emailOk = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
 const id = () => crypto.randomUUID();
 const ref = () => "NTPH-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + crypto.randomUUID().replace(/-/g,"").slice(0,8).toUpperCase();
+import { connect } from "cloudflare:sockets";
+
+function b64(bytes) {
+  let bin = "";
+  for (let i=0;i<bytes.length;i+=0x8000) bin += String.fromCharCode(...bytes.subarray(i,i+0x8000));
+  return btoa(bin);
+}
+function foldBase64(bytes) {
+  const s=b64(bytes), lines=[];
+  for(let i=0;i<s.length;i+=76) lines.push(s.slice(i,i+76));
+  return lines.join("\r\n");
+}
+function safeHeader(s) { return String(s).replace(/[\r\n]/g," ").slice(0,180); }
+async function gmailSend(env, subject, html, attachments=[]) {
+  if (!env.GMAIL_APP_PASSWORD) throw new Error("Gmail app password is not configured");
+  const socket=connect({hostname:"smtp.gmail.com",port:465},{secureTransport:"on"});
+  const reader=socket.readable.getReader(), writer=socket.writable.getWriter();
+  const decoder=new TextDecoder(), encoder=new TextEncoder();
+  let pending="";
+  async function response() {
+    while(true) {
+      const lineEnd=pending.indexOf("\r\n");
+      if(lineEnd>=0) {
+        const line=pending.slice(0,lineEnd); pending=pending.slice(lineEnd+2);
+        const code=Number(line.slice(0,3));
+        if(line.length>=4 && line[3]===" ") {
+          if(code<200||code>=400) throw new Error("Gmail SMTP "+line);
+          return {code,line};
+        }
+        continue;
+      }
+      const {value,done}=await reader.read();
+      if(done) throw new Error("Gmail SMTP connection closed unexpectedly");
+      pending+=decoder.decode(value,{stream:true});
+    }
+  }
+  async function command(line, expected) {
+    await writer.write(encoder.encode(line+"\r\n"));
+    const r=await response();
+    if(expected && r.code!==expected) throw new Error("Gmail SMTP expected "+expected+", received "+r.line);
+    return r;
+  }
+  try {
+    let r=await response();
+    if(r.code!==220) throw new Error("Gmail SMTP greeting failed");
+    await command("EHLO negosyo-api.kelbrictech.workers.dev",250);
+    await command("AUTH LOGIN",334);
+    await command(btoa("kelbrictech@gmail.com"),334);
+    await command(btoa(env.GMAIL_APP_PASSWORD.replace(/\s/g,"")),235);
+    await command("MAIL FROM:<kelbrictech@gmail.com>",250);
+    await command("RCPT TO:<kelbrictech@gmail.com>",250);
+    await command("DATA",354);
+    const boundary="ntph_"+crypto.randomUUID().replace(/-/g,"");
+    const headers=[
+      "From: Kelbric Tech <kelbrictech@gmail.com>",
+      "To: kelbrictech@gmail.com",
+      "Subject: "+safeHeader(subject),
+      "MIME-Version: 1.0",
+      "Content-Type: multipart/mixed; boundary=\""+boundary+"\""
+    ].join("\r\n");
+    let body=headers+"\r\n\r\n--"+boundary+"\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n"+html+"\r\n";
+    for(const a of attachments) {
+      const bytes=a.bytes instanceof Uint8Array?a.bytes:new Uint8Array(a.bytes);
+      body+="--"+boundary+"\r\nContent-Type: "+a.type+"; name=\""+safeHeader(a.filename)+"\"\r\nContent-Disposition: attachment; filename=\""+safeHeader(a.filename)+"\"\r\nContent-Transfer-Encoding: base64\r\n\r\n"+foldBase64(bytes)+"\r\n";
+    }
+    body+="--"+boundary+"--\r\n";
+    body=body.replace(/(^|\r\n)\./g,"$1..");
+    await writer.write(encoder.encode(body+"\r\n.\r\n"));
+    r=await response();
+    if(r.code!==250) throw new Error("Gmail rejected message: "+r.line);
+    await command("QUIT",221);
+  } finally {
+    try { await writer.close(); } catch {}
+    try { reader.releaseLock(); writer.releaseLock(); socket.close(); } catch {}
+  }
+}
 async function notify(env, subject, html, attachments=[]) {
-  if (!env.RESEND_API_KEY || !env.MAIL_FROM) throw new Error("Email service is not configured: set RESEND_API_KEY and verified MAIL_FROM");
-  const r = await fetch("https://api.resend.com/emails", {
-    method:"POST", headers:{"Authorization":"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},
-    body:JSON.stringify({from:env.MAIL_FROM,to:["kelbrictech@gmail.com"],subject,html,attachments})
-  });
-  if (!r.ok) throw new Error("Email delivery failed: "+(await r.text()).slice(0,300));
+  await gmailSend(env,subject,html,attachments);
 }
 async function allowRequest(env, request, action, limit) {
   const ip=request.headers.get("CF-Connecting-IP") || "unknown";
@@ -36,7 +107,7 @@ export default {
   try {
    if (path==="/api/health" && request.method==="GET") {
     const db=await env.DB.prepare("SELECT 1 AS ok").first();
-    return json({ok:db?.ok===1,service:"negosyo-api",database:db?.ok===1?"connected":"unavailable",emailConfigured:!!(env.RESEND_API_KEY&&env.MAIL_FROM),r2Configured:!!env.BUCKET});
+    return json({ok:db?.ok===1,service:"negosyo-api",database:db?.ok===1?"connected":"unavailable",emailConfigured:!!env.GMAIL_APP_PASSWORD,r2Configured:!!env.BUCKET});
    }
    if (path==="/api/applications" && request.method==="POST") {
     if (Number(request.headers.get("Content-Length")||0)>65536) return json({error:"Application payload is too large."},413);
@@ -83,7 +154,7 @@ export default {
       const key=env.BUCKET ? "negosyo/"+row.reference+"/"+batch+"/"+(i+1)+"."+ext : null;
       if (key) await env.BUCKET.put(key,bytes,{httpMetadata:{contentType:f.type},customMetadata:{applicationId:appId,reference:row.reference,originalName:clean(f.name,120)}});
       let binary=""; const view=new Uint8Array(bytes); for(let offset=0;offset<view.length;offset+=32768) binary+=String.fromCharCode(...view.subarray(offset,offset+32768));
-      attachments.push({filename:clean(f.name,120),content:btoa(binary),content_type:f.type});
+      attachments.push({filename:clean(f.name,120),type:f.type,bytes:new Uint8Array(bytes)});
       stored.push({key,name:clean(f.name,120),size:f.size,type:f.type});
     }
     await env.DB.prepare("INSERT INTO negosyo_uploads (id, application_id, object_keys_json, created_at) VALUES (?, ?, ?, ?)")
