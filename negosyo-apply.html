@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b0d"><title>Apply for Sponsorship — Negosyo Tech PH</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="live-polish.css"><link rel="stylesheet" href="negosyo.css">
+<style>
+.nt .application{max-width:900px;margin:48px auto}.application .intro{max-width:720px;margin-bottom:28px}.application form{display:grid;grid-template-columns:1fr 1fr;gap:18px}.application fieldset{grid-column:1/-1;border:1px solid var(--line,rgba(255,255,255,.15));border-radius:14px;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:16px}.application legend{padding:0 8px;font-weight:700}.application label{display:grid;gap:7px;font-size:14px}.application input,.application select,.application textarea{width:100%;padding:12px;border:1px solid var(--line,rgba(255,255,255,.2));border-radius:8px;background:#101418;color:inherit}.application textarea{min-height:100px}.application .wide{grid-column:1/-1}.application .consent{display:flex;align-items:flex-start;gap:10px}.application .consent input{width:auto;margin-top:4px}.application button{justify-self:start}.application .notice{padding:14px;border-radius:10px;background:rgba(255,255,255,.06)}@media(max-width:650px){.application form,.application fieldset{grid-template-columns:1fr}.application fieldset,.application .wide{grid-column:1}}
+</style></head><body>
+<header class="site-header"><div class="container header-inner"><a class="brand" href="index.html"><span class="brand-word">KELBRIC</span><span class="brand-sub">TECHNOLOGIES</span></a><nav class="desktop-nav"><a href="index.html#products">Products</a><a href="index.html#solutions">Solutions</a><a href="negosyo-tech-ph.html">Negosyo Tech PH</a><a href="index.html#company">Company</a></nav><div class="header-actions"><a class="header-cta" href="mailto:kelbrictech@gmail.com">Contact us →</a></div></div></header>
+<main class="nt p-home"><div class="container application"><p><a href="negosyo-tech-ph.html">← Negosyo Tech PH</a></p><h1>Apply for Sponsorship</h1><div class="intro"><p>Tell us about your business and its current operations. We use this information to assess eligibility, understand the work involved and prepare an agreement with the correct contracting party and sponsorship terms.</p><p class="notice">Submitting an application is not an approval or a promise of sponsorship. A contract is prepared only after Kelbric has reviewed the application, confirmed the relevant details and approved the proposed scope.</p></div>
+<form id="application">
+<fieldset><legend>Business identity</legend>
+<label>Registered or trading business name *<input name="businessName" required maxlength="160"></label>
+<label>Business type *<select name="businessType" required><option value="">Select</option><option>Sole proprietorship</option><option>Partnership</option><option>Corporation</option><option>Cooperative</option><option>Individual / unregistered microbusiness</option><option>Online business</option></select></label>
+<label>Business registration status *<select name="registrationStatus" required><option value="">Select</option><option>DTI registered</option><option>SEC registered</option><option>CDA registered</option><option>LGU permit only</option><option>Not yet registered</option><option>Other</option></select></label>
+<label>Registration number (if registered)<input name="registrationNumber" maxlength="100"></label>
+<label>Business address *<input name="businessAddress" required maxlength="300"></label>
+<label>Years in operation *<input name="yearsOperating" required maxlength="60" placeholder="e.g. 3 years"></label>
+<label class="wide">Products or services *<textarea name="products" required maxlength="3000"></textarea></label>
+</fieldset>
+<fieldset><legend>Owner and authorized representative</legend>
+<label>Owner / proprietor / authorized signatory full name *<input name="ownerName" required maxlength="160"></label>
+<label>Representative's capacity / title *<input name="authorizedRepresentative" required maxlength="120" placeholder="Owner, President, Authorized Representative"></label>
+<label>Contact email *<input name="email" type="email" required maxlength="160"></label>
+<label>Mobile number *<input name="phone" type="tel" required maxlength="60"></label>
+<label class="wide">If the signatory is not the owner, explain their authority<textarea name="signingAuthority" maxlength="1200"></textarea></label>
+</fieldset>
+<fieldset><legend>Business operations and digitization needs</legend>
+<label class="wide">Current sales channels *<textarea name="salesChannels" required maxlength="2000" placeholder="Facebook, TikTok, Shopee, physical store, B2B, etc."></textarea></label>
+<label class="wide">How do you currently manage orders, inventory, customers and payments? *<textarea name="operations" required maxlength="3000"></textarea></label>
+<label class="wide">Biggest operational problems *<textarea name="painPoints" required maxlength="2500"></textarea></label>
+<label class="wide">What would you like to improve in the next 90 days? *<textarea name="goals" required maxlength="2500"></textarea></label>
+<label>Approximate staff count<input name="staffCount" maxlength="40"></label>
+<label>Approximate monthly sales range (PHP)<input name="monthlySales" maxlength="80"></label>
+<label class="wide">Existing websites, software, tools or systems<textarea name="existingSystems" maxlength="2500"></textarea></label>
+<label class="wide">Pre-existing intellectual property, processes, designs or materials that must be identified as yours<textarea name="priorWork" maxlength="3000" placeholder="List existing assets and approximate creation dates. You may provide supporting records later."></textarea></label>
+</fieldset>
+<fieldset><legend>Application declaration</legend>
+<label class="wide">Additional information<textarea name="additionalInfo" maxlength="2000"></textarea></label>
+<label class="wide consent"><input type="checkbox" name="consent" required><span>I confirm that the information is accurate and that I am authorized to submit it. I understand Kelbric Technologies will use these details to assess this application and contact me about the program, subject to the applicable privacy notice. *</span></label>
+</fieldset>
+<button class="btn" id="submit" type="submit">Submit application</button><p id="status" class="wide" role="status"></p>
+</form></div></main><footer class="site-footer"><div class="container footer-inner"><div class="footer-brand-block"><a class="brand footer-brand" href="index.html"><span class="brand-word">KELBRIC</span><span class="brand-sub">TECHNOLOGIES</span></a><p class="footer-tagline">Build a kinder, smarter everyday.</p></div><nav class="footer-nav"><a href="negosyo-tech-ph.html">Negosyo Tech PH</a><a href="mailto:kelbrictech@gmail.com">Contact</a></nav><div class="footer-bottom"><p>© 2026 Kelbric Technologies. All rights reserved.</p></div></div></footer>
+<script>
+const form=document.getElementById("application"),statusEl=document.getElementById("status"),button=document.getElementById("submit");
+form.addEventListener("submit",async e=>{e.preventDefault();if(!form.reportValidity())return;button.disabled=true;statusEl.textContent="Submitting your application…";
+const data=Object.fromEntries(new FormData(form).entries());data.consent=form.elements.consent.checked;
+try{const r=await fetch("/api/applications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const result=await r.json();if(!r.ok)throw new Error(result.error||"Submission failed");form.innerHTML="<div class='notice wide'><h2>Application received</h2><p>Your reference number is <b>"+result.reference+"</b>.</p><p>Kelbric will review the information and contact you at "+data.email+". The agreement will be prepared after the applicant details and sponsorship terms have been confirmed.</p></div>";statusEl.textContent="";}catch(err){statusEl.textContent=err.message+" Please try again or email kelbrictech@gmail.com.";button.disabled=false;}});
+</script></body></html>
