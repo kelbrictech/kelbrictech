@@ -46,7 +46,7 @@ The generator loads the applicant's submitted details. Kelbric must complete the
 
 ## Signed document delivery
 
-The Worker accepts 1–5 PDF/JPG/PNG files (10 MB each, 18 MB combined), validates file signatures, stores them in the private R2 bucket, and emails a notification with the files attached to `kelbrictech@gmail.com`. The D1 upload record stores the R2 object keys. Check the API response for both `emailStatus` and `storageStatus`.
+The Worker accepts 1–5 PDF/JPG/PNG files (10 MB each, 16 MB combined), validates file signatures, stores them in the private R2 bucket, and emails a notification with the files attached to `kelbrictech@gmail.com`. The D1 upload record stores the R2 object keys. Check the API response for both `emailStatus` and `storageStatus`.
 
 ## Verification status and remaining work
 
