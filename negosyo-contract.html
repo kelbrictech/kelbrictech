@@ -169,7 +169,7 @@
 <p>This Agreement is made on [agreement date] between <b>[kelbric legal name]</b>, [kelbric reg no], [kelbric address] ("Kelbric"), and <b>[partner business name]</b>, a [partner entity type] business owned or operated by [owner full name], [partner address], [partner reg no] ("Partner"). The Partner is represented for signing by [authorized signatory full name], [signatory capacity]. Partner contact details: [partner email] / [partner phone]. The Partner is represented for signing by [authorized signatory full name], [signatory capacity].</p>
 
 <h2>1. Nature of the Program</h2>
-<p>Kelbric sponsors the Partner's digitization under the Negosyo Tech PH: Business Digitization Program (the "Program"). Kelbric provides the Sponsored Services at no charge, as a promotional program, for ninety (90) days from the Start Date of [start date], or for as long as the Partner remains an active participant under this Agreement, whichever ends first (the "Program Period"). Kelbric may extend the Program Period only in writing.</p>
+<p>Kelbric sponsors the Partner's digitization under the Negosyo Tech PH: Business Digitization Program (the "Program"). For this Agreement, the "Start Date" is the Website Launch Date recorded in Schedule A: the date the Partner's agreed website is first published and made publicly accessible on its production domain. Day 1 is the Website Launch Date. The "Program Period" is ninety (90) consecutive calendar days, inclusive of the Website Launch Date, and ends at 11:59 p.m. Philippine time on the date that is eighty-nine (89) calendar days after it. Application submission, approval, agreement signing, development, testing or a private preview does not start the Program Period. The Program Period may be extended only by a written agreement signed by both parties, and may be terminated earlier only as expressly provided in this Agreement.</p>
 
 <h2>2. Sponsored Services and Costs Covered</h2>
 <p>Kelbric covers its own costs of delivering the services listed in Schedule A, including assessment, design, development, setup, training, and the hosting, domain and software subscriptions Kelbric itself provides for the Partner during the Program Period.</p>
@@ -193,10 +193,10 @@
 <p><b>6.6 No Ownership by Participation.</b> Participation in the program, collaboration, co-design, feedback, or giving of the Partner's time or staff does not give the Partner ownership of, or any share in, Kelbric IP or any revenue from it.</p>
 
 <h2>7. Baseline and Attribution</h2>
-<p><b>7.1 Baseline Report.</b> Within the first fourteen (14) days, the parties will record the Partner's current business state in a Baseline Report (Schedule B): operations, systems, tools, processes, channels, key metrics, known pain points and pre-existing capabilities, each with a date and, where available, supporting evidence.</p>
+<p><b>7.1 Baseline Report.</b> The parties will record the Partner's current business state in a Baseline Report (Schedule B) as of the Website Launch Date. The report will describe operations, systems, tools, processes, channels, key metrics, known pain points and pre-existing capabilities, each with a date and, where available, supporting evidence. The Baseline Report is a record of the Partner's pre-launch condition, not a separate program milestone or an extension of the Program Period.</p>
 <p><b>7.2 Evidence and Accuracy.</b> The Partner will supply supporting records (such as sales logs, ledgers, platform analytics and screenshots) and warrants that the information is accurate. Kelbric may keep copies, photos, exports and its own intake notes as evidence of the baseline.</p>
 <p><b>7.3 Acknowledgment.</b> Both parties will sign or acknowledge the Baseline Report in writing, including by email or electronic signature. If the Partner has not done so within fourteen (14) days after receiving it, the Baseline Report is deemed accepted unless the Partner objects in writing within seven (7) days.</p>
-<p><b>7.4 Attribution.</b> Progress will be measured against the Baseline Report at Day 45 and Day 90. Kelbric retains ownership only of Kelbric IP as defined in Section 6. The Partner retains its Partner Materials, Partner Data and its own business records, decisions and results. A business improvement, idea, operational result or capability does not become Kelbric-owned merely because it arose during the Program.</p>
+<p><b>7.4 Attribution.</b> Progress may be measured against the Baseline Report during the Program Period and at its end. No fixed Day 14, Day 45 or other interim review schedule applies unless the parties expressly agree to it in Schedule A. Kelbric retains ownership only of Kelbric IP as defined in Section 6. The Partner retains its Partner Materials, Partner Data and its own business records, decisions and results. A business improvement, idea, operational result or capability does not become Kelbric-owned merely because it arose during the Program.</p>
 
 <h2>8. Consulting Services</h2>
 <p><b>8.1 Role.</b> In addition to technical services, Kelbric acts as business expansion consultant. Its advice is informational and is not legal, tax, accounting, financial or investment advice. The Partner decides whether to act on it and bears the risk of implementation.</p>
@@ -266,7 +266,7 @@
 <p>Philippine law governs. The parties will first try in good faith to settle disputes by discussion for [30] days, then by mediation, and failing that, the proper courts of [venue city], Philippines, to the exclusion of other venues.</p>
 
 <h2>Schedule A — Sponsored Services</h2>
-<ul><li>Tier: [tier]</li><li>Deliverables and milestones: [deliverables]</li><li>Hosting/domain/software provided by Kelbric: [kelbric-provided hosting]</li><li>Partner-borne costs: [partner-borne costs]</li><li>Partner's chosen database/storage provider and who manages backups: [storage provider]</li><li>Partner's core products and core market (for Section 16): [core products and market]</li></ul>
+<ul><li>Tier: [tier]</li><li>Website public launch date (Day 1 of the Program Period): [start date]</li><li>Deliverables and any separately agreed milestones: [deliverables]</li><li>Hosting/domain/software provided by Kelbric: [kelbric-provided hosting]</li><li>Partner-borne costs: [partner-borne costs]</li><li>Partner's chosen database/storage provider and who manages backups: [storage provider]</li><li>Partner's core products and core market (for Section 16): [core products and market]</li></ul>
 <h2>Schedule B — Baseline Report</h2>
 <p>Attach the completed Baseline Report (see baseline-report page), dated and acknowledged by both parties.</p>
 <h2>Schedule C — Partner Prior Art</h2>
@@ -282,7 +282,7 @@
 <script>
 const F=[
 ["reference","Reference ID (use it when uploading)","text","NTPH-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,6).toUpperCase()],
-["agreement date","Agreement date","date"],["start date","Program start date","date"],
+["agreement date","Agreement date","date"],["start date","Website public launch date (Day 1 of 90-day period)","date"],
 ["partner business name","Partner business name","text"],["owner full name","Owner full name","text"],
 ["partner address","Partner address (or 'online business')","text"],["partner reg no","Partner DTI/SEC/BIR no. (optional)","text"],["authorized signatory full name","Authorized signatory full name","text"],["signatory capacity","Signatory title / capacity","text"],["partner email","Partner email","text"],["partner phone","Partner mobile","text"],["partner entity type","Partner legal form","text"],
 ["tier","Tier","select","Starter,Growth,Scale"],
