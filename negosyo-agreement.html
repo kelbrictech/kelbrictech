@@ -50,7 +50,7 @@
 <p class="eyebrow">Negosyo Tech PH · Agreement guide</p>
 <h1>Sponsorship Agreement Process</h1>
 <p class="lead">A sponsorship agreement is prepared for one specific business. It records who is joining the program, what Kelbric will provide, what the business is responsible for, and what both sides have agreed to.</p>
-<p class="lead">Three clear steps. One straightforward process.</p>
+<p class="lead">APPLY. LAUNCH. UTILIZE. The complete sponsorship journey.</p>
 <div class="guide-hero-art" aria-hidden="true">
 <svg viewBox="0 0 920 230" role="img" xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="guideGlow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9d2c5" stop-opacity=".26"/><stop offset="1" stop-color="#8f9ba5" stop-opacity=".04"/></linearGradient></defs>
@@ -62,25 +62,20 @@
 </div>
 
 <section class="guide-section" aria-labelledby="guide-heading" id="guide">
-<div class="guide-section-head"><div><p class="eyebrow">A simple three-step journey</p><h2 id="guide-heading">From application to signed agreement</h2><p>Everything you need to know, from submitting your application to completing the agreement.</p></div></div>
-<div class="deck" data-deck="all" tabindex="0" aria-label="Three-step sponsorship guide">
-<div>
-<div class="deck-top"><span class="deck-step" data-phase>STEP 1 · Submit your business details</span><span class="deck-count" data-count>1 / 3</span></div>
-<div class="deck-progress" aria-hidden="true"><span data-progress></span></div>
-<div data-slide aria-live="polite"></div>
-</div>
-<div class="deck-controls"><button type="button" data-prev disabled>← Previous</button><span class="deck-location" data-location>Step 1 of 3</span><button type="button" class="primary" data-next>Next →</button></div>
-</div>
-</section>
+<div class="guide-section-head"><div><p class="eyebrow">The complete sponsorship journey</p><h2 id="guide-heading">APPLY · LAUNCH · UTILIZE</h2><p>Three stages take your business from application to putting digital systems into everyday use.</p></div></div>
+<div class="deck" data-deck="all" tabindex="0" aria-label="Three-stage sponsorship program">
+<div><div class="deck-top"><span class="deck-step" data-phase>STAGE 1 · APPLY</span><span class="deck-count" data-count>1 / 3</span></div><div class="deck-progress" aria-hidden="true"><span data-progress></span></div><div data-slide aria-live="polite"></div></div>
+<div class="deck-controls"><button type="button" data-prev disabled>← Previous</button><span class="deck-location" data-location>Stage 1 of 3</span><button type="button" class="primary" data-next>Next · LAUNCH →</button></div>
+</div></section>
 <div class="final-note"><strong>Before you apply:</strong> Submission does not guarantee sponsorship. Applications are reviewed, and any agreement is issued only after the scope and terms are confirmed.</div>
 <a class="btn" href="negosyo-apply.html">Apply for Sponsorship</a>
 </div></main>
 <footer class="site-footer"><div class="container footer-inner"><div class="footer-brand-block"><a class="brand footer-brand" href="index.html"><span class="brand-word">KELBRIC</span><span class="brand-sub">TECHNOLOGIES</span></a><p class="footer-tagline">Build a kinder, smarter everyday.</p></div><nav class="footer-nav"><a href="negosyo-tech-ph.html">Negosyo Tech PH</a><a href="mailto:kelbrictech@gmail.com">Contact</a></nav><div class="footer-bottom"><p>© 2026 Kelbric Technologies. All rights reserved.</p></div></div></footer>
 <script>
 const items=[
-{title:"Apply for sponsorship",kind:"Submit your business details",description:"Complete the application with your business, ownership, contact and operating information. Tell us how your business currently works and what you want to improve. This gives Kelbric the information needed to assess your application and identify the correct contracting party.",outcome:"Your application is recorded for review. Submission does not automatically mean approval.",icon:"form"},
-{title:"Review and finalize the agreement",kind:"Assessment and agreed terms",description:"Kelbric reviews the application and may contact you to verify details. If approved, both sides confirm the sponsorship scope, services, deliverables, schedule, responsibilities and any costs not covered. The personalized agreement records the confirmed terms, including ownership of materials and data, confidentiality, dependencies, handover and how risks or disputes are handled.",outcome:"You receive an agreement prepared for your business and based on the terms confirmed by both sides.",icon:"contract"},
-{title:"Sign and submit your documents",kind:"Complete the paperwork",description:"Review the completed agreement, arrange the required signatures, then upload the signed copy and any requested supporting documents through the secure submission page. Kelbric records the documents and follows up on any remaining requirements.",outcome:"The signed agreement and supporting documents are submitted for processing.",icon:"upload"}
+{title:"APPLY",kind:"Apply for the program",description:"Tell us about your business, how you operate today and what you want to improve. Kelbric reviews your application, verifies the business and authorized representative, and assesses the right sponsorship scope. If selected, both sides confirm the services, deliverables, schedule, responsibilities and any costs not covered. Your personalized sponsorship agreement is then prepared for review and signature.",outcome:"You move forward with a confirmed sponsorship scope and an agreement specific to your business.",icon:"form"},
+{title:"LAUNCH",kind:"Build and launch your business systems",description:"Once the agreement is signed, the 90-day program begins. We assess your workflows, map operational pain points and agree on success measures. Kelbric then configures and builds the agreed digital foundation—such as your website or storefront, product and inventory records, payment setup, order workflows, dashboards and integrations—followed by testing, a soft launch, staff training and handover.",outcome:"Your agreed digital tools and workflows are set up, tested and launched with your team.",icon:"contract"},
+{title:"UTILIZE",kind:"Put your systems to work",description:"Use the new systems in your day-to-day business. Your team works with the tools to manage orders, inventory, customers, payments and reporting. We review progress during the program, address agreed launch issues, measure results and identify practical next improvements. The sponsorship period is 90 days; any continued hosting or support after that requires a separate written arrangement.",outcome:"Your business uses its new digital workflows in real operations and has a clear next-step plan.",icon:"upload"}
 ];
 const drawings={
 form:'<rect x="42" y="28" width="116" height="142" rx="12"/><path d="M66 62h68M66 83h68M66 104h45M66 125h58"/><circle cx="142" cy="145" r="25"/><path d="m131 145 8 8 15-18"/>',
@@ -98,20 +93,11 @@ function illustration(name){return '<svg viewBox="0 0 200 200" fill="none" strok
 function setupGuide(){
  const el=document.querySelector('[data-deck="all"]');
  const slide=el.querySelector("[data-slide]"),phase=el.querySelector("[data-phase]"),count=el.querySelector("[data-count]"),progress=el.querySelector("[data-progress]"),prev=el.querySelector("[data-prev]"),next=el.querySelector("[data-next]"),location=el.querySelector("[data-location]");
- let index=0;
- function render(){
-  const item=items[index];
-  phase.textContent="STEP "+(index+1)+" · "+item.kind;
-  count.textContent=(index+1)+" / "+items.length;
-  location.textContent="Step "+(index+1)+" of "+items.length;
-  progress.style.width=((index+1)/items.length*100)+"%";
-  slide.innerHTML='<div class="deck-content"><div class="deck-copy"><span class="deck-kicker">STEP '+(index+1)+' OF 3</span><h3>'+item.title+'</h3><p class="deck-description">'+item.description+'</p><div class="deck-outcome"><strong>What happens next</strong>'+item.outcome+'</div></div><div class="deck-visual">'+illustration(item.icon)+'</div></div>';
-  prev.disabled=index===0;
-  next.textContent=index===items.length-1?"Apply for Sponsorship →":"Next →";
- }
+ let index=0;const names=["APPLY","LAUNCH","UTILIZE"];
+ function render(){const item=items[index];phase.textContent="STAGE "+(index+1)+" · "+names[index];count.textContent=(index+1)+" / 3";location.textContent="Stage "+(index+1)+" of 3";progress.style.width=((index+1)/3*100)+"%";slide.innerHTML='<div class="deck-content"><div class="deck-copy"><span class="deck-kicker">'+item.kind+'</span><h3>'+item.title+'</h3><p class="deck-description">'+item.description+'</p><div class="deck-outcome"><strong>Stage outcome</strong>'+item.outcome+'</div></div><div class="deck-visual">'+illustration(item.icon)+'</div></div>';prev.disabled=index===0;next.textContent=index===2?"Apply for Sponsorship →":"Next · "+names[index+1]+" →";}
  prev.addEventListener("click",()=>{if(index>0){index--;render();}});
- next.addEventListener("click",()=>{if(index===items.length-1){window.location.href="negosyo-apply.html";return;}index++;render();});
- el.addEventListener("keydown",e=>{if(e.target.tagName==="BUTTON")return;if(e.key==="ArrowRight"&&index<items.length-1){index++;render();}if(e.key==="ArrowLeft"&&index>0){index--;render();}});
+ next.addEventListener("click",()=>{if(index===2){window.location.href="negosyo-apply.html";return;}index++;render();});
+ el.addEventListener("keydown",e=>{if(e.target.tagName==="BUTTON")return;if(e.key==="ArrowRight"&&index<2){index++;render();}if(e.key==="ArrowLeft"&&index>0){index--;render();}});
  render();
 }
 setupGuide();
