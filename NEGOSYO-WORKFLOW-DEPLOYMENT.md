@@ -58,3 +58,8 @@ The Worker accepts 1–5 PDF/JPG/PNG files (10 MB each, 16 MB combined), validat
 ## Legal review
 
 The agreement is an operational draft for counsel review, not a legal opinion. Have a Philippine lawyer review the final terms before use, especially the quitclaim/release, indemnity, intellectual-property assignment/license, limitation of liability, data-protection obligations, and non-circumvention/non-solicitation restrictions. Do not rely on a blanket waiver of non-waivable statutory rights.
+
+
+## Public program pages
+
+The Negosyo Tech PH public pages are also served by the API Worker at `https://kelbric-negosyo-api.kelbrictech.workers.dev/`. The root redirects to `/negosyo-tech-ph.html`; application, agreement, contract, baseline and document-submission pages are served from the repository's `main` branch. The API remains under `/api/*`. The custom-domain route on `www.kelbrictech.com` is not configured in this deployment; use the workers.dev address until DNS/zone routing is available.
