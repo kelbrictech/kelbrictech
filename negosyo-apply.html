@@ -2,6 +2,15 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b0d"><title>Apply for Sponsorship — Negosyo Tech PH</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="live-polish.css"><link rel="stylesheet" href="negosyo.css">
 <style>
 .nt .application{max-width:900px;margin:48px auto}.application .intro{max-width:720px;margin-bottom:28px}.application form{display:grid;grid-template-columns:1fr 1fr;gap:18px}.application fieldset{grid-column:1/-1;border:1px solid var(--line,rgba(255,255,255,.15));border-radius:14px;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:16px}.application legend{padding:0 8px;font-weight:700}.application label{display:grid;gap:7px;font-size:14px}.application input,.application select,.application textarea{width:100%;padding:12px;border:1px solid var(--line,rgba(255,255,255,.2));border-radius:8px;background:#101418;color:inherit}.application textarea{min-height:100px}.application .wide{grid-column:1/-1}.application .consent{display:flex;align-items:flex-start;gap:10px}.application .consent input{width:auto;margin-top:4px}.application button{justify-self:start}.application .notice{padding:14px;border-radius:10px;background:rgba(255,255,255,.06)}.channel-picker{display:grid;gap:12px}.channel-picker .field-label{font-size:14px;font-weight:600}.channel-picker .field-label small,.field-hint{opacity:.7;font-weight:400}.channel-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.channel-options label{display:flex;align-items:center;gap:9px;border:1px solid var(--line,rgba(255,255,255,.16));border-radius:9px;padding:11px 12px;background:rgba(255,255,255,.025)}.channel-options input{width:auto;margin:0;accent-color:#d8d4ca}.other-channel{max-width:100%}.field-hint{font-size:12px;margin:0}@media(max-width:650px){.application form,.application fieldset{grid-template-columns:1fr}.application fieldset,.application .wide{grid-column:1}}
+
+.check-picker{display:grid;gap:11px}
+.check-picker .field-label{font-size:14px;font-weight:600}
+.check-picker .field-label small,.field-hint{opacity:.7;font-weight:400}
+.check-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.check-options label{display:flex;align-items:center;gap:9px;border:1px solid var(--line,rgba(255,255,255,.16));border-radius:9px;padding:11px 12px;background:rgba(255,255,255,.025);cursor:pointer}
+.check-options input{width:auto;margin:0;accent-color:#d8d4ca;flex:0 0 auto}
+.check-other{max-width:100%}
+@media(max-width:650px){.check-options{grid-template-columns:1fr}}
 </style></head><body>
 <header class="site-header"><div class="container header-inner"><a class="brand" href="index.html"><span class="brand-word">KELBRIC</span><span class="brand-sub">TECHNOLOGIES</span></a><nav class="desktop-nav"><a href="index.html#products">Products</a><a href="index.html#solutions">Solutions</a><a href="negosyo-tech-ph.html">Negosyo Tech PH</a><a href="index.html#company">Company</a></nav><div class="header-actions"><a class="header-cta" href="mailto:kelbrictech@gmail.com">Contact us →</a></div></div></header>
 <main class="nt p-home"><div class="container application"><p><a href="negosyo-tech-ph.html">← Negosyo Tech PH</a></p><h1>Apply for Sponsorship</h1><div class="intro"><p>Tell us about your business and its current operations. We use this information to assess eligibility, understand the work involved and prepare an agreement with the correct contracting party and sponsorship terms.</p><p class="notice">Submitting an application is not an approval or a promise of sponsorship. A contract is prepared only after Kelbric has reviewed the application, confirmed the relevant details and approved the proposed scope.</p></div>
@@ -13,7 +22,20 @@
 <label>Registration number (if registered)<input name="registrationNumber" maxlength="100"></label>
 <label>Business address *<input name="businessAddress" required maxlength="300"></label>
 <label>Years in operation *<input name="yearsOperating" required maxlength="60" placeholder="e.g. 3 years"></label>
-<label class="wide">Products or services *<textarea name="products" required maxlength="3000"></textarea></label>
+<div class="wide check-picker"><span class="field-label">What does your business sell or provide? * <small>(Check all that apply)</small></span><div class="check-options">
+<label><input type="checkbox" name="productsChoice" value="Food, drinks or agricultural products"> Food, drinks or agricultural products</label>
+<label><input type="checkbox" name="productsChoice" value="Clothing, garments or accessories"> Clothing, garments or accessories</label>
+<label><input type="checkbox" name="productsChoice" value="Retail or reselling"> Retail or reselling</label>
+<label><input type="checkbox" name="productsChoice" value="Manufacturing or production"> Manufacturing or production</label>
+<label><input type="checkbox" name="productsChoice" value="Professional services"> Professional services</label>
+<label><input type="checkbox" name="productsChoice" value="Home, repair or construction services"> Home, repair or construction services</label>
+<label><input type="checkbox" name="productsChoice" value="Transport, delivery or logistics"> Transport, delivery or logistics</label>
+<label><input type="checkbox" name="productsChoice" value="Wholesale, distribution or B2B supply"> Wholesale, distribution or B2B supply</label>
+<label><input type="checkbox" name="productsChoice" value="Digital products or online services"> Digital products or online services</label>
+<label><input type="checkbox" name="productsChoice" value="Personal care, health or wellness"> Personal care, health or wellness</label>
+<label><input type="checkbox" name="productsChoice" value="Education, training or tutorials"> Education, training or tutorials</label>
+<label><input type="checkbox" name="productsChoice" value="Other"> Other</label>
+</div><label class="check-other">If other, specify <input id="productsOther" maxlength="500" placeholder="Describe your products or services"></label></div>
 </fieldset>
 <fieldset><legend>Owner and authorized representative</legend>
 <label>Owner / proprietor full name *<input name="ownerName" required maxlength="160"></label>
@@ -40,16 +62,89 @@
 <label class="other-channel">If other, please specify <input id="salesChannelsOther" type="text" maxlength="300" placeholder="Add another sales channel"></label>
 <p class="field-hint">Select every channel your business currently uses. Choose “Other” and specify it if your channel is not listed.</p>
 </div>
-<label class="wide">How do you currently manage orders, inventory, customers and payments? *<textarea name="operations" required maxlength="3000"></textarea></label>
-<label class="wide">Biggest operational problems *<textarea name="painPoints" required maxlength="2500"></textarea></label>
-<label class="wide">What would you like to improve in the next 90 days? *<textarea name="goals" required maxlength="2500"></textarea></label>
-<label>Approximate staff count<input name="staffCount" maxlength="40"></label>
-<label>Approximate monthly sales range (PHP)<input name="monthlySales" maxlength="80"></label>
-<label class="wide">Existing websites, software, tools or systems<textarea name="existingSystems" maxlength="2500"></textarea></label>
-<label class="wide">Pre-existing intellectual property, processes, designs or materials that must be identified as yours<textarea name="priorWork" maxlength="3000" placeholder="List existing assets and approximate creation dates. You may provide supporting records later."></textarea></label>
+<div class="wide check-picker"><span class="field-label">How do you currently manage orders, inventory, customers and payments? * <small>(Check all that apply)</small></span><div class="check-options">
+<label><input type="checkbox" name="operationsChoice" value="Paper notebooks or logbooks"> Paper notebooks or logbooks</label>
+<label><input type="checkbox" name="operationsChoice" value="Excel or Google Sheets"> Excel or Google Sheets</label>
+<label><input type="checkbox" name="operationsChoice" value="Facebook Messenger or chat apps"> Facebook Messenger or chat apps</label>
+<label><input type="checkbox" name="operationsChoice" value="Marketplace seller dashboards (Shopee/Lazada/TikTok)"> Marketplace seller dashboards (Shopee/Lazada/TikTok)</label>
+<label><input type="checkbox" name="operationsChoice" value="POS or cashier system"> POS or cashier system</label>
+<label><input type="checkbox" name="operationsChoice" value="Accounting or bookkeeping software"> Accounting or bookkeeping software</label>
+<label><input type="checkbox" name="operationsChoice" value="Inventory management software"> Inventory management software</label>
+<label><input type="checkbox" name="operationsChoice" value="Dedicated website or online store"> Dedicated website or online store</label>
+<label><input type="checkbox" name="operationsChoice" value="GCash, Maya or bank transfers"> GCash, Maya or bank transfers</label>
+<label><input type="checkbox" name="operationsChoice" value="Manual tracking across several tools"> Manual tracking across several tools</label>
+<label><input type="checkbox" name="operationsChoice" value="Other"> Other</label>
+</div><label class="check-other">If other, specify <input id="operationsOther" maxlength="800" placeholder="Add details not listed above"></label></div>
+<div class="wide check-picker"><span class="field-label">What operational problems do you experience? * <small>(Check all that apply)</small></span><div class="check-options">
+<label><input type="checkbox" name="painPointsChoice" value="Missed or delayed orders"> Missed or delayed orders</label>
+<label><input type="checkbox" name="painPointsChoice" value="Inventory errors or stockouts"> Inventory errors or stockouts</label>
+<label><input type="checkbox" name="painPointsChoice" value="Difficulty tracking payments"> Difficulty tracking payments</label>
+<label><input type="checkbox" name="painPointsChoice" value="Late customer replies or lost inquiries"> Late customer replies or lost inquiries</label>
+<label><input type="checkbox" name="painPointsChoice" value="No clear sales or profit reports"> No clear sales or profit reports</label>
+<label><input type="checkbox" name="painPointsChoice" value="Manual and repetitive work"> Manual and repetitive work</label>
+<label><input type="checkbox" name="painPointsChoice" value="Difficulty coordinating staff"> Difficulty coordinating staff</label>
+<label><input type="checkbox" name="painPointsChoice" value="Supplier or production delays"> Supplier or production delays</label>
+<label><input type="checkbox" name="painPointsChoice" value="Delivery and fulfillment problems"> Delivery and fulfillment problems</label>
+<label><input type="checkbox" name="painPointsChoice" value="Customer records are scattered"> Customer records are scattered</label>
+<label><input type="checkbox" name="painPointsChoice" value="Hard to monitor business performance"> Hard to monitor business performance</label>
+<label><input type="checkbox" name="painPointsChoice" value="Systems do not work together"> Systems do not work together</label>
+<label><input type="checkbox" name="painPointsChoice" value="Other"> Other</label>
+</div><label class="check-other">If other, specify <input id="painPointsOther" maxlength="800" placeholder="Add details not listed above"></label></div>
+<div class="wide check-picker"><span class="field-label">What would you like to improve in the next 90 days? * <small>(Check all that apply)</small></span><div class="check-options">
+<label><input type="checkbox" name="goalsChoice" value="Launch or improve a business website/store"> Launch or improve a business website/store</label>
+<label><input type="checkbox" name="goalsChoice" value="Organize product and inventory records"> Organize product and inventory records</label>
+<label><input type="checkbox" name="goalsChoice" value="Centralize orders from different channels"> Centralize orders from different channels</label>
+<label><input type="checkbox" name="goalsChoice" value="Improve payment tracking and reconciliation"> Improve payment tracking and reconciliation</label>
+<label><input type="checkbox" name="goalsChoice" value="Manage customer records and follow-ups"> Manage customer records and follow-ups</label>
+<label><input type="checkbox" name="goalsChoice" value="Automate repetitive tasks"> Automate repetitive tasks</label>
+<label><input type="checkbox" name="goalsChoice" value="Improve staff coordination and accountability"> Improve staff coordination and accountability</label>
+<label><input type="checkbox" name="goalsChoice" value="Track sales, costs and business performance"> Track sales, costs and business performance</label>
+<label><input type="checkbox" name="goalsChoice" value="Improve supplier, purchasing or production workflows"> Improve supplier, purchasing or production workflows</label>
+<label><input type="checkbox" name="goalsChoice" value="Improve delivery and fulfillment tracking"> Improve delivery and fulfillment tracking</label>
+<label><input type="checkbox" name="goalsChoice" value="Create dashboards and reports"> Create dashboards and reports</label>
+<label><input type="checkbox" name="goalsChoice" value="Connect existing business tools"> Connect existing business tools</label>
+<label><input type="checkbox" name="goalsChoice" value="Other"> Other</label>
+</div><label class="check-other">If other, specify <input id="goalsOther" maxlength="800" placeholder="Add details not listed above"></label></div>
+<label>Approximate staff count<select name="staffCount"><option value="">Select</option><option>Just me</option><option>2–5</option><option>6–10</option><option>11–20</option><option>21–50</option><option>More than 50</option></select></label>
+<label>Approximate monthly sales range (PHP)<select name="monthlySales"><option value="">Prefer not to say</option><option>Below ₱10,000</option><option>₱10,000–₱49,999</option><option>₱50,000–₱99,999</option><option>₱100,000–₱249,999</option><option>₱250,000–₱499,999</option><option>₱500,000–₱999,999</option><option>₱1,000,000 or more</option></select></label>
+<div class="wide check-picker"><span class="field-label">Which websites, software, tools or systems do you currently use?  <small>(Check all that apply)</small></span><div class="check-options">
+<label><input type="checkbox" name="existingSystemsChoice" value="Facebook or Instagram business tools"> Facebook or Instagram business tools</label>
+<label><input type="checkbox" name="existingSystemsChoice" value="TikTok Shop"> TikTok Shop</label>
+<label><input type="checkbox" name="existingSystemsChoice" value="Shopee or Lazada seller center"> Shopee or Lazada seller center</label>
+<label><input type="checkbox" name="existingSystemsChoice" value="Website or e-commerce platform"> Website or e-commerce platform</label>
+<label><input type="checkbox" name="existingSystemsChoice" value="Excel or Google Sheets"> Excel or Google Sheets</label>
+<label><input type="checkbox" name="existingSystemsChoice" value="POS or cashier software"> POS or cashier software</label>
+<label><input type="checkbox" name="existingSystemsChoice" value="Accounting software"> Accounting software</label>
+<label><input type="checkbox" name="existingSystemsChoice" value="Inventory or order management software"> Inventory or order management software</label>
+<label><input type="checkbox" name="existingSystemsChoice" value="CRM or customer database"> CRM or customer database</label>
+<label><input type="checkbox" name="existingSystemsChoice" value="GCash or Maya business tools"> GCash or Maya business tools</label>
+<label><input type="checkbox" name="existingSystemsChoice" value="Cloud storage or shared drives"> Cloud storage or shared drives</label>
+<label><input type="checkbox" name="existingSystemsChoice" value="Custom-built business software"> Custom-built business software</label>
+<label><input type="checkbox" name="existingSystemsChoice" value="Other"> Other</label>
+</div><label class="check-other">If other, specify <input id="existingSystemsOther" maxlength="800" placeholder="Add details not listed above"></label></div>
+<div class="wide check-picker"><span class="field-label">Which existing business assets or intellectual property should be identified as yours?  <small>(Check all that apply)</small></span><div class="check-options">
+<label><input type="checkbox" name="priorWorkChoice" value="Business name, logo and brand identity"> Business name, logo and brand identity</label>
+<label><input type="checkbox" name="priorWorkChoice" value="Product designs, patterns or artwork"> Product designs, patterns or artwork</label>
+<label><input type="checkbox" name="priorWorkChoice" value="Product photos, videos or written content"> Product photos, videos or written content</label>
+<label><input type="checkbox" name="priorWorkChoice" value="Existing website, domain or online store"> Existing website, domain or online store</label>
+<label><input type="checkbox" name="priorWorkChoice" value="Existing software, source code or databases"> Existing software, source code or databases</label>
+<label><input type="checkbox" name="priorWorkChoice" value="Business processes, formulas or operating methods"> Business processes, formulas or operating methods</label>
+<label><input type="checkbox" name="priorWorkChoice" value="Customer, supplier or business records"> Customer, supplier or business records</label>
+<label><input type="checkbox" name="priorWorkChoice" value="Registered trademarks, copyrights or patents"> Registered trademarks, copyrights or patents</label>
+<label><input type="checkbox" name="priorWorkChoice" value="Other pre-existing materials"> Other pre-existing materials</label>
+<label><input type="checkbox" name="priorWorkChoice" value="Other"> Other</label>
+</div><label class="check-other">If other, specify <input id="priorWorkOther" maxlength="800" placeholder="Add details not listed above"></label></div>
 </fieldset>
 <fieldset><legend>Application declaration</legend>
-<label class="wide">Additional information<textarea name="additionalInfo" maxlength="2000"></textarea></label>
+<div class="wide check-picker"><span class="field-label">Which additional details apply to your application?  <small>(Check all that apply)</small></span><div class="check-options">
+<label><input type="checkbox" name="additionalInfoChoice" value="I can provide business registration documents"> I can provide business registration documents</label>
+<label><input type="checkbox" name="additionalInfoChoice" value="I can provide photos or samples of current operations"> I can provide photos or samples of current operations</label>
+<label><input type="checkbox" name="additionalInfoChoice" value="I have a website or social media page to share"> I have a website or social media page to share</label>
+<label><input type="checkbox" name="additionalInfoChoice" value="I have a specific system or feature request"> I have a specific system or feature request</label>
+<label><input type="checkbox" name="additionalInfoChoice" value="I need assistance identifying my digitization priorities"> I need assistance identifying my digitization priorities</label>
+<label><input type="checkbox" name="additionalInfoChoice" value="I have other information to share"> I have other information to share</label>
+<label><input type="checkbox" name="additionalInfoChoice" value="Other"> Other</label>
+</div><label class="check-other">If other, specify <input id="additionalInfoOther" maxlength="800" placeholder="Add details not listed above"></label></div><label class="wide">Additional details (optional)<textarea id="additionalInfoText" maxlength="2000" placeholder="Add context if needed."></textarea></label>
 <label class="wide consent"><input type="checkbox" name="consent" required><span>I confirm that the information is accurate and that I am authorized to submit it. I understand Kelbric Technologies will use these details to assess this application and contact me about the program, subject to the applicable privacy notice. *</span></label>
 </fieldset>
 <button class="btn" id="submit" type="submit">Submit application</button><p id="status" class="wide" role="status"></p>
@@ -58,7 +153,15 @@
 const form=document.getElementById("application"),statusEl=document.getElementById("status"),button=document.getElementById("submit");
 form.addEventListener("submit",async e=>{e.preventDefault();if(!form.reportValidity())return;button.disabled=true;statusEl.textContent="Submitting your application…";
 const data=Object.fromEntries(new FormData(form).entries());
+const collect=(name,otherId)=>{const values=[...form.querySelectorAll('input[name="'+name+'Choice"]:checked')].map(x=>x.value);const other=document.getElementById(otherId)?.value.trim();if(values.includes("Other")&&other)values[values.indexOf("Other")]="Other: "+other;else if(values.includes("Other"))values[values.indexOf("Other")]="Other";return values.join("; ");};
+for(const [field,other] of [["products","productsOther"],["operations","operationsOther"],["painPoints","painPointsOther"],["goals","goalsOther"],["existingSystems","existingSystemsOther"],["priorWork","priorWorkOther"],["additionalInfo","additionalInfoOther"]])data[field]=collect(field,other);
+data.additionalInfo=[data.additionalInfo,document.getElementById("additionalInfoText").value.trim()].filter(Boolean).join("; ");
+
 data.salesChannels=[...form.querySelectorAll('input[name="salesChannels"]:checked')].map(x=>x.value);
+for(const [field,label] of [["products","productsChoice"],["operations","operationsChoice"],["painPoints","painPointsChoice"],["goals","goalsChoice"]]){
+if(!form.querySelector('input[name="'+label+'"]:checked')){statusEl.textContent="Please select at least one option for "+field+".";button.disabled=false;form.querySelector('input[name="'+label+'"]').focus();return;}
+}
+
 const otherChecked=data.salesChannels.includes("Other"),otherValue=document.getElementById("salesChannelsOther").value.trim();
 if(!data.salesChannels.length){statusEl.textContent="Please select at least one current sales channel.";button.disabled=false;form.querySelector('.channel-options input').focus();return;}
 if(otherChecked&&!otherValue){statusEl.textContent="Please specify your other sales channel.";button.disabled=false;document.getElementById("salesChannelsOther").focus();return;}
