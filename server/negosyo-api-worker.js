@@ -178,7 +178,27 @@ export default {
     if (emailStatus!=="sent" && !env.BUCKET) return json({error:"Email delivery failed and R2 storage is not configured, so the documents were not retained. Please retry later or email kelbrictech@gmail.com."},503);
     return json({ok:true,submissionId:batch,files:stored.length,emailStatus,storageStatus:env.BUCKET?"stored_in_r2":"email_only"},201);
    }
-   if (env.ASSETS) return env.ASSETS.fetch(request);
+   // Serve the public program pages from the repository without exposing arbitrary files.
+   if (path === "/") return Response.redirect(new URL("/negosyo-tech-ph.html", url).toString(), 302);
+   const publicFiles = new Set([
+    "/negosyo-tech-ph.html","/negosyo-apply.html","/negosyo-agreement.html",
+    "/negosyo-contract.html","/negosyo-submit.html","/negosyo-baseline.html",
+    "/negosyo.css","/styles.css","/live-polish.css","/header.js"
+   ]);
+   if (request.method === "GET" && publicFiles.has(path)) {
+    const upstream = await fetch("https://raw.githubusercontent.com/kelbrictech/kelbrictech/main" + path);
+    if (!upstream.ok) return new Response("Page asset not found", {status:404});
+    const types = {
+     ".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",
+     ".js":"text/javascript; charset=utf-8"
+    };
+    const ext = path.slice(path.lastIndexOf("."));
+    const headers = new Headers(upstream.headers);
+    headers.set("Content-Type", types[ext] || "application/octet-stream");
+    headers.set("Cache-Control","public, max-age=300, s-maxage=300");
+    headers.set("X-Content-Type-Options","nosniff");
+    return new Response(upstream.body,{status:200,headers});
+   }
    return json({error:"Not found"},404);
   } catch(e) { console.error(e); return json({error:"The request could not be completed. Please contact Kelbric Technologies."},500); }
  }
