@@ -52,6 +52,7 @@ export default {
     const fd=await request.formData(), appId=clean(fd.get("applicationId"),50);
     const row=await env.DB.prepare("SELECT id,reference,business_name,email,status FROM negosyo_applications WHERE id=?").bind(appId).first();
     if (!row) return json({error:"Application reference not found."},404);
+    if (row.status!=="approved") return json({error:"Signed documents can be submitted only after the application has been approved."},403);
     const files=fd.getAll("files").filter(x=>typeof x!=="string");
     if (!files.length || files.length>MAX_FILES) return json({error:"Upload 1 to 5 files."},400);
     const totalBytes=files.reduce((sum,file)=>sum+file.size,0); if(totalBytes>18*1024*1024) return json({error:"The combined email attachment size must not exceed 18 MB. Please submit fewer or smaller files."},400);
