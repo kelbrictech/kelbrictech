@@ -2,39 +2,33 @@
 
 ## Current provisioned infrastructure
 
-- D1 database: `kelbric-negosyo`
-- D1 database ID: `8f127d16-141d-4415-bd3f-e9b03306c257`
-- Region: APAC
-- Schema: applied; `negosyo_applications`, `negosyo_uploads`, and `negosyo_rate_limits` tables verified.
+- D1 database: `kelbric-negosyo` (`8f127d16-141d-4415-bd3f-e9b03306c257`, APAC).
+- D1 schema applied: `negosyo_applications`, `negosyo_uploads`, `negosyo_rate_limits`.
 - Worker: `kelbric-negosyo-api`
-- Worker deployment ID: `95252d4cd3e4487ca6d7db86e7eb38a1`
 - Worker URL: `https://kelbric-negosyo-api.kelbrictech.workers.dev`
-- Worker has a D1 binding and is enabled on the account's workers.dev subdomain.
-- The three public workflow pages now call the Worker URL directly with CORS enabled.
-- Health endpoint: `https://kelbric-negosyo-api.kelbrictech.workers.dev/api/health` (reports D1, email configuration and R2 binding status without exposing credentials).
+- D1 binding: `DB`; private R2 binding: `BUCKET` → `kelbric-negosyo-documents`.
+- The three public workflow pages call the Worker URL directly with CORS enabled.
+- Health endpoint: `https://kelbric-negosyo-api.kelbrictech.workers.dev/api/health`. It reports database, Gmail-secret and R2-binding status without exposing credentials.
 
-## Remaining external prerequisites
+## Email delivery
 
-1. **R2:** R2 is not enabled for the connected Cloudflare account. The API returns error 10042 and directs account owners to enable R2 in the Cloudflare Dashboard. After enabling it, create a private bucket named `kelbric-negosyo-documents`, add the `BUCKET` binding in `wrangler.negosyo.toml`, and redeploy. Until then, the Worker supports email-only document delivery; it does not claim R2 storage.
-2. **Email:** Add `RESEND_API_KEY` as a Worker secret and `MAIL_FROM` as a verified sender address. Without these, application records still save in D1, but the notification status is returned as failed. Signed document email delivery also requires these settings.
-3. **Custom domain:** The connected Cloudflare account currently returns no DNS zone for `kelbrictech.com`. The API is therefore exposed on workers.dev and the workflow pages call it directly. To use `https://www.kelbrictech.com/api/*`, add/transfer the domain zone into this account or use the account that currently manages the zone, then create the Worker route.
-4. **Abuse protection:** The API now applies D1-backed hourly rate limits (10 application attempts and 8 upload attempts per IP hash). Add Turnstile server-side verification as an additional layer before broadly promoting the public intake form.
+The Worker sends transactional notifications through Gmail SMTP using:
+- Sender: `kelbrictech@gmail.com`
+- Recipient: `kelbrictech@gmail.com`
+- SMTP: `smtp.gmail.com:465` with implicit TLS and AUTH LOGIN.
+- Required Worker secret: `GMAIL_APP_PASSWORD` (Google App Password; never commit it to GitHub).
+
+The secret has been configured in the Worker. Do not replace it with a normal Google account password. If Gmail revokes the app password, generate a new one and update the same Worker secret.
 
 ## Deployment config
 
-`wrangler.negosyo.toml` already contains the provisioned D1 ID. It intentionally omits the R2 binding until R2 has been activated. Deploy from the repository with:
+`wrangler.negosyo.toml` contains the provisioned D1 and R2 bindings. Deploy from the repository with:
 
 ```bash
 wrangler deploy --config wrangler.negosyo.toml
 ```
 
-Set email configuration with:
-
-```bash
-wrangler secret put RESEND_API_KEY --config wrangler.negosyo.toml
-```
-
-Set `MAIL_FROM` to a verified sender identity as a Worker variable. Do not commit credentials to GitHub.
+The Worker source uses Cloudflare's outbound TCP socket API to connect to Gmail SMTP over port 465. Cloudflare blocks outbound port 25; this implementation does not use port 25.
 
 ## Application review and agreement issuance
 
@@ -44,7 +38,7 @@ Applications enter D1 with status `received`. Kelbric reviews the submission and
 UPDATE negosyo_applications SET status = 'approved' WHERE reference = 'NTPH-YYYYMMDD-XXXXXXXX';
 ```
 
-The admin notification email includes the application's UUID. Open:
+The notification email includes the application's UUID. Open:
 
 `https://www.kelbrictech.com/negosyo-contract.html?application=APPLICATION_UUID`
 
@@ -52,7 +46,14 @@ The generator loads the applicant's submitted details. Kelbric must complete the
 
 ## Signed document delivery
 
-Give the applicant the application UUID for the signed-document upload page. The Worker validates the application and emails uploaded documents as attachments to `kelbrictech@gmail.com`. If R2 is enabled and bound, files are also retained in the private bucket; until then the Worker reports `storageStatus: email_only`. Combined attachment size is limited to 18 MB per submission; individual files are limited to 10 MB, maximum five. Check both email and storage status returned by the API.
+The Worker accepts 1–5 PDF/JPG/PNG files (10 MB each, 18 MB combined), validates file signatures, stores them in the private R2 bucket, and emails a notification with the files attached to `kelbrictech@gmail.com`. The D1 upload record stores the R2 object keys. Check the API response for both `emailStatus` and `storageStatus`.
+
+## Verification status and remaining work
+
+- Confirmed: D1 connection and tables, R2 bucket creation and binding, Gmail App Password secret binding, Worker code deployment, and health endpoint.
+- Not yet confirmed: live Gmail SMTP authentication/delivery from a Worker invocation; end-to-end browser tests for applicant intake, contract PDF and document upload; public website deployment/route integration.
+- The Cloudflare account previously returned no DNS zones for `kelbrictech.com`; the API remains on workers.dev and public workflow pages call that URL directly.
+- D1-backed hourly rate limits are enabled (10 application attempts and 8 upload attempts per IP hash). Turnstile server-side verification remains a recommended additional layer before broad public promotion.
 
 ## Legal review
 
