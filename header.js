@@ -67,3 +67,10 @@ document.addEventListener('keydown', (event) => {
     closeSearch();
   }
 });
+
+const negosyoHeroImage = document.querySelector('.nt-hero-media img');
+if (negosyoHeroImage) {
+  negosyoHeroImage.src = 'https://raw.githubusercontent.com/kelbrictech/negosyo-tech-ph-studio/main/public/images/hero-filipino-entrepreneur.jpg';
+  negosyoHeroImage.alt = 'Filipino entrepreneur working in her baking studio.';
+  negosyoHeroImage.parentElement?.removeAttribute('aria-hidden');
+}
