@@ -68,12 +68,10 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-// The source GitHub repository is private, so raw.githubusercontent.com URLs
-// cannot be loaded by public visitors. Serve the published Vite public asset
-// from the source app's Workers static-assets binding instead.
+// Keep the page's published Cloudinary hero image as the source.
+// Do not replace it with the retired negocio-tech-ph-studio Workers hostname.
 const negosyoHeroImage = document.querySelector('.nt-hero-media img');
 if (negosyoHeroImage) {
-  negosyoHeroImage.src = 'https://negosyo-tech-ph-studio.kelbrictech.workers.dev/images/hero-filipino-entrepreneur.jpg';
   negosyoHeroImage.alt = 'Filipino entrepreneur working in her baking studio.';
   negosyoHeroImage.parentElement?.removeAttribute('aria-hidden');
 }
