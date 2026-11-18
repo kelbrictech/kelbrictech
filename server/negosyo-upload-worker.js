@@ -1,7 +1,7 @@
 // Cloudflare Worker: receives signed documents and stores them in R2.
 // wrangler.jsonc: { "name":"kelbric-uploads","main":"upload-worker.js","compatibility_date":"2026-11-01",
 //   "r2_buckets":[{"binding":"BUCKET","bucket_name":"kelbric-signed-docs"}],
-//   "vars":{"ALLOWED_ORIGIN":"https://www.kelbrictech.com"} }
+//   "vars":{"ALLOWED_ORIGIN":"https://kelbric.com"} }
 // Add Cloudflare rate limiting or Turnstile in front of this route for abuse protection.
 const MAX = 10 * 1024 * 1024, MAXFILES = 5;
 const MAGIC = { pdf: [0x25, 0x50, 0x44, 0x46], png: [0x89, 0x50, 0x4e, 0x47], jpg: [0xff, 0xd8, 0xff] };
