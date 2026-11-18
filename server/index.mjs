@@ -2,9 +2,9 @@ import {createHash,randomBytes,timingSafeEqual,scryptSync} from 'node:crypto';
 
 const APPS=new Set(['stayvia','healthnote','fitinerary','praktista','creatoready']);
 const TIMES=new Set(['urgent','soon','research']);
-const ORIGINS=new Set(['https://kelbrictech.kelbrictech.workers.dev']);
+const ORIGINS=new Set(['https://kelbric.com','https://www.kelbric.com','https://kelbrictech.kelbrictech.workers.dev']);
 const STAGES=['new','contacted','qualified','scheduled','walkthrough_complete','closed_lost'];
-const SITE='https://kelbrictech.kelbrictech.workers.dev/';
+const SITE='https://kelbric.com/';
 const MAX_BODY=9000;
 const hash=v=>createHash('sha256').update(v).digest('hex');
 const generate=()=>randomBytes(32).toString('base64url');
