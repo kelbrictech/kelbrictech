@@ -72,6 +72,6 @@ document.addEventListener('keydown', (event) => {
 // Do not replace it with the retired negocio-tech-ph-studio Workers hostname.
 const negosyoHeroImage = document.querySelector('.nt-hero-media img');
 if (negosyoHeroImage) {
-  negosyoHeroImage.alt = 'Filipino entrepreneur working in her baking studio.';
+  negosyoHeroImage.alt = 'Business owner reviewing paperwork at a desk.';
   negosyoHeroImage.parentElement?.removeAttribute('aria-hidden');
 }
