@@ -57,7 +57,7 @@ Our projects deliberately explore different classes of business and product prob
 
 ### Digital Barangay — Full-Stack Public-Service Workflow
 
-**[Live Demo](https://kelbrictech.github.io/Digital-Barangay-App/)** · **[Frontend Repository](https://github.com/kelbrictech/Digital-Barangay-App)** · **[Backend Repository](https://github.com/kelbrictech/digital-barangay-backend)**
+**[Frontend Repository](https://github.com/kelbrictech/Digital-Barangay-App)** · **[Backend Repository](https://github.com/kelbrictech/digital-barangay-backend)**
 
 A deployed multi-role service platform adapted to local-government workflows. It demonstrates resident registration, authentication, document requests, community concerns, administrative processing, persistent PostgreSQL records, role separation, and live frontend/backend deployment.
 
