@@ -24,8 +24,8 @@
 
 Digital Barangay Render CORS currently accepts both:
 
-- `https://arjayb.github.io`
-- `https://kelbrictech.github.io`
+- Former personal GitHub Pages host (historical reference; retired).
+- Former Kelbric GitHub Pages host (historical reference; retired).
 
 The legacy origin is intentionally retained until the new GitHub Pages URL is browser-confirmed. Removing it is a cleanup step, not a prerequisite for the new namespace.
 
