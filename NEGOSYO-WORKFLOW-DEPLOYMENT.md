@@ -52,7 +52,7 @@ The Worker accepts 1–5 PDF/JPG/PNG files (10 MB each, 16 MB combined), validat
 
 - Confirmed: D1 connection and tables, R2 bucket creation and binding, Gmail App Password secret binding, Worker code deployment, and health endpoint.
 - Not yet confirmed: live Gmail SMTP authentication/delivery from a Worker invocation; end-to-end browser tests for applicant intake, contract PDF and document upload; public website deployment/route integration.
-- The Cloudflare account previously returned no DNS zones for `kelbrictech.com`; the API remains on workers.dev and public workflow pages call that URL directly.
+- The corporate website is now deployed at https://kelbric.com through Cloudflare Pages. The Negosyo API remains on workers.dev as a backend endpoint; it is not the corporate homepage.
 - D1-backed hourly rate limits are enabled (10 application attempts and 8 upload attempts per IP hash). Turnstile server-side verification remains a recommended additional layer before broad public promotion.
 
 ## Legal review
@@ -62,4 +62,4 @@ The agreement is an operational draft for counsel review, not a legal opinion. H
 
 ## Public program pages
 
-The Negosyo Tech PH public pages are also served by the API Worker at `https://kelbric-negosyo-api.kelbrictech.workers.dev/`. The root redirects to `/negosyo-tech-ph.html`; application, agreement, contract, baseline and document-submission pages are served from the repository's `main` branch. The API remains under `/api/*`. No custom domain is assumed or required; use the workers.dev address.
+The public HTML pages in this repository are also deployed through Cloudflare Pages at https://kelbric.com/ (including /negosyo-tech-ph.html, application, agreement, contract, baseline and document-submission pages). The API remains available at https://kelbric-negosyo-api.kelbrictech.workers.dev/ under /api/*; this workers.dev URL is a backend endpoint, not the public website. The Worker root may continue to redirect to /negosyo-tech-ph.html for compatibility.
