@@ -15,7 +15,7 @@ Before the transition, a non-destructive recovery branch named `pre-kelbric-tran
 - The special profile repository is now `kelbrictech/kelbrictech`.
 - Profile and key project README links use the `kelbrictech` namespace.
 - Digital Barangay GitHub Pages completed a successful deployment under the new account namespace.
-- The live Digital Barangay site at `https://kelbrictech.github.io/Digital-Barangay-App/` was browser-confirmed after the transition.
+- The separate Digital Barangay site was browser-confirmed after the transition; its former GitHub Pages URL is intentionally omitted from this record.
 
 ## Render — COMPLETE FOR CUTOVER
 
@@ -29,7 +29,7 @@ Post-rename checks proved that existing Render integrations continued receiving 
 
 After the new GitHub Pages site was browser-confirmed, the temporary legacy CORS origin was removed. Production `CORS_ORIGIN` now contains only:
 
-`https://kelbrictech.github.io`
+Former Kelbric GitHub Pages origin (retired; URL intentionally omitted).
 
 Final CORS cleanup deploy:
 
@@ -57,7 +57,7 @@ These items do not block the completed GitHub/Render/Neon/Cloudinary transition:
 
 **GitHub identity:** `kelbrictech`  
 **GitHub profile repository:** `kelbrictech/kelbrictech`  
-**Digital Barangay Pages origin:** `https://kelbrictech.github.io`  
+**Digital Barangay Pages origin:** former GitHub Pages host (historical reference; URL intentionally omitted).
 **Digital Barangay backend:** live on existing Render service  
 **Neon production database:** unchanged  
 **Cloudinary resources:** unchanged  
