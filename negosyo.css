@@ -160,7 +160,7 @@
 
 /* Negosyo Tech PH visual refresh */
 .nt.p-home{padding-top:0;padding-bottom:0}
-.nt-hero-photo{min-height:690px;position:relative;isolation:isolate;overflow:hidden}
+.nt-hero-photo{min-height:690px;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 78% 42%,rgba(127,210,154,.16) 0%,rgba(127,210,154,.045) 28%,transparent 58%),radial-gradient(ellipse at 62% 88%,rgba(190,151,97,.13) 0%,transparent 42%),linear-gradient(115deg,#090b0d 0%,#101719 58%,#171b19 100%)}
 .nt-hero-photo .nt-hero-media{inset:0 0 0 27%;z-index:-2}
 .nt-hero-photo .nt-hero-media img{object-position:center 42%;filter:saturate(.82) contrast(1.05) brightness(.82)}
 .nt-hero-photo .nt-hero-shade{z-index:-1;background:linear-gradient(90deg,#090b0d 0%,rgba(9,11,13,.96) 22%,rgba(9,11,13,.73) 44%,rgba(9,11,13,.06) 78%),linear-gradient(0deg,#090b0d 0%,transparent 34%)}
