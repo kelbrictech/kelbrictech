@@ -348,3 +348,18 @@
    align-self:flex-start;
  }
 }
+
+
+/* Final CTA: match hero action hierarchy and keep controls inside the dark copy safe-zone */
+.nt-final-inner{grid-template-columns:minmax(0, 40rem);gap:1.15rem}
+.nt-final-inner>div:first-child{max-width:38rem}
+.nt-final-actions{gap:1.5rem;align-items:center;max-width:40rem}
+.nt-final-actions .nt-primary{width:auto;min-width:218px;min-height:3.2rem}
+.nt-final-actions .nt-secondary{width:auto;min-width:0;min-height:3.2rem;padding:.5rem 0;border:0;border-bottom:1px solid rgba(241,237,228,.55);border-radius:0;background:transparent;color:var(--color-text)!important;justify-content:flex-start;text-align:left}
+.nt-final-actions .nt-secondary:hover{background:transparent;border-color:var(--color-accent);color:var(--color-accent)!important}
+@media(max-width:640px){
+ .nt-final-inner{gap:1.1rem}
+ .nt-final-actions{align-items:flex-start;gap:.9rem;max-width:22rem}
+ .nt-final-actions .nt-primary{width:100%;min-width:0;min-height:3.2rem}
+ .nt-final-actions .nt-secondary{width:auto;min-width:0;min-height:2.8rem;padding:.5rem 0;align-self:flex-start}
+}
