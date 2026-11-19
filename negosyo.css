@@ -314,3 +314,37 @@
    padding:.85rem 1rem;
  }
 }
+
+
+/* Match the hero's established secondary-link treatment in the final CTA */
+.nt-final-actions .nt-secondary{
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-start;
+  width:auto;
+  min-width:0;
+  min-height:3.2rem;
+  padding:.5rem 0;
+  border:0;
+  border-bottom:1px solid rgba(241,237,228,.45);
+  border-radius:0;
+  background:transparent;
+  color:var(--color-text)!important;
+  text-align:left;
+  white-space:normal;
+  flex-shrink:1;
+}
+.nt-final-actions .nt-secondary:hover{
+  background:transparent;
+  border-color:var(--color-accent);
+  color:var(--color-accent)!important;
+}
+@media(max-width:640px){
+ .nt-final-actions .nt-secondary{
+   width:auto;
+   min-width:0;
+   min-height:2.8rem;
+   padding:.5rem 0;
+   align-self:flex-start;
+ }
+}
