@@ -201,9 +201,11 @@
 .nt-platform-copy ul{list-style:none;padding:0;margin:1.3rem 0 0;display:grid;gap:.7rem}
 .nt-platform-copy li{padding-left:1.8rem;position:relative;color:var(--color-text);font-size:.93rem}
 .nt-platform-copy li:before{content:"✓";position:absolute;left:0;color:var(--color-accent);font-weight:600}
-.nt-final-photo{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(110deg,#090b0d,#171512 68%,#292116)}
-.nt-final-photo:before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,#090b0d 0%,rgba(9,11,13,.96) 34%,rgba(9,11,13,.58) 58%,rgba(9,11,13,.32) 100%),url("https://res.cloudinary.com/boay3ffi/image/upload/v1795056569/negosyo-tech-ph-cta-storefront.jpg") center 52%/cover no-repeat;pointer-events:none}
-.nt-final-inner{position:relative;z-index:1;min-height:300px}
+.nt-final-photo{position:relative;isolation:isolate;overflow:hidden;background:#090b0d}
+.nt-final-media{position:absolute;inset:0;z-index:0;overflow:hidden}
+.nt-final-media img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 52%}
+.nt-final-photo:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#090b0d 0%,rgba(9,11,13,.94) 32%,rgba(9,11,13,.48) 62%,rgba(9,11,13,.18) 100%);pointer-events:none}
+.nt-final-inner{position:relative;z-index:2;min-height:300px}
 .nt-final-actions{display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
 .nt-final-photo .nt-secondary{border:1px solid rgba(241,237,228,.45);border-radius:999px;padding:.9rem 1.2rem}
 @media(max-width:900px){
