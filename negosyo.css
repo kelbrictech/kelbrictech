@@ -233,3 +233,26 @@
  .nt-final-inner{align-items:flex-start}
  .nt-final-actions{align-items:flex-start;flex-direction:column}
 }
+
+
+/* CTA image safe-zone: preserve the OPEN sign and both hands across viewports */
+.nt-final-photo{min-height:380px}
+.nt-final-media{inset:0 0 0 auto;width:72%;height:100%;z-index:0}
+.nt-final-media img{object-fit:cover;object-position:58% 20%}
+.nt-final-photo:before{z-index:1;background:linear-gradient(90deg,#090b0d 0%,rgba(9,11,13,.98) 25%,rgba(9,11,13,.82) 43%,rgba(9,11,13,.24) 72%,rgba(9,11,13,.08) 100%)}
+.nt-final-inner{min-height:380px}
+@media(max-width:900px){
+ .nt-final-photo{min-height:400px}
+ .nt-final-media{width:76%;object-position:58% 18%}
+ .nt-final-inner{min-height:400px}
+ .nt-final-photo:before{background:linear-gradient(90deg,#090b0d 0%,rgba(9,11,13,.96) 27%,rgba(9,11,13,.72) 49%,rgba(9,11,13,.2) 100%)}
+}
+@media(max-width:640px){
+ .nt-final-photo{min-height:540px;padding:3.5rem 0 2.5rem}
+ .nt-final-media{inset:0 0 auto 0;width:100%;height:58%}
+ .nt-final-media img{object-fit:cover;object-position:58% 16%}
+ .nt-final-photo:before{background:linear-gradient(180deg,rgba(9,11,13,.26) 0%,rgba(9,11,13,.5) 25%,#090b0d 62%,#090b0d 100%),linear-gradient(90deg,rgba(9,11,13,.42),transparent 78%)}
+ .nt-final-inner{min-height:unset;gap:1.5rem}
+ .nt-final-inner>div:first-child{max-width:25rem}
+ .nt-final-actions{width:100%}
+}
