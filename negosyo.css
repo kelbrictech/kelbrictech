@@ -92,8 +92,8 @@
 .nt-hero-actions{display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;margin-top:2rem}
 .nt-primary{display:inline-flex;align-items:center;justify-content:center;gap:1rem;min-height:3.2rem;padding:.82rem 1.4rem;border:1px solid var(--color-text);border-radius:999px;background:var(--color-text);color:var(--color-bg)!important;text-decoration:none;font-size:.92rem;transition:transform .18s ease,background .18s ease}
 .nt-primary:hover{transform:translateY(-2px);background:var(--color-accent)}
-.nt-secondary{color:var(--color-text)!important;text-decoration:none;border-bottom:1px solid rgba(241,237,228,.45);padding:.5rem 0;font-size:.92rem}
-.nt-secondary:hover{border-color:var(--color-accent);color:var(--color-accent)!important}
+.nt-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:2.9rem;padding:.7rem 1.15rem;border:1px solid var(--color-border);border-radius:var(--radius-button);background:transparent;color:var(--color-text)!important;text-decoration:none;font-size:.92rem;transition:background-color 180ms ease,color 180ms ease,border-color 180ms ease,transform 180ms ease}
+.nt-secondary:hover,.nt-secondary:focus-visible{border-color:var(--color-text);background:var(--color-text);color:var(--color-bg)!important;transform:translateY(-1px)}
 .nt-hero-side{display:flex;flex-direction:column;align-items:flex-end;gap:1.1rem;padding-top:1rem;color:rgba(241,237,228,.88);font-size:.72rem;letter-spacing:.19em}
 .nt-hero-side span{display:block}
 .nt-hero-bottom{position:absolute;left:50%;bottom:1.7rem;transform:translateX(-50%);width:min(calc(100% - (var(--gutter-desktop) * 2)),1480px);display:flex;justify-content:space-between;gap:1rem;color:rgba(241,237,228,.68);font-size:.62rem;letter-spacing:.2em}
@@ -276,20 +276,7 @@
   white-space:normal;
   line-height:1.25;
 }
-.nt-final-photo .nt-final-actions .nt-secondary{
-  border:1px solid rgba(241,237,228,.75);
-  background:rgba(9,11,13,.72);
-  color:var(--color-text)!important;
-  text-decoration:none;
-  transition:color .18s ease,background .18s ease,border-color .18s ease,transform .18s ease;
-}
-.nt-final-photo .nt-final-actions .nt-secondary:hover,
-.nt-final-photo .nt-final-actions .nt-secondary:focus-visible{
-  border-color:var(--color-accent);
-  background:rgba(9,11,13,.92);
-  color:var(--color-accent)!important;
-  transform:translateY(-2px);
-}
+
 @media(max-width:640px){
  .nt-final-inner{gap:1rem;padding-top:2.5rem;padding-bottom:2.5rem}
  .nt-final-actions{align-items:stretch;flex-direction:column;gap:.7rem;width:100%;max-width:22rem}
