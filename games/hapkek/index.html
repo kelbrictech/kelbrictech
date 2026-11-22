@@ -1,11 +1,18 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HAPKEK — Loading</title><style>body{margin:0;background:#4a2418;color:#fff0d7;font:600 16px system-ui;display:grid;place-items:center;min-height:100vh}p{padding:24px}</style></head>
-<body><p id="load">Loading HAPKEK…</p><script>
-(async()=>{try{
-const parts=["canonical/part-00.txt","canonical/part-01.txt","canonical/part-02.txt","canonical/part-03.txt","canonical/part-04.txt","canonical/part-05.txt","canonical/part-06.txt","canonical/part-07.txt","canonical/part-08.txt","canonical/part-09.txt","canonical/part-10.txt","canonical/part-11.txt","canonical/part-12.txt","canonical/part-13.txt","canonical/part-14.txt","canonical/part-15.txt","canonical/part-16.txt","canonical/part-17.txt","canonical/part-18.txt","canonical/part-19.txt","canonical/part-20.txt","canonical/part-21.txt"];
-const responses=await Promise.all(parts.map(async p=>{const r=await fetch(p,{cache:"no-store"});if(!r.ok)throw Error("Could not load "+p);return r.text()}));
-const html=responses.join("");
-if(!html.startsWith("<!doctype html>"))throw Error("Canonical game source failed validation");
-document.open();document.write(html);document.close();
-}catch(e){document.getElementById("load").textContent="HAPKEK could not load. Please refresh. "+e.message;}})();
-</script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4a2418">
+<title>HAPKEK — Kelbric Games</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#4a2418;overflow:hidden}
+main{width:100%;height:100%;min-height:100dvh}
+iframe{display:block;width:100%;height:100%;min-height:100dvh;border:0;background:#4a2418}
+</style>
+</head>
+<body>
+<main><iframe title="HAPKEK Japanese Cake Memory Game" src="https://rms.kelbric.com/game/" allow="clipboard-read; clipboard-write" allowfullscreen></iframe></main>
+</body>
+</html>
