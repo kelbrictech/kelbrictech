@@ -59,3 +59,24 @@ Verification:
 ## Current audit status
 
 **In progress — not yet certified ready for hiring review.**
+
+## 2026-11-24 — SHALA documentation correction
+
+- Repository: `kelbrictech/SHALA`
+- File: `README.md`
+- Commit: https://github.com/kelbrictech/SHALA/commit/a7488a02af68bdee792a185d8be64a834c0ac64c
+- Verified by fetching the committed README back; returned content matched the submitted content.
+- Corrected the implementation description against `index.html`, `app-v2.js`, `generator.js`, and `media-store.js`.
+- Clarified that camera preview is attempted through the browser camera API, while the default generation implementation is a mock SVG placeholder, not a production image-generation provider.
+- Clarified local-only persistence and prototype status; removed inaccurate claim that camera integration is wholly stubbed.
+- The referenced `SHALA-DESIGN-SCOPELOCK-001.md` was not found at the repository root. Its absence is recorded rather than assumed to be reviewed.
+- No application logic, assets, deployment configuration, or repository visibility was changed.
+- Runtime tests and browser permission flows were not executed.
+
+## Additional provenance finding — stickman-video-director
+
+- Repository: `kelbrictech/stickman-video-director` (public; reported size approximately 777,121 KB).
+- A root `LICENSE` file declares MIT and attributes copyright to “Stickman Video Director contributors” (2026).
+- The README contains references and badges pointing to the kaomei project. This is a provenance/attribution review item; the existence of an MIT file alone does not establish that every bundled asset or copied component is covered by that license.
+- No source files, history, or assets were changed. Further comparison with upstream and asset-by-asset license verification is required before certifying ownership or redistribution rights.
+
