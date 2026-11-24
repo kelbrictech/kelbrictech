@@ -80,3 +80,28 @@ Verification:
 - The README contains references and badges pointing to the kaomei project. This is a provenance/attribution review item; the existence of an MIT file alone does not establish that every bundled asset or copied component is covered by that license.
 - No source files, history, or assets were changed. Further comparison with upstream and asset-by-asset license verification is required before certifying ownership or redistribution rights.
 
+## 2026-11-24 — additional project and CI review
+
+### HAPKEK
+- Reviewed the current root README.
+- It clearly distinguishes the game and RMS source from production deployment; the README states that the live Worker/D1 binding and end-to-end device play have not been verified.
+- The QR coupon is explicitly described as a browser demo rather than a real discount entitlement.
+- The documented RMS v1 scope excludes POS, inventory, supplier purchasing, CRM, payment processing, and omnichannel integrations. This distinction should be preserved in hiring-facing claims.
+- No HAPKEK source or deployment configuration was changed in this pass.
+
+### HEALTHNOTE
+- Reviewed the current README.
+- The prototype safety notice explicitly restricts use to synthetic demonstration data and states that the app lacks an application password, encrypted vault, biometric unlock, recovery flow, and password-protected PDF.
+- The README says there is no application API or analytics and documents local IndexedDB persistence. These are project claims, not independently penetration-tested findings.
+- Preserved the warning; no source or documentation changes made.
+
+### CI evidence
+- Queried commit status checks for the SHALA README correction and the Orbit README correction.
+- Both returned an empty status list. This means no status checks were reported for those commits through the available GitHub status endpoint; it does not prove that no workflow exists or that the applications pass tests.
+- No tests or browser sessions were run as part of these documentation-only changes.
+
+### Audit scope limitation
+- The available GitHub integration exposed repository/file/commit/status operations in this pass, but no direct secret-scanning, Dependabot-alert, or repository-content-tree listing operation was identified.
+- No claim is made that the account has passed secret scanning, dependency vulnerability review, branch-protection review, or a complete code audit.
+- The full account audit remains in progress.
+
