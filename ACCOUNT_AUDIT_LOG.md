@@ -1,0 +1,61 @@
+# GitHub Account Audit & Remediation Log
+
+**Account:** [kelbrictech](https://github.com/kelbrictech)  
+**Started:** 2026-11-24  
+**Purpose:** Track evidence-based changes made while preparing the account for technical recruitment review.
+
+## Change log
+
+### 2026-11-24 — Orbit README corrected
+
+**Repository:** [kelbrictech/Orbit-a-GitHub-profile-explorer](https://github.com/kelbrictech/Orbit-a-GitHub-profile-explorer)  
+**File:** `README.md`  
+**Commit:** [9ca44c7](https://github.com/kelbrictech/Orbit-a-GitHub-profile-explorer/commit/9ca44c7d457262666f1ba9f5572a716e013317de)
+
+Changes:
+- Removed a live-demo link pointing to another GitHub account. No replacement deployment is claimed because the account's Pages deployment could not be independently verified.
+- Corrected the clone URL and directory name to match this repository.
+- Replaced unconditional deployment instructions with steps that require checking the repository's actual Pages configuration.
+- Removed the MIT license claim because a `LICENSE` file was not present at the inspected path.
+- Added an explicit licensing note to avoid implying reuse rights that are not established by the repository.
+- Clarified the documented public GitHub API use and the 100-repository retrieval limitation.
+
+Verification:
+- The updated README was written to the repository's default branch through GitHub's file API.
+- The README update commit was returned by GitHub.
+- Application source, runtime behavior, and GitHub Pages deployment were **not** tested in this change.
+
+## Findings and outstanding work
+
+### Account/profile
+- The repository named `kelbrictech` exists but is private. A private repository cannot act as the public GitHub profile README. Its visibility has not been changed because doing so without inspecting all contents could expose private material.
+- Account inventory at audit start: 47 repositories (38 public, 9 private); no organization memberships were returned.
+- Three repositories had zero reported size: `STAYVIA-v2`, `stellargaming`, and `dolly-project`. Their purpose and intended visibility need review before archiving or deleting.
+
+### Repository documentation
+- `SHALA/README.md` combines a release-candidate heading with earlier build-skeleton documentation and a list of deferred features. Needs a coherent, evidence-based status description.
+- `stickman-video-director` is approximately 759 MB by GitHub repository size metadata. Inspect large tracked files, history, provenance, and license before attempting cleanup.
+- `Digital-Barangay-App` and `digital-barangay-backend` describe a Webmaster role and production status. Verify those claims against current source, migrations, deployment state, and current product decisions before changing the docs.
+- `HEALTHNOTE-by-KELBRICTECH` clearly warns that the prototype is not for real medical data. Preserve this warning unless the security controls are implemented and independently verified.
+- `HAPKEK/README.md` contains explicit notes that the combined Worker, production D1 migrations, and POS/RMS are source-only or not deployed. Preserve those release boundaries.
+
+### Security and engineering checks not yet completed
+- Secret scanning, including current files and historical Git objects.
+- Dependency vulnerability review and lockfile integrity.
+- CI workflows and actual passing test/build results.
+- Branch protection/rulesets and repository security settings.
+- Commit attribution and contribution history review.
+- License and third-party asset provenance review.
+- Source-level and runtime review of the portfolio's principal projects.
+
+## Safety policy for this audit
+
+- No repositories have been deleted, archived, made public, or made private as part of this audit.
+- No Git history has been rewritten.
+- No credentials, secrets, or deployment settings have been changed.
+- No test or production deployment is claimed unless it is actually executed and verified.
+- Each remediation must record the repository, file or setting, resulting commit or action reference, and verification status.
+
+## Current audit status
+
+**In progress — not yet certified ready for hiring review.**
